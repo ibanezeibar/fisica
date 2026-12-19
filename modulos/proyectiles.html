@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 02 · Lanzamiento de proyectiles — Física Play</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="back-link" href="../index.html">← Módulos</a>
+  <div class="xp-pill">
+    <span id="rank-emoji">🌱</span>
+    <span><strong id="xp-total">0</strong> XP · <span id="rank-name">Exploradora</span></span>
+  </div>
+</header>
+
+<main class="container">
+  <section class="module-intro">
+    <h1>🎯 Lanzamiento de proyectiles</h1>
+    <p>Un cañón, un ángulo y la gravedad. El truco: el tiro se descompone en dos movimientos simples.
+       Mueve el cañón y descubre el ángulo perfecto.</p>
+    <div class="chips">
+      <span class="chip">Tiro oblicuo</span>
+      <span class="chip">Composición de movimientos</span>
+      <span class="chip">Alcance y altura máxima</span>
+      <span class="chip">Caída libre</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧮 Fórmulas listas</h2>
+    <p class="section-sub">El tiro se analiza en dos partes. <strong>Toca cualquier letra</strong> para ver la fórmula despejada de esa variable.</p>
+    <div class="know-grid" id="formulas"></div>
+  </section>
+
+  <section class="section">
+    <h2>📖 La clave</h2>
+    <p class="section-sub">Un proyectil hace DOS cosas a la vez: avanza de frente (MRU) y sube/baja (caída libre). Se analizan por separado y se juntan.</p>
+    <div class="know-grid">
+      <div class="know-card">
+        <h3>Horizontal: MRU <span class="tag">sin aceleración</span></h3>
+        <p>Hacia los lados no hay fuerza (despreciamos el aire), así que avanza siempre igual de rápido.</p>
+        <span class="formula">x = v·cos(θ)·t</span>
+      </div>
+      <div class="know-card">
+        <h3>Vertical: caída libre <span class="tag">a = g</span></h3>
+        <p>Hacia arriba y abajo manda la gravedad. Sube frenando, llega a lo más alto y baja acelerando.</p>
+        <span class="formula">y = v·sen(θ)·t − ½·g·t²</span>
+      </div>
+      <div class="know-card">
+        <h3>El ángulo mágico</h3>
+        <p>El <strong>máximo alcance</strong> se logra a <strong>45°</strong>. Además, 30° y 60° llegan casi igual de lejos.
+           Prueba a comprobarlo.</p>
+        <span class="formula">Alcance = v² · sen(2θ) ÷ g</span>
+      </div>
+      <div class="know-card">
+        <h3>Altura máxima</h3>
+        <p>Depende solo de cuánto sube al salir (la parte vertical). A 90° es tiro vertical puro.</p>
+        <span class="formula">h = v²·sen²(θ) ÷ 2g</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧪 Laboratorio · El cañón</h2>
+    <p class="section-sub">Mueve los controles. La línea punteada dorada es la predicción del disparo.</p>
+
+    <div class="predict">
+      <h4>🔮 Predicción</h4>
+      <p id="pt-text"></p>
+      <div class="options" id="pt-options"></div>
+      <div class="feedback" id="pt-feedback"></div>
+    </div>
+    <div class="lock-banner show" id="pt-lock">🔒 Responde la predicción para desbloquear el cañón.</div>
+
+    <div class="sim-card">
+      <div class="sim-layout">
+        <div class="controls">
+          <h4>Controles</h4>
+          <div class="slider-row">
+            <label>Velocidad v₀ <output id="out-pv">20 m/s</output></label>
+            <input type="range" id="pv" min="5" max="40" step="0.5" value="20">
+          </div>
+          <div class="slider-row">
+            <label>Ángulo θ <output id="out-pa">45°</output></label>
+            <input type="range" id="pa" min="5" max="85" step="1" value="45">
+          </div>
+          <div class="slider-row">
+            <label>Altura inicial <output id="out-py">0 m</output></label>
+            <input type="range" id="py" min="0" max="60" step="1" value="0">
+          </div>
+          <div class="slider-row">
+            <label>Gravedad g <output id="out-pg">10 m/s²</output></label>
+            <input type="range" id="pg" min="1.6" max="25" step="0.1" value="10">
+          </div>
+          <p class="hint-mini" style="color:var(--muted);font-size:12px;margin:6px 0 0">
+            🌍 Tierra 9,8 · 🌙 Luna 1,6 · 🪐 Júpiter 24,8</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="p-play" disabled>🎯 ¡Fuego!</button>
+            <button class="btn btn-ghost" id="p-reset">Reiniciar</button>
+          </div>
+        </div>
+        <div>
+          <canvas id="pcanvas"></canvas>
+          <div class="readouts">
+            <div class="readout"><b>TIEMPO</b><span id="p-t">0.0 s</span></div>
+            <div class="readout"><b>DISTANCIA</b><span id="p-x">0 m</span></div>
+            <div class="readout"><b>ALTURA</b><span id="p-h">0 m</span></div>
+            <div class="readout"><b>RESULTADO</b><span id="p-result">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🏆 Reto · Dale al blanco</h2>
+    <p class="section-sub">Aparece un blanco 🎯 en el suelo. Ajusta velocidad y ángulo para acertarle. Con la gravedad de la Tierra.</p>
+    <div class="challenge-card">
+      <p class="challenge-goal" id="reto-goal">Pulsa "Otro blanco" para empezar.</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="r-play">🎯 ¡Fuego!</button>
+        <button class="btn btn-ghost" id="r-reset">Reiniciar</button>
+        <button class="btn btn-ghost" id="r-new">Otro blanco</button>
+      </div>
+      <canvas id="rcanvas" style="margin-top:14px"></canvas>
+      <div class="readouts">
+        <div class="readout"><b>BLANCO</b><span id="r-target">—</span></div>
+        <div class="readout"><b>TU TIRO</b><span id="r-land">—</span></div>
+        <div class="readout"><b>DIFERENCIA</b><span id="r-diff">—</span></div>
+        <div class="readout"><b>ÁNGULO IDEAL</b><span id="r-ideal">?</span></div>
+      </div>
+      <label class="toggle-ideal" style="display:block;margin-top:12px;font-size:13px;color:var(--muted)">
+        <input type="checkbox" id="r-ideal-toggle"> Mostrar la solución cuando me rinda
+      </label>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧮 Gimnasio de fórmulas</h2>
+    <p class="section-sub">Despeja y deduce el dato que falta, incluso en planetas raros. +10 XP por acierto al primer intento.</p>
+    <div class="quiz-card" id="fquiz"></div>
+  </section>
+
+  <section class="section">
+    <h2>🧠 Banco de preguntas</h2>
+    <p class="section-sub">8 preguntas de proyectiles. +10 XP por acierto al primer intento.</p>
+    <div class="quiz-card" id="quiz"></div>
+  </section>
+</main>
+
+<footer class="footer">Física Play · 9no grado 🇻🇪 · Funciona sin internet</footer>
+
+<script src="../js/progress.js"></script>
+<script src="../js/predict.js"></script>
+<script src="../js/formulas.js"></script>
+<script src="../js/formulas-data.js"></script>
+<script src="../js/projectile.js"></script>
+<script src="../js/quiz.js"></script>
+<script>
+  document.querySelectorAll('input[type="range"]').forEach((el) => {
+    const out = document.getElementById('out-' + el.id);
+    if (!out) return;
+    const unit = el.id === 'pa' ? '°' : el.id === 'pv' ? 'm/s' : el.id === 'py' ? 'm' : 'm/s²';
+    const upd = () => { out.textContent = parseFloat(el.value).toString().replace('.', ',') + ' ' + unit; };
+    el.addEventListener('input', upd);
+    upd();
+  });
+
+  const sim = new ProjectileSim({
+    canvas: 'pcanvas', v: 'pv', a: 'pa', y0: 'py', g: 'pg',
+    tOut: 'p-t', xOut: 'p-x', hOut: 'p-h',
+    playBtn: 'p-play', resetBtn: 'p-reset',
+  });
+
+  setupPredict({
+    textId: 'pt-text', optionsId: 'pt-options', feedbackId: 'pt-feedback', lockId: 'pt-lock',
+    range: [0, 175],
+    text: () => `Sin altura inicial (y₀ = 0) y g = 10, disparas con v₀ = ${fmt(parseFloat(document.getElementById('pv').value), 'm/s')} a ${document.getElementById('pa').value}°. ¿A qué distancia caerá? (alcance = v²·sen(2θ) ÷ g)`,
+    correct: () => {
+      const v = parseFloat(document.getElementById('pv').value);
+      const th = parseFloat(document.getElementById('pa').value) * Math.PI / 180;
+      return (v * v * Math.sin(2 * th)) / 10;
+    },
+    options: () => {
+      const v = parseFloat(document.getElementById('pv').value);
+      const th = parseFloat(document.getElementById('pa').value) * Math.PI / 180;
+      const R = (v * v * Math.sin(2 * th)) / 10;
+      return [{ v: R }, { v: R / 2 }, { v: R * 2 }, { v: (v * v * Math.sin(th)) / 10 }];
+    },
+    explain: () => 'Alcance = v²·sen(2θ) ÷ g. Con v₀ = 20 y 45°: 20²·sen(90°) ÷ 10 = 400 ÷ 10 = 40 m.',
+    hint: () => 'Ojo con el 2θ: a 45° el sen(2θ) es sen(90°) = 1 (¡el máximo!). Y la velocidad va al cuadrado.',
+    unlock: () => sim.unlock(),
+  });
+
+  const rtarget = document.getElementById('r-target');
+  const rland = document.getElementById('r-land');
+  const rdiff = document.getElementById('r-diff');
+  const rideal = document.getElementById('r-ideal');
+  const rgoal = document.getElementById('reto-goal');
+  const rIdealToggle = document.getElementById('r-ideal-toggle');
+
+  const ret = { target: 60 };
+
+  const rsim = new ProjectileSim({
+    canvas: 'rcanvas', v: 'pv', a: 'pa', y0: 'py',
+    tOut: null, xOut: null, hOut: null,
+    playBtn: 'r-play', resetBtn: 'r-reset',
+    target: ret.target,
+    onFinish: (x) => {
+      const diff = x - ret.target;
+      rland.textContent = fmt(x, 'm');
+      rdiff.textContent = (diff >= 0 ? '+' : '−') + fmtTick(Math.abs(diff)) + ' m';
+      rdiff.style.color = Math.abs(diff) <= 3 ? '#4ade80' : '#facc15';
+      if (Math.abs(diff) <= 3) {
+        if (Progress.setFlag('blanco1')) Progress.toast('🎯 ¡BLANCO! +25 XP');
+        Progress.addXp(25);
+        rgoal.textContent = '🎯 ¡Le diste al blanco! Pulsa "Otro blanco" para seguir jugando.';
+      } else if (Math.abs(diff) <= 12) {
+        Progress.toast('¡Casi! Ajusta el ángulo o la velocidad');
+      } else if (diff > 0) {
+        Progress.toast('Te pasaste: menos velocidad o más cerca de 45°');
+      } else {
+        Progress.toast('Te quedaste corto: más velocidad o busca el ángulo de 45°');
+      }
+    },
+  });
+
+  function nuevoBlanco() {
+    ret.target = 20 + 5 * Math.floor(Math.random() * 25);
+    rsim.opts.target = ret.target;
+    rtarget.textContent = fmt(ret.target, 'm');
+    rland.textContent = '—';
+    rdiff.textContent = '—';
+    rdiff.style.color = '';
+    rgoal.textContent = `🎯 El blanco está a ${ret.target} m. ¿A qué ángulo y velocidad disparas?`;
+    rsim.reset();
+    showIdeal(false);
+  }
+
+  function showIdeal(show) {
+    if (!show) {
+      rideal.textContent = '?';
+      rideal.style.color = '';
+      return;
+    }
+    const v = Math.sqrt(ret.target * 10);
+    rideal.textContent = `v₀ = ${fmtTick(v)} · 45°`;
+    rideal.style.color = '#facc15';
+  }
+
+  document.getElementById('r-new').addEventListener('click', nuevoBlanco);
+  rIdealToggle.addEventListener('change', () => showIdeal(rIdealToggle.checked));
+  nuevoBlanco();
+
+  mountFormulas('formulas', PROY_FORMULAS);
+
+  const quiz = new Quiz(document.getElementById('quiz'), PROJECTILE_QUESTIONS);
+  quiz.render();
+
+  const fquiz = new Quiz(document.getElementById('fquiz'), PROY_FORMULA_QUESTIONS);
+  fquiz.render();
+</script>
+</body>
+</html>

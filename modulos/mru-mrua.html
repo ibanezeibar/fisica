@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 01 · MRU y MRUA — Física Play</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="back-link" href="../index.html">← Módulos</a>
+  <div class="xp-pill">
+    <span id="rank-emoji">🌱</span>
+    <span><strong id="xp-total">0</strong> XP · <span id="rank-name">Exploradora</span></span>
+  </div>
+</header>
+
+<main class="container">
+  <section class="module-intro">
+    <h1>🛒 MRU y MRUA</h1>
+    <p>Dos laboratorios, dos predicciones y un estacionamiento imposible. La regla de oro:
+       <strong>predice antes de darle a Iniciar</strong>. Si aciertas de primera, ganas más XP.</p>
+    <div class="chips">
+      <span class="chip">Movimiento uniforme</span>
+      <span class="chip">Aceleración</span>
+      <span class="chip">Gráficas x–t y v–t</span>
+      <span class="chip">Unidades m/s y km/h</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧮 Fórmulas listas</h2>
+    <p class="section-sub">Estas son las fórmulas del módulo. <strong>Toca cualquier letra</strong> para verla despejada de esa variable.</p>
+    <div class="know-grid" id="formulas"></div>
+  </section>
+
+  <section class="section">
+    <h2>📖 Lo que necesitas saber</h2>
+    <p class="section-sub">Léelo rápido y ve a jugar. Aquí están las únicas tres fórmulas del módulo.</p>
+    <div class="know-grid">
+      <div class="know-card">
+        <h3>MRU: velocidad constante <span class="tag">sin aceleración</span></h3>
+        <p>El carrito avanza siempre igual de rápido, sin apurar ni frenar.
+           En 1 s recorre lo mismo que en el siguiente segundo.</p>
+        <span class="formula">x = x₀ + v · t</span>
+      </div>
+      <div class="know-card">
+        <h3>MRUA: aceleración constante <span class="tag">apura o frena</span></h3>
+        <p>La velocidad cambia la misma cantidad cada segundo. Si a es negativa, frena;
+           si es positiva, apura (cuando va hacia adelante).</p>
+        <span class="formula">v = v₀ + a · t</span><br>
+        <span class="formula">x = x₀ + v₀·t + ½·a·t²</span>
+      </div>
+      <div class="know-card">
+        <h3>Leer gráficas</h3>
+        <p>x–t: la <strong>pendiente</strong> es la velocidad. En MRU es una recta; en MRUA, una parábola.
+           v–t: la <strong>área</strong> bajo la línea es la distancia recorrida.</p>
+      </div>
+      <div class="know-card">
+        <h3>Unidades</h3>
+        <p>La velocidad se mide en m/s (y a veces en km/h). Para pasar de km/h a m/s:
+           <strong>divide entre 3,6</strong>. Ejemplo: 72 km/h = 20 m/s.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧪 Laboratorio 1 · Carrito en MRU</h2>
+    <p class="section-sub">Mueve los controles, pero antes de iniciar: predice dónde estará.</p>
+
+    <div class="predict">
+      <h4>🔮 Predicción 1</h4>
+      <p id="p1-text"></p>
+      <div class="options" id="p1-options"></div>
+      <div class="feedback" id="p1-feedback"></div>
+    </div>
+    <div class="lock-banner show" id="p1-lock">🔒 Responde la predicción para desbloquear el laboratorio.</div>
+
+    <div class="sim-card">
+      <div class="sim-layout">
+        <div class="controls">
+          <h4>Controles</h4>
+          <div class="slider-row">
+            <label>Posición x₀ <output id="out-m1-x0">10 m</output></label>
+            <input type="range" id="m1-x0" min="0" max="80" step="0.5" value="10">
+          </div>
+          <div class="slider-row">
+            <label>Velocidad v <output id="out-m1-v">5 m/s</output></label>
+            <input type="range" id="m1-v" min="-20" max="20" step="0.5" value="5">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="m1-play" disabled>▶ Iniciar</button>
+            <button class="btn btn-ghost" id="m1-reset">Reiniciar</button>
+          </div>
+        </div>
+        <div>
+          <canvas id="sim1"></canvas>
+          <div class="readouts">
+            <div class="readout"><b>TIEMPO</b><span id="m1-t">0.0 s</span></div>
+            <div class="readout"><b>POSICIÓN</b><span id="m1-x">10.0 m</span></div>
+            <div class="readout"><b>VELOCIDAD</b><span id="m1-v-out">5.0 m/s</span></div>
+            <div class="readout"><b>ACELERACIÓN</b><span>0.0 m/s²</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧪 Laboratorio 2 · Carrito con aceleración (MRUA)</h2>
+    <p class="section-sub">Ahora el carrito puede apurar o frenar. ¿Qué marcará su velocímetro a los 4 s?</p>
+
+    <div class="predict">
+      <h4>🔮 Predicción 2</h4>
+      <p id="p2-text"></p>
+      <div class="options" id="p2-options"></div>
+      <div class="feedback" id="p2-feedback"></div>
+    </div>
+    <div class="lock-banner show" id="p2-lock">🔒 Responde la predicción para desbloquear el laboratorio.</div>
+
+    <div class="sim-card">
+      <div class="sim-layout">
+        <div class="controls">
+          <h4>Controles</h4>
+          <div class="slider-row">
+            <label>Posición x₀ <output id="out-m2-x0">0 m</output></label>
+            <input type="range" id="m2-x0" min="0" max="40" step="1" value="0">
+          </div>
+          <div class="slider-row">
+            <label>Velocidad inicial v₀ <output id="out-m2-v0">10 m/s</output></label>
+            <input type="range" id="m2-v0" min="0" max="20" step="0.5" value="10">
+          </div>
+          <div class="slider-row">
+            <label>Aceleración a <output id="out-m2-a">−2 m/s²</output></label>
+            <input type="range" id="m2-a" min="-10" max="10" step="0.5" value="-2">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="m2-play" disabled>▶ Iniciar</button>
+            <button class="btn btn-ghost" id="m2-reset">Reiniciar</button>
+          </div>
+        </div>
+        <div>
+          <canvas id="sim2"></canvas>
+          <div class="readouts">
+            <div class="readout"><b>TIEMPO</b><span id="m2-t">0.0 s</span></div>
+            <div class="readout"><b>POSICIÓN</b><span id="m2-x">0.0 m</span></div>
+            <div class="readout"><b>VELOCIDAD</b><span id="m2-v-out">10.0 m/s</span></div>
+            <div class="readout"><b>ACELERACIÓN</b><span id="m2-a-out">−2.0 m/s²</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🅿️ Reto · Estaciona el carrito</h2>
+    <p class="section-sub">El carrito parte de x = 0 con velocidad constante. La bandera es tu meta.</p>
+    <div class="challenge-card">
+      <p class="challenge-goal" id="reto-goal"></p>
+      <div class="sim-layout">
+        <div class="controls">
+          <h4>Controles</h4>
+          <div class="slider-row">
+            <label>Velocidad v <output id="out-m3-v">5 m/s</output></label>
+            <input type="range" id="m3-v" min="0.5" max="25" step="0.5" value="5">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="m3-play">▶ Iniciar</button>
+            <button class="btn btn-ghost" id="m3-reset">Reiniciar</button>
+            <button class="btn btn-ghost" id="m3-new">Otro reto</button>
+          </div>
+        </div>
+        <div>
+          <canvas id="sim3"></canvas>
+          <div class="readouts">
+            <div class="readout"><b>TIEMPO</b><span id="m3-t">0.0 s</span></div>
+            <div class="readout"><b>POSICIÓN</b><span id="m3-x">0.0 m</span></div>
+            <div class="readout"><b>VELOCIDAD</b><span id="m3-v-out">5.0 m/s</span></div>
+            <div class="readout"><b>META</b><span id="m3-goal-out">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🚗 Laboratorio 3 · Evita el choque</h2>
+    <p class="section-sub">El carro <strong style="color:#0891b2">A</strong> va tranquilo adelante. Tú controlas el carro
+       <strong style="color:#7c3aed">B</strong>: dale velocidad… y frena a tiempo. ¿Podrás detenerte justo antes de tocarlo?</p>
+
+    <div class="predict">
+      <h4>🔮 Predicción 3</h4>
+      <p id="p4-text"></p>
+      <div class="options" id="p4-options"></div>
+      <div class="feedback" id="p4-feedback"></div>
+    </div>
+    <div class="lock-banner show" id="p4-lock">🔒 Responde la predicción para desbloquear el laboratorio.</div>
+
+    <div class="sim-card">
+      <div class="sim-layout">
+        <div class="controls">
+          <h4>Carro B</h4>
+          <div class="slider-row">
+            <label>Velocidad inicial v₀ <output id="out-m4-vb">12 m/s</output></label>
+            <input type="range" id="m4-vb" min="2" max="25" step="0.5" value="12">
+          </div>
+          <div class="slider-row">
+            <label>Frenado (a) <output id="out-m4-ab">−3 m/s²</output></label>
+            <input type="range" id="m4-ab" min="-12" max="0" step="0.5" value="-3">
+          </div>
+          <div class="readout" style="margin-bottom:12px"><b>CARRO A</b><span id="m4-carroA">va a 6 m/s, 30 m adelante</span></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="m4-play" disabled>▶ Iniciar</button>
+            <button class="btn btn-ghost" id="m4-reset">Reiniciar</button>
+            <button class="btn btn-ghost" id="m4-new">Otro reto</button>
+          </div>
+        </div>
+        <div>
+          <canvas id="sim4"></canvas>
+          <div class="readouts">
+            <div class="readout"><b>TIEMPO</b><span id="m4-t">0.0 s</span></div>
+            <div class="readout"><b>SEPARACIÓN</b><span id="m4-gap">30 m</span></div>
+            <div class="readout"><b>VELOCIDAD B</b><span id="m4-vb-out">12.0 m/s</span></div>
+            <div class="readout"><b>RESULTADO</b><span id="m4-result">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧮 Gimnasio de fórmulas</h2>
+    <p class="section-sub">Entrena el músculo de despejar: ordena la fórmula, deduce el dato que falta. +10 XP por acierto al primer intento.</p>
+    <div class="quiz-card" id="fquiz"></div>
+  </section>
+
+  <section class="section">
+    <h2>🧠 Banco de preguntas</h2>
+    <p class="section-sub">12 preguntas que ponen a prueba tu lógica. +10 XP por acierto al primer intento, +5 extra si llevas racha de 3 o más.</p>
+    <div class="quiz-card" id="quiz"></div>
+  </section>
+</main>
+
+<footer class="footer">Física Play · 9no grado 🇻🇪 · Funciona sin internet</footer>
+
+<script src="../js/progress.js"></script>
+<script src="../js/predict.js"></script>
+<script src="../js/formulas.js"></script>
+<script src="../js/formulas-data.js"></script>
+<script src="../js/sim.js"></script>
+<script src="../js/collide.js"></script>
+<script src="../js/quiz.js"></script>
+<script>
+  document.querySelectorAll('input[type="range"]').forEach((el) => {
+    const out = document.getElementById('out-' + el.id);
+    if (!out) return;
+    const upd = () => {
+      const v = parseFloat(el.value);
+      const neg = v < 0;
+      const a = Math.abs(v);
+      const unit = el.id.includes('x0') ? 'm' : (el.id.endsWith('a') || el.id.endsWith('ab')) ? 'm/s²' : 'm/s';
+      out.textContent = (neg ? '−' : '') + a.toString().replace('.', ',') + ' ' + unit;
+    };
+    el.addEventListener('input', upd);
+    upd();
+  });
+
+  const sim1 = new Playground({
+    canvas: 'sim1', x0: 'm1-x0', v0: 'm1-v',
+    tOut: 'm1-t', xOut: 'm1-x', vOut: 'm1-v-out',
+    playBtn: 'm1-play', resetBtn: 'm1-reset', tMax: 20,
+  });
+
+  const sim2 = new Playground({
+    canvas: 'sim2', x0: 'm2-x0', v0: 'm2-v0', a: 'm2-a',
+    tOut: 'm2-t', xOut: 'm2-x', vOut: 'm2-v-out',
+    playBtn: 'm2-play', resetBtn: 'm2-reset', tMax: 12,
+  });
+
+  let sim3 = null;
+  const reto = { goal: 40, T: 6 };
+
+  function nuevoReto() {
+    reto.T = 5 + Math.floor(Math.random() * 4);
+    reto.goal = reto.T * (3 + Math.floor(Math.random() * 10));
+    document.getElementById('reto-goal').textContent =
+      `🚩 Estaciona el carrito exactamente en la bandera (x = ${reto.goal} m) cuando el reloj marque ${reto.T} s.`;
+    document.getElementById('m3-goal-out').textContent = `x = ${reto.goal} m · t = ${reto.T} s`;
+    if (sim3) {
+      sim3.opts.goal = reto.goal;
+      sim3.opts.ghost = { t: reto.T };
+      sim3.tMax = reto.T;
+      sim3.reset();
+    }
+  }
+
+  sim3 = new Playground({
+    canvas: 'sim3', v0: 'm3-v',
+    tOut: 'm3-t', xOut: 'm3-x', vOut: 'm3-v-out',
+    playBtn: 'm3-play', resetBtn: 'm3-reset', tMax: reto.T,
+    goal: reto.goal, ghost: { t: reto.T },
+    onFinish: (x) => {
+      if (Math.abs(x - reto.goal) <= 1.5) {
+        if (Progress.setFlag('reto1')) Progress.toast('🎉 ¡Estacionaste perfecto! +25 XP');
+        Progress.addXp(25);
+      } else if (Math.abs(x - reto.goal) <= 8) {
+        Progress.toast('¡Casi! Ajusta un poco la velocidad 🅿️');
+      } else {
+        Progress.toast('Muy lejos. Observa el carrito fantasma 👻 y ajusta la velocidad');
+      }
+    },
+  });
+  nuevoReto();
+  document.getElementById('m3-new').addEventListener('click', nuevoReto);
+
+  const reto4 = { xA0: 30, vA: 6 };
+  const carroAOut = document.getElementById('m4-carroA');
+  const result4 = document.getElementById('m4-result');
+  const sim4 = new CollisionSim({
+    canvas: 'sim4', vB: 'm4-vb', aB: 'm4-ab',
+    tOut: 'm4-t', gapOut: 'm4-gap', vBOut: 'm4-vb-out',
+    playBtn: 'm4-play', resetBtn: 'm4-reset', tMax: 12,
+    xA0: reto4.xA0, vA: reto4.vA,
+    onFinish: (result, hist) => {
+      if (result === 'crash') {
+        result4.textContent = '💥 ¡Choque!';
+        result4.style.color = '#f87171';
+        Progress.setFlag('choqueVisto');
+        Progress.toast('💥 ¡Bum! Sube el frenado (a más negativa) o baja la velocidad');
+      } else {
+        let minGap = 999;
+        for (const p of hist) minGap = Math.min(minGap, p[1] - p[2]);
+        if (minGap <= 2) {
+          result4.textContent = `🎯 ¡Clavado! (${fmt(minGap, 'm')})`;
+          result4.style.color = '#4ade80';
+          Progress.addXp(25);
+          Progress.toast('🎯 ¡Frenada perfecta! +25 XP');
+        } else if (minGap <= 6) {
+          result4.textContent = `👍 Cerca (${fmt(minGap, 'm')})`;
+          result4.style.color = '#facc15';
+          Progress.addXp(15);
+          Progress.toast(`👍 Buen frenado, +15 XP`);
+        } else {
+          result4.textContent = `😅 Muy suave (${fmt(minGap, 'm')})`;
+          result4.style.color = '#aab4d4';
+          Progress.toast('Te faltó frenado: más velocidad o más frenado (a)');
+        }
+      }
+    },
+  });
+  function nuevoReto4() {
+    reto4.xA0 = 20 + 5 * Math.floor(Math.random() * 6);
+    reto4.vA = 3 + Math.floor(Math.random() * 6);
+    sim4.opts.xA0 = reto4.xA0;
+    sim4.opts.vA = reto4.vA;
+    carroAOut.textContent = `va a ${reto4.vA} m/s, ${reto4.xA0} m adelante`;
+    result4.textContent = '—';
+    result4.style.color = '';
+    sim4.reset();
+  }
+  carroAOut.textContent = `va a ${reto4.vA} m/s, ${reto4.xA0} m adelante`;
+  document.getElementById('m4-new').addEventListener('click', nuevoReto4);
+
+  mountFormulas('formulas', MRU_FORMULAS);
+
+  setupPredict({
+    textId: 'p1-text', optionsId: 'p1-options', feedbackId: 'p1-feedback', lockId: 'p1-lock',
+    text: () => `El carrito parte de x₀ = ${fmt(parseFloat(document.getElementById('m1-x0').value), 'm')} con v = ${fmt(parseFloat(document.getElementById('m1-v').value), 'm/s')}. ¿En qué posición estará a los 6 s?`,
+    correct: () => parseFloat(document.getElementById('m1-x0').value) + parseFloat(document.getElementById('m1-v').value) * 6,
+    options: () => {
+      const x0 = parseFloat(document.getElementById('m1-x0').value);
+      const v = parseFloat(document.getElementById('m1-v').value);
+      return [{ v: x0 + v * 6 }, { v: v * 6 }, { v: x0 - v * 6 }, { v: x0 + v * 6 + 20 }];
+    },
+    explain: () => 'x = x₀ + v·t: la posición inicial se SUMA a lo que recorre en 6 s.',
+    hint: () => 'Ojo: el carrito ya parte de una posición, no de cero… y si v es negativa, retrocede.',
+    unlock: () => sim1.unlock(),
+  });
+
+  setupPredict({
+    textId: 'p2-text', optionsId: 'p2-options', feedbackId: 'p2-feedback', lockId: 'p2-lock',
+    range: [-60, 60],
+    text: () => {
+      const v0 = parseFloat(document.getElementById('m2-v0').value);
+      const av = parseFloat(document.getElementById('m2-a').value);
+      const aAbs = Math.abs(av);
+      const aStr = (av < 0 ? '−' : '') + (aAbs % 1 === 0 ? String(aAbs) : aAbs.toFixed(1)) + ' m/s²';
+      return `El carrito tiene v₀ = ${fmt(v0, 'm/s')} y a = ${aStr}. ¿Qué marcará su velocímetro a los 4 s?`;
+    },
+    correct: () => parseFloat(document.getElementById('m2-v0').value) + parseFloat(document.getElementById('m2-a').value) * 4,
+    options: () => {
+      const v0 = parseFloat(document.getElementById('m2-v0').value);
+      const a = parseFloat(document.getElementById('m2-a').value);
+      return [{ v: v0 + a * 4 }, { v: v0 - a * 4 }, { v: a * 4 }, { v: v0 + a * 2 }];
+    },
+    explain: () => 'v = v₀ + a·t: la aceleración cambia la velocidad cada segundo, sumando (o restando) 4 veces.',
+    hint: () => 'La aceleración no reemplaza a la velocidad: se suman. Y si a es negativa, resta…',
+    unlock: () => sim2.unlock(),
+  });
+
+  setupPredict({
+    textId: 'p4-text', optionsId: 'p4-options', feedbackId: 'p4-feedback', lockId: 'p4-lock',
+    range: [-2, 100],
+    text: () => {
+      const v = parseFloat(document.getElementById('m4-vb').value);
+      const av = parseFloat(document.getElementById('m4-ab').value);
+      const aAbs = Math.abs(av);
+      const aStr = (av < 0 ? '−' : '') + (aAbs % 1 === 0 ? String(aAbs) : aAbs.toFixed(1)) + ' m/s²';
+      return `El carro B va a ${fmt(v, 'm/s')} y frena con a = ${aStr}. ¿Cuánto recorre B antes de detenerse? (usa v² = v₀² + 2a·d, con v = 0)`;
+    },
+    correct: () => {
+      const v = parseFloat(document.getElementById('m4-vb').value);
+      const a = parseFloat(document.getElementById('m4-ab').value);
+      return a < 0 ? (v * v) / (2 * Math.abs(a)) : 200;
+    },
+    options: () => {
+      const v = parseFloat(document.getElementById('m4-vb').value);
+      const a = parseFloat(document.getElementById('m4-ab').value);
+      const d = a < 0 ? (v * v) / (2 * Math.abs(a)) : 200;
+      return [{ v: d }, { v: v * v / Math.abs(a || 1) }, { v: v * v / (4 * Math.abs(a || 1)) }, { v: v * 2 }];
+    },
+    explain: () => 'Con v² = v₀² + 2·a·d y v = 0: d = v₀² ÷ (2·|a|). Frenar al doble de fuerte no basta: el frenado es a la velocidad AL CUADRADO.',
+    hint: () => 'La velocidad va ELEVADA AL CUADRADO en la fórmula: duplicar v₀ cuadruplica la distancia.',
+    unlock: () => sim4.unlock(),
+  });
+
+  const quiz = new Quiz(document.getElementById('quiz'), MRU_QUESTIONS);
+  quiz.render();
+
+  const fquiz = new Quiz(document.getElementById('fquiz'), MRU_FORMULA_QUESTIONS);
+  fquiz.render();
+</script>
+</body>
+</html>

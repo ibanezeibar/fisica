@@ -1,0 +1,164 @@
+# ⚛️ Física Play
+
+An interactive physics learning site for a **9th-grade (9no grado) student in Venezuela**, built
+in the spirit of **Brilliant.org**: instead of reading formulas, you **predict → play with
+sliders → compare → earn XP**. The whole site is in **Spanish**.
+
+It is a **100% static site** (plain HTML/CSS/JS, **no build step, no framework, no backend**) so it
+runs straight from a browser and can be hosted for free.
+
+---
+
+## 🎯 The learning model (Brilliant-style)
+
+Every topic follows the same loop:
+
+1. **🔮 Predict** — you must answer a prediction before the lab unlocks (locks the Start button).
+   The prediction text/options update live from the current slider values.
+2. **🎛️ Play** — move sliders (position, velocity, mass, angle, friction, gravity…) and watch
+   canvas simulations + live graphs react.
+3. **🏆 Compare** — get XP, build streaks, and read the explanation of why the answer is what it is.
+
+Extras:
+- **🧮 Fórmulas listas** — a card per formula; tap any letter to see the formula *solved for that variable* (a "despeje").
+- **🧮 Gimnasio de fórmulas** — a quiz bank focused on rearranging formulas and deducing missing values.
+- **🧠 Banco de preguntas** — logic/conceptual questions, not just plug-and-chug.
+
+Progress (XP, rank, best scores, one-time badges) is saved in the browser via `localStorage` —
+no account needed, works fully offline.
+
+---
+
+## 📚 Modules built
+
+| # | Module | File | Labs / features |
+|---|--------|------|-----------------|
+| 01 | 🛒 **MRU y MRUA** | `modulos/mru-mrua.html` | Lab 1 MRU (graph x–t/v–t) · Lab 2 MRUA · 🚗 **collision-prevention** (two cars, brake in time) · 🅿️ parking challenge · formula gym · 12 Q |
+| 02 | 🎯 **Lanzamiento de proyectiles** | `modulos/proyectiles.html` | 2D cannon (v₀, angle, height, **gravity** — Earth/Moon/Jupiter) with ghost trajectory · 🏆 hit-the-target challenge · formula gym · 8 Q |
+| 03 | 📦 **Leyes de Newton** | `modulos/newton.html` | **3 sections, one per law**: 1ª inercia (tira-y-afloja + quiz), 2ª F=ma (bloque + plano inclinado + precision challenge + quiz), 3ª acción-reacción (resorte/recoil + quiz) · formula gym |
+
+> These map to the Venezuelan "Ciencias Físicas / Mecánica" curriculum (movimiento rectilíneo,
+> proyectiles, leyes de Newton). Cross-check wording against the official MPPE / Colección
+> Bicentenario program before sharing widely (see *To do*).
+
+---
+
+## 🗂️ Project structure
+
+```
+fisica/
+├── index.html              ← home: route of modules + XP/rank
+├── css/style.css          ← shared "Brilliant-ish" theme + responsive (laptop + phone)
+├── js/
+│   ├── progress.js         ← XP, ranks, streaks, one-time badges (localStorage)
+│   ├── predict.js          ← dynamic "predict-first" widget + number/format helpers
+│   ├── formulas.js         ← interactive formula cards (tap a variable → despeje)
+│   ├── formulas-data.js    ← formula data: MRU_FORMULAS, PROY_FORMULAS, NEWTON_FORMULAS
+│   ├── quiz.js             ← Quiz engine + all question banks
+│   ├── sim.js              ← Playground: 1D cart + live x–t and v–t graphs
+│   ├── collide.js          ← CollisionSim: two cars, avoid the crash
+│   ├── projectile.js       ← ProjectileSim: 2D cannon, ghost arc, target
+│   └── newton.js           ← NewtonSim (horizontal / balance / incline) + RecoilSim
+├── modulos/
+│   ├── mru-mrua.html
+│   ├── proyectiles.html
+│   └── newton.html
+├── CNAME                   ← custom domain for GitHub Pages (sileslab.com)
+├── .nojekyll               ← tells GitHub Pages not to process with Jekyll
+├── vercel.json             ← clean URLs + cache headers (Vercel)
+└── .github/workflows/deploy.yml  ← GitHub Pages auto-deploy on push to main
+```
+
+---
+
+## ▶️ Run locally
+
+No build step — just serve the folder:
+
+```bash
+cd fisica
+python3 -m http.server 8099
+# open http://localhost:8099
+```
+
+To view on a phone (same Wi‑Fi): `http://<your-lan-ip>:8099`.
+
+---
+
+## 🚀 Deploy (free static hosting, custom domain `sileslab.com`)
+
+Two equivalent free paths. The repo already contains the files both need (`CNAME`, `.nojekyll`,
+`.github/workflows/deploy.yml`, `vercel.json`).
+
+### Option A — GitHub Pages (workflow included)
+1. Create a GitHub repo, commit, push to `main`.
+2. Repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. On first push the workflow deploys to `https://<user>.github.io/<repo>/`.
+4. **Settings → Pages → Custom domain** → `sileslab.com` → Save (writes the `CNAME`).
+5. DNS (your domain registrar): add a `CNAME` for `www` → `<user>.github.io` and an `A`/`ALIAS`
+   for the apex `@` → GitHub Pages IPs (`185.199.108.153`, `185.199.109.153`,
+   `185.199.110.153`, `185.199.111.153`).
+6. Wait for DNS, then enable **Enforce HTTPS**.
+
+### Option B — Vercel
+1. Import the repo at vercel.com (framework preset: **Other**, no build).
+2. **Settings → Domains** → add `sileslab.com` and follow its DNS hints
+   (`A` record for the apex, `CNAME` for `www`).
+
+> Note: the repo is initialized but **has no commit yet** — see To‑do.
+
+---
+
+## ✅ What's done
+
+- Home hub with XP + rank system, 3 of 6 module cards live.
+- Full predict‑before‑play flow with dynamic, live‑updating predictions and locks.
+- Interactive formula cards (tap a variable → solved formula).
+- 3 modules / ~6 interactive labs, all with graphs, ghost previews, challenges, and XP.
+- Formula‑gym + conceptual question banks (~75 questions total).
+- Responsive theme (laptop + phone), works offline, no external assets.
+- Deploy config for GitHub Pages + Vercel with `sileslab.com`.
+
+---
+
+## 🔜 What's left
+
+### Content
+- [ ] **Module 04 · Trabajo, energía y potencia** — energy‑conservation playground (height ↔
+      speed, ramp + friction, roller‑coaster challenge).
+- [ ] **Module 05 · Cantidad de movimiento / choques** — momentum + collisions (two carts colliding,
+      elastic vs inelastic, recoil/explosion) — extends `collide.js`/`RecoilSim`.
+- [ ] **Module 06 · Movimiento Circular Uniforme (MCU)** — centripetal acceleration, frequency/period,
+      spinning disc.
+- [ ] Add home‑page module cards for 04–06 and unlock as they are built.
+- [ ] Cross‑check all wording/units against the official **MPPE / Colección Bicentenario** physics
+      program for 9no grado.
+
+### Quality / correctness
+- [ ] Physics review pass (signs, limits, edge cases: friction ≥ force, angle 0/90°, etc.).
+- [ ] Accessibility: ARIA labels, keyboard navigation, a colorblind‑safe palette, larger tap targets.
+- [ ] Real‑device testing on a phone (layout, touch sliders).
+- [ ] Remove the now‑unused `NEWTON_QUESTIONS` bank (module 03 was split into `NEWTON_Q1/2/3`).
+- [ ] Optional: a small `tests/` page or unit checks for the math helpers.
+
+### Polish (nice to have)
+- [ ] Sound effects + subtle animation on correct answers / XP gain.
+- [ ] A "how to read graphs" intro mini‑module (shared prerequisite).
+- [ ] PWA manifest + service worker for true offline install ("add to home screen").
+- [ ] Optional lightweight analytics (privacy‑friendly, no personal data).
+
+### Ship it
+- [ ] Make the **initial commit** and push to GitHub.
+- [ ] Wire up the custom domain `sileslab.com` + enforce HTTPS.
+- [ ] Add a `LICENSE` (choose a license).
+
+---
+
+## 🛠️ Conventions
+
+- **No build step / no dependencies** — keep it a plain static site so it stays trivially hostable.
+- **Spanish UI strings**; `fmtTick`/`fmt` render decimals with a comma (`,`) for Venezuelan locale.
+- Simulations are small ES classes in `js/`, instantiated inline in each module's `<script>`;
+  shared UI (progress, predictions, formula cards, quiz) lives in the shared `js/` files.
+- New modules = one HTML file in `modulos/` + one or more sim classes + question/formula banks,
+  then link the card from `index.html`.

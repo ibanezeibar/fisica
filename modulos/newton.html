@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 03 · Leyes de Newton — Física Play</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="back-link" href="../index.html">← Módulos</a>
+  <div class="xp-pill">
+    <span id="rank-emoji">🌱</span>
+    <span><strong id="xp-total">0</strong> XP · <span id="rank-name">Exploradora</span></span>
+  </div>
+</header>
+
+<main class="container">
+  <section class="module-intro">
+    <h1>📦 Leyes de Newton</h1>
+    <p>Tres leyes, tres secciones, tres laboratorios. Empieza por la 1ª: en cada ley hay teoría,
+       un laboratorio para jugar con los parámetros, un mini quiz. La regla de siempre: <strong>primero predice</strong>.</p>
+    <div class="chips">
+      <span class="chip">F = m·a</span>
+      <span class="chip">Peso P = m·g</span>
+      <span class="chip">Fricción μ</span>
+      <span class="chip">Plano inclinado</span>
+      <span class="chip">Acción y reacción</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧮 Fórmulas listas</h2>
+    <p class="section-sub"><strong>Toca cualquier letra</strong> para ver la fórmula despejada de esa variable.</p>
+    <div class="know-grid" id="formulas"></div>
+  </section>
+
+  <div class="law-banner">
+    <div class="law-num">1ª</div>
+    <div>
+      <h2>La ley de la inercia</h2>
+      <p>"Nadie cambia su velocidad sin que lo empujen." Todo cuerpo se niega a cambiar lo que ya viene haciendo.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <h2>📖 De qué se trata</h2>
+    <p class="section-sub">Si las fuerzas se anulan (equilibrio), nada cambia: quieto se queda quieto, y movido sigue movido.</p>
+    <div class="know-grid">
+      <div class="know-card">
+        <h3>Inercia: la flojera cósmica</h3>
+        <p>Toda materia quiere seguir igual: quieta o en línea recta a la misma velocidad.
+           Solo una <strong>fuerza neta</strong> puede convencerla de cambiar. Por eso te vas de lado en las curvas del bus.</p>
+      </div>
+      <div class="know-card">
+        <h3>Equilibrio (ΣF = 0)</h3>
+        <p>Cuando las fuerzas que empujan a un lado valen lo mismo que las del otro, se anulan:
+           F neta = 0 → a = 0. El cuerpo no acelera: puede estar quieto… o moverse para siempre.</p>
+        <span class="formula">F₁ = F₂ → a = 0</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧪 Laboratorio · El tira y afloja</h2>
+    <p class="section-sub">Dos fuerzas jalan el bloque a lados opuestos. ¿Gana una? ¿Empate? El bloque te lo dice.</p>
+
+    <div class="predict">
+      <h4>🔮 Predicción</h4>
+      <p id="p0-text"></p>
+      <div class="options" id="p0-options"></div>
+      <div class="feedback" id="p0-feedback"></div>
+    </div>
+    <div class="lock-banner show" id="p0-lock">🔒 Responde la predicción para desbloquear el laboratorio.</div>
+
+    <div class="sim-card">
+      <div class="sim-layout">
+        <div class="controls">
+          <h4>Controles</h4>
+          <div class="slider-row">
+            <label>Masa m <output id="out-b0-m">4 kg</output></label>
+            <input type="range" id="b0-m" min="1" max="20" step="0.5" value="4">
+          </div>
+          <div class="slider-row">
+            <label>F₁ → (derecha) <output id="out-b0-fr">50 N</output></label>
+            <input type="range" id="b0-fr" min="0" max="100" step="1" value="50">
+          </div>
+          <div class="slider-row">
+            <label>← F₂ (izquierda) <output id="out-b0-fl">20 N</output></label>
+            <input type="range" id="b0-fl" min="0" max="100" step="1" value="20">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="b0-play" disabled>▶ Iniciar</button>
+            <button class="btn btn-ghost" id="b0-reset">Reiniciar</button>
+          </div>
+        </div>
+        <div>
+          <canvas id="b0-canvas"></canvas>
+          <div class="readouts">
+            <div class="readout"><b>F FUERZA NETA</b><span id="b0-fn">0 N</span></div>
+            <div class="readout"><b>ACELERACIÓN</b><span id="b0-a">0.0 m/s²</span></div>
+            <div class="readout"><b>VELOCIDAD</b><span id="b0-v">0 m/s</span></div>
+            <div class="readout"><b>ESTADO</b><span id="b0-state">⚖️ en calma</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧠 Mini quiz · 1ª ley</h2>
+    <p class="section-sub">5 preguntas de inercia y equilibrio. +10 XP por acierto al primer intento.</p>
+    <div class="quiz-card" id="quiz1"></div>
+  </section>
+
+  <div class="law-banner law-alt">
+    <div class="law-num">2ª</div>
+    <div>
+      <h2>La ley que manda: F = m·a</h2>
+      <p>"La fuerza neta es la que acelera." La reina de las fórmulas: de aquí sale casi toda la mecánica.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <h2>📖 De qué se trata</h2>
+    <div class="know-grid">
+      <div class="know-card">
+        <h3>F = m·a <span class="tag">la reina</span></h3>
+        <p>La aceleración sale de dividir la <strong>fuerza neta</strong> (lo que queda tras restar fricción y compañía)
+           entre la masa. Más fuerza → más aceleración. Más masa → menos aceleración.</p>
+        <span class="formula">a = (F − f) ÷ m</span>
+      </div>
+      <div class="know-card">
+        <h3>Fricción y peso</h3>
+        <p>La fricción que hay que vencer: f = μ·N. En piso plano, N = m·g.
+           En un plano inclinado, el peso se parte: mg·senθ te baja y mg·cosθ te aplana contra el plano.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧪 Laboratorio 1 · Empuja el bloque</h2>
+    <p class="section-sub">Masa, fuerza y fricción. Si tu fuerza no gana a la fricción… no pasa nada.</p>
+
+    <div class="predict">
+      <h4>🔮 Predicción</h4>
+      <p id="p1-text"></p>
+      <div class="options" id="p1-options"></div>
+      <div class="feedback" id="p1-feedback"></div>
+    </div>
+    <div class="lock-banner show" id="p1-lock">🔒 Responde la predicción para desbloquear el laboratorio.</div>
+
+    <div class="sim-card">
+      <div class="sim-layout">
+        <div class="controls">
+          <h4>Controles</h4>
+          <div class="slider-row">
+            <label>Masa m <output id="out-n1-m">5 kg</output></label>
+            <input type="range" id="n1-m" min="1" max="20" step="0.5" value="5">
+          </div>
+          <div class="slider-row">
+            <label>Fuerza F <output id="out-n1-f">30 N</output></label>
+            <input type="range" id="n1-f" min="0" max="100" step="1" value="30">
+          </div>
+          <div class="slider-row">
+            <label>Fricción μ <output id="out-n1-mu">0.2</output></label>
+            <input type="range" id="n1-mu" min="0" max="0.8" step="0.05" value="0.2">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="n1-play" disabled>▶ Iniciar</button>
+            <button class="btn btn-ghost" id="n1-reset">Reiniciar</button>
+          </div>
+        </div>
+        <div>
+          <canvas id="n1-canvas"></canvas>
+          <div class="readouts">
+            <div class="readout"><b>ACELERACIÓN</b><span id="n1-a">0.0 m/s²</span></div>
+            <div class="readout"><b>FRICCIÓN</b><span id="n1-n">0 N</span></div>
+            <div class="readout"><b>VELOCIDAD</b><span id="n1-v">0 m/s</span></div>
+            <div class="readout"><b>ESTADO</b><span id="n1-state">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧪 Laboratorio 2 · El plano inclinado</h2>
+    <p class="section-sub">Sube el ángulo hasta que el bloque se decida a deslizar. ¿Cuándo será?</p>
+
+    <div class="predict">
+      <h4>🔮 Predicción</h4>
+      <p id="p2-text"></p>
+      <div class="options" id="p2-options"></div>
+      <div class="feedback" id="p2-feedback"></div>
+    </div>
+    <div class="lock-banner show" id="p2-lock">🔒 Responde la predicción para desbloquear el laboratorio.</div>
+
+    <div class="sim-card">
+      <div class="sim-layout">
+        <div class="controls">
+          <h4>Controles</h4>
+          <div class="slider-row">
+            <label>Masa m <output id="out-n2-m">8 kg</output></label>
+            <input type="range" id="n2-m" min="1" max="20" step="0.5" value="8">
+          </div>
+          <div class="slider-row">
+            <label>Ángulo θ <output id="out-n2-th">30°</output></label>
+            <input type="range" id="n2-th" min="0" max="60" step="1" value="30">
+          </div>
+          <div class="slider-row">
+            <label>Fricción μ <output id="out-n2-mu">0.2</output></label>
+            <input type="range" id="n2-mu" min="0" max="0.8" step="0.05" value="0.2">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="n2-play" disabled>▶ Iniciar</button>
+            <button class="btn btn-ghost" id="n2-reset">Reiniciar</button>
+          </div>
+        </div>
+        <div>
+          <canvas id="n2-canvas"></canvas>
+          <div class="readouts">
+            <div class="readout"><b>ACELERACIÓN</b><span id="n2-a">0.0 m/s²</span></div>
+            <div class="readout"><b>NORMAL N</b><span id="n2-n">0 N</span></div>
+            <div class="readout"><b>VELOCIDAD</b><span id="n2-v">0 m/s</span></div>
+            <div class="readout"><b>ESTADO</b><span id="n2-state">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🎯 Reto · Empuje de precisión</h2>
+    <p class="section-sub">Te daremos un bloque, una fricción y una aceleración meta. Encuentra la fuerza exacta.</p>
+    <div class="challenge-card">
+      <p class="challenge-goal" id="reto-goal"></p>
+      <div class="sim-layout">
+        <div class="controls">
+          <h4>Controles</h4>
+          <div class="slider-row">
+            <label>Fuerza F <output id="out-n3-f">50 N</output></label>
+            <input type="range" id="n3-f" min="0" max="150" step="0.5" value="50">
+          </div>
+          <div class="readout" style="margin-bottom:12px"><b>ACELERACIÓN EN VIVO</b><span id="n3-a-live">0 m/s²</span></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="n3-play">▶ Iniciar</button>
+            <button class="btn btn-ghost" id="n3-reset">Reiniciar</button>
+            <button class="btn btn-ghost" id="n3-new">Otro reto</button>
+          </div>
+        </div>
+        <div>
+          <canvas id="n3-canvas"></canvas>
+          <div class="readouts">
+            <div class="readout"><b>MASA</b><span id="n3-m-out">—</span></div>
+            <div class="readout"><b>MICRA (μ)</b><span id="n3-mu-out">—</span></div>
+            <div class="readout"><b>META</b><span id="n3-target-out">—</span></div>
+            <div class="readout"><b>RESULTADO</b><span id="n3-result">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧠 Mini quiz · 2ª ley</h2>
+    <p class="section-sub">5 preguntas de F = m·a, fricción y frenadas. +10 XP por acierto al primer intento.</p>
+    <div class="quiz-card" id="quiz2"></div>
+  </section>
+
+  <div class="law-banner law-alt3">
+    <div class="law-num">3ª</div>
+    <div>
+      <h2>Acción y reacción</h2>
+      <p>"Si empujas, te empujan." Nunca tocas algo sin ser tocado de vuelta con la misma fuerza.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <h2>📖 De qué se trata</h2>
+    <div class="know-grid">
+      <div class="know-card">
+        <h3>Parejas que nunca se anulan</h3>
+        <p>La acción y la reacción son <strong>iguales de grandes y opuestas</strong>, pero actúan sobre
+           <strong>cuerpos distintos</strong>: por eso no se cancelan. Tú empujas el muro; el muro te empuja a ti (y si estás
+           en monopatín, tú sales volando… el muro no).</p>
+      </div>
+      <div class="know-card">
+        <h3>Cómo caminas y cómo vuelan los cohetes</h3>
+        <p>Caminas empujando el suelo hacia atrás; el suelo te empuja hacia adelante.
+           El cohete escupe gases hacia abajo; los gases lo empujan hacia arriba (por eso funciona en el vacío).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧪 Laboratorio · El resorte</h2>
+    <p class="section-sub">Dos bloques unidos por un resorte que los separa de un golpe. La fuerza es la misma para los dos…
+       pero la aceleración NO. ¿Quién sale peor parado?</p>
+
+    <div class="predict">
+      <h4>🔮 Predicción</h4>
+      <p id="p3-text"></p>
+      <div class="options" id="p3-options"></div>
+      <div class="feedback" id="p3-feedback"></div>
+    </div>
+    <div class="lock-banner show" id="p3-lock">🔒 Responde la predicción para desbloquear el laboratorio.</div>
+
+    <div class="sim-card">
+      <div class="sim-layout">
+        <div class="controls">
+          <h4>Controles</h4>
+          <div class="slider-row">
+            <label>Masa bloque 1 <output id="out-rc-m1">6 kg</output></label>
+            <input type="range" id="rc-m1" min="2" max="20" step="0.5" value="6">
+          </div>
+          <div class="slider-row">
+            <label>Masa bloque 2 <output id="out-rc-m2">12 kg</output></label>
+            <input type="range" id="rc-m2" min="2" max="20" step="0.5" value="12">
+          </div>
+          <div class="slider-row">
+            <label>Fuerza del resorte <output id="out-rc-f">40 N</output></label>
+            <input type="range" id="rc-f" min="10" max="100" step="1" value="40">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="rc-play" disabled>💥 ¡Separar!</button>
+            <button class="btn btn-ghost" id="rc-reset">Reiniciar</button>
+          </div>
+        </div>
+        <div>
+          <canvas id="rc-canvas"></canvas>
+          <div class="readouts">
+            <div class="readout"><b>a BLOQUE 1</b><span id="rc-a1">0 m/s²</span></div>
+            <div class="readout"><b>a BLOQUE 2</b><span id="rc-a2">0 m/s²</span></div>
+            <div class="readout"><b>F PARA LOS 2</b><span id="rc-f-out">0 N</span></div>
+            <div class="readout"><b>RAZÓN a₁/a₂</b><span id="rc-ratio">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧠 Mini quiz · 3ª ley</h2>
+    <p class="section-sub">5 preguntas de acción y reacción. +10 XP por acierto al primer intento.</p>
+    <div class="quiz-card" id="quiz3"></div>
+  </section>
+
+  <section class="section">
+    <h2>🧮 Gimnasio de fórmulas</h2>
+    <p class="section-sub">Despeja F, m, a, μ y descubre por qué la fuerza justa es tan traicionera. +10 XP por acierto.</p>
+    <div class="quiz-card" id="fquiz"></div>
+  </section>
+
+</main>
+
+<footer class="footer">Física Play · 9no grado 🇻🇪 · Funciona sin internet</footer>
+
+<script src="../js/progress.js"></script>
+<script src="../js/predict.js"></script>
+<script src="../js/formulas.js"></script>
+<script src="../js/formulas-data.js"></script>
+<script src="../js/newton.js"></script>
+<script src="../js/quiz.js"></script>
+<script>
+  const UNITS = { m: ' kg', f: ' N', f1: ' N', fr: ' N', fl: ' N', m1: ' kg', m2: ' kg', mu: '', th: '°' };
+  document.querySelectorAll('input[type="range"]').forEach((el) => {
+    const out = document.getElementById('out-' + el.id);
+    if (!out) return;
+    const key = el.id.split('-').pop();
+    const unit = UNITS[key] || '';
+    const upd = () => { out.textContent = parseFloat(el.value).toString().replace('.', ',') + unit; };
+    el.addEventListener('input', upd);
+    upd();
+  });
+
+  mountFormulas('formulas', NEWTON_FORMULAS);
+
+  const state0 = document.getElementById('b0-state');
+  const lab0 = new NewtonSim({
+    canvas: 'b0-canvas', mode: 'b', m: 'b0-m', FL: 'b0-fl', F: 'b0-fr',
+    aOut: 'b0-a', nOut: 'b0-fn', vOut: 'b0-v',
+    playBtn: 'b0-play', resetBtn: 'b0-reset',
+    onFinish: (r, c) => {
+      if (r === 'static') {
+        state0.textContent = '⚖️ ¡equilibrio!';
+        state0.style.color = '#34d399';
+        Progress.toast('⚖️ Fuerzas parejas: F neta = 0, a = 0. ¡Pura primera ley!');
+      } else {
+        state0.textContent = c.a > 0 ? '→ ganó F₁' : '← ganó F₂';
+        state0.style.color = '#4ade80';
+      }
+    },
+  });
+  document.getElementById('b0-reset').addEventListener('click', () => { state0.textContent = '⚖️ en calma'; state0.style.color = ''; });
+
+  setupPredict({
+    textId: 'p0-text', optionsId: 'p0-options', feedbackId: 'p0-feedback', lockId: 'p0-lock',
+    range: [-50, 50],
+    distractors: [2, 5, -2, -5, 10],
+    text: () => `F₁ = ${fmt(parseFloat(document.getElementById('b0-fr').value), 'N')} a la derecha, F₂ = ${fmt(parseFloat(document.getElementById('b0-fl').value), 'N')} a la izquierda, y el bloque es de ${fmt(parseFloat(document.getElementById('b0-m').value), 'kg')}. ¿Qué aceleración tendrá (positiva = derecha)? (a = (F₁ − F₂) ÷ m)`,
+    correct: () => (parseFloat(document.getElementById('b0-fr').value) - parseFloat(document.getElementById('b0-fl').value)) / parseFloat(document.getElementById('b0-m').value),
+    options: () => {
+      const fr = parseFloat(document.getElementById('b0-fr').value);
+      const fl = parseFloat(document.getElementById('b0-fl').value);
+      const m = parseFloat(document.getElementById('b0-m').value);
+      return [{ v: (fr - fl) / m }, { v: fr - fl }, { v: (fr - fl) * m }, { v: (fr - fl) / m / 2 }];
+    },
+    explain: () => 'a = (F₁ − F₂) ÷ m: primero se RESTAN las fuerzas opuestas (esa es la neta) y después se divide entre la masa.',
+    hint: () => 'Si las dos fuerzas son iguales, la neta es 0… y la aceleración también. Y cuidado: no olvides dividir entre la masa.',
+    unlock: () => lab0.unlock(),
+  });
+
+  const state1 = document.getElementById('n1-state');
+  const lab1 = new NewtonSim({
+    canvas: 'n1-canvas', mode: 'h', m: 'n1-m', F: 'n1-f', mu: 'n1-mu',
+    aOut: 'n1-a', nOut: 'n1-n', vOut: 'n1-v',
+    playBtn: 'n1-play', resetBtn: 'n1-reset',
+    onFinish: (r, c) => {
+      if (r === 'static') {
+        state1.textContent = '🔒 quieto';
+        state1.style.color = '#f87171';
+        Progress.toast('La fricción gana: f = μ·m·g = ' + fmtTick(c.f === 0 ? c.mu * c.m * 10 : c.f) + ' N. ¡Empuja más fuerte!');
+      } else {
+        state1.textContent = '🏁 llegó';
+        state1.style.color = '#4ade80';
+      }
+    },
+  });
+  document.getElementById('n1-reset').addEventListener('click', () => { state1.textContent = '—'; state1.style.color = ''; });
+
+  setupPredict({
+    textId: 'p1-text', optionsId: 'p1-options', feedbackId: 'p1-feedback', lockId: 'p1-lock',
+    range: [0, 40],
+    text: () => `Bloque de ${fmt(parseFloat(document.getElementById('n1-m').value), 'kg')} al que empujas con ${fmt(parseFloat(document.getElementById('n1-f').value), 'N')}. La fricción vale μ·m·g con μ = ${fmt(parseFloat(document.getElementById('n1-mu').value), '')}. ¿Qué aceleración tendrá? (a = (F − f) ÷ m; si no gana, 0)`,
+    correct: () => {
+      const m = parseFloat(document.getElementById('n1-m').value);
+      const F = parseFloat(document.getElementById('n1-f').value);
+      const f = parseFloat(document.getElementById('n1-mu').value) * m * 10;
+      return F > f + 0.01 ? (F - f) / m : 0;
+    },
+    options: () => {
+      const m = parseFloat(document.getElementById('n1-m').value);
+      const F = parseFloat(document.getElementById('n1-f').value);
+      const f = parseFloat(document.getElementById('n1-mu').value) * m * 10;
+      const a = F > f + 0.01 ? (F - f) / m : 0;
+      return [{ v: a }, { v: F / m }, { v: a / 2 }, { v: a + 5 }];
+    },
+    explain: () => 'Primero se resta la fricción (F − f), y lo que queda se divide entre la masa. Si la fricción gana, a = 0.',
+    hint: () => 'Ojo: NO es F ÷ m a secas. Primero hay que restarle la fricción μ·m·g a tu fuerza.',
+    unlock: () => lab1.unlock(),
+  });
+
+  const state2 = document.getElementById('n2-state');
+  const lab2 = new NewtonSim({
+    canvas: 'n2-canvas', mode: 'i', m: 'n2-m', mu: 'n2-mu', theta: 'n2-th',
+    aOut: 'n2-a', nOut: 'n2-n', vOut: 'n2-v',
+    playBtn: 'n2-play', resetBtn: 'n2-reset',
+    onFinish: (r) => {
+      if (r === 'static') {
+        state2.textContent = '🔒 quieto';
+        state2.style.color = '#f87171';
+        Progress.toast('El plano no es suficiente: sube el ángulo o baja la fricción');
+      } else {
+        state2.textContent = '🏁 llegó abajo';
+        state2.style.color = '#4ade80';
+      }
+    },
+  });
+  document.getElementById('n2-reset').addEventListener('click', () => { state2.textContent = '—'; state2.style.color = ''; });
+
+  setupPredict({
+    textId: 'p2-text', optionsId: 'p2-options', feedbackId: 'p2-feedback', lockId: 'p2-lock',
+    range: [0, 12],
+    distractors: [2, 5, 1, 3],
+    text: () => `Bloque de ${fmt(parseFloat(document.getElementById('n2-m').value), 'kg')} en un plano de ${document.getElementById('n2-th').value}° con μ = ${fmt(parseFloat(document.getElementById('n2-mu').value), '')}. ¿Con qué aceleración desliza? (a = g·(senθ − μ·cosθ); si no desliza, 0)`,
+    correct: () => {
+      const th = parseFloat(document.getElementById('n2-th').value) * Math.PI / 180;
+      const mu = parseFloat(document.getElementById('n2-mu').value);
+      return Math.max(0, 10 * (Math.sin(th) - mu * Math.cos(th)));
+    },
+    options: () => {
+      const th = parseFloat(document.getElementById('n2-th').value) * Math.PI / 180;
+      const mu = parseFloat(document.getElementById('n2-mu').value);
+      const a = Math.max(0, 10 * (Math.sin(th) - mu * Math.cos(th)));
+      return [{ v: a }, { v: 10 * Math.sin(th) }, { v: a / 2 }, { v: a + 2 }];
+    },
+    explain: () => 'a = g·(senθ − μ·cosθ): el peso se parte en dos; solo el pedazo mg·senθ empuja abajo y la fricción μ·mg·cosθ se opone. La masa se cancela: ¡no depende de cuánto pese!',
+    hint: () => 'La masa NO aparece en el resultado final: se cancela arriba y abajo. Lo único que importa es el ángulo y la fricción.',
+    unlock: () => lab2.unlock(),
+  });
+
+  const n3m = document.createElement('input');
+  n3m.type = 'range';
+  n3m.id = 'n3-m';
+  n3m.value = '8';
+  const n3mu = document.createElement('input');
+  n3mu.type = 'range';
+  n3mu.id = 'n3-mu3';
+  n3mu.value = '0.3';
+  const hiddenWrap = document.createElement('div');
+  hiddenWrap.style.display = 'none';
+  hiddenWrap.appendChild(n3m);
+  hiddenWrap.appendChild(n3mu);
+  document.body.appendChild(hiddenWrap);
+
+  const ret3 = { m: 8, mu: 0.3, target: 2 };
+  const a3live = document.getElementById('n3-a-live');
+  const result3 = document.getElementById('n3-result');
+
+  const lab3 = new NewtonSim({
+    canvas: 'n3-canvas', mode: 'h', m: 'n3-m', F: 'n3-f', mu: 'n3-mu3',
+    aOut: 'n3-a-live', nOut: null, vOut: null,
+    playBtn: 'n3-play', resetBtn: 'n3-reset',
+    onFinish: (r, c) => {
+      if (r === 'static') {
+        result3.textContent = '🔒 ni se movió';
+        result3.style.color = '#f87171';
+        Progress.toast('Ni se movió… necesitas MUCHA más fuerza');
+      } else if (Math.abs(c.a - ret3.target) <= 0.25) {
+        result3.textContent = '🎯 ¡preciso!';
+        result3.style.color = '#4ade80';
+        if (Progress.setFlag('newton3')) Progress.toast('🎯 ¡Empuje de precisión! +25 XP');
+        Progress.addXp(25);
+      } else {
+        result3.textContent = '😅 no era esa';
+        result3.style.color = '#facc15';
+        Progress.toast(`Tu aceleración fue ${fmtTick(c.a)} y la meta es ${fmtTick(ret3.target)} m/s². Ajusta la fuerza`);
+      }
+    },
+  });
+
+  function nuevoReto3() {
+    ret3.m = 4 + Math.floor(Math.random() * 11);
+    ret3.mu = 0.1 + 0.05 * Math.floor(Math.random() * 8);
+    ret3.target = 1 + 0.5 * Math.floor(Math.random() * 7);
+    n3m.value = ret3.m;
+    n3mu.value = ret3.mu;
+    document.getElementById('n3-m-out').textContent = fmtTick(ret3.m) + ' kg';
+    document.getElementById('n3-mu-out').textContent = fmtTick(ret3.mu);
+    document.getElementById('n3-target-out').textContent = 'a = ' + fmtTick(ret3.target) + ' m/s²';
+    document.getElementById('reto-goal').textContent =
+      `🎯 Logra una aceleración de EXACTAMENTE ${fmtTick(ret3.target)} m/s² con este bloque de ${fmtTick(ret3.m)} kg (μ = ${fmtTick(ret3.mu)}).`;
+    result3.textContent = '—';
+    result3.style.color = '';
+    lab3.onInput();
+  }
+
+  document.getElementById('n3-f').addEventListener('input', () => {
+    const c = lab3.calc();
+    a3live.textContent = fmtTick(c.a) + ' m/s²';
+  });
+  document.getElementById('n3-new').addEventListener('click', nuevoReto3);
+  nuevoReto3();
+
+  const rcA1 = document.getElementById('rc-a1');
+  const rcA2 = document.getElementById('rc-a2');
+  const rcF = document.getElementById('rc-f-out');
+  const rcRatio = document.getElementById('rc-ratio');
+
+  const labRc = new RecoilSim({
+    canvas: 'rc-canvas', m1: 'rc-m1', m2: 'rc-m2', F: 'rc-f',
+    playBtn: 'rc-play', resetBtn: 'rc-reset',
+    onFinish: (c) => {
+      Progress.toast(`Misma fuerza, dos aceleraciones: a₁ = ${fmtTick(c.a1)} y a₂ = ${fmtTick(c.a2)} m/s²`);
+    },
+  });
+
+  function rcOut() {
+    const c = labRc.calc();
+    rcA1.textContent = fmtTick(c.a1) + ' m/s²';
+    rcA2.textContent = fmtTick(c.a2) + ' m/s²';
+    rcF.textContent = fmtTick(c.F) + ' N';
+    rcRatio.textContent = 'a₁ es ' + fmtTick(c.a1 / c.a2) + ' veces a₂';
+  }
+  ['rc-m1', 'rc-m2', 'rc-f'].forEach((id) => document.getElementById(id).addEventListener('input', rcOut));
+  rcOut();
+
+  setupPredict({
+    textId: 'p3-text', optionsId: 'p3-options', feedbackId: 'p3-feedback', lockId: 'p3-lock',
+    range: [0, 55],
+    distractors: [1, 2, 3, 5],
+    text: () => `El resorte empuja a los DOS bloques con ${fmt(parseFloat(document.getElementById('rc-f').value), 'N')}. El bloque 2 tiene ${fmt(parseFloat(document.getElementById('rc-m2').value), 'kg')}. ¿Cuál es su aceleración? (a₂ = F ÷ m₂)`,
+    correct: () => parseFloat(document.getElementById('rc-f').value) / parseFloat(document.getElementById('rc-m2').value),
+    options: () => {
+      const F = parseFloat(document.getElementById('rc-f').value);
+      const m1 = parseFloat(document.getElementById('rc-m1').value);
+      const m2 = parseFloat(document.getElementById('rc-m2').value);
+      return [{ v: F / m2 }, { v: F / m1 }, { v: F / (m1 + m2) }, { v: (F / m2) * 2 }];
+    },
+    explain: () => 'Los dos reciben la MISMA fuerza (3ª ley), pero a₂ = F ÷ m₂: al de menos masa le toca más aceleración.',
+    hint: () => 'La fuerza del resorte es igual para ambos (¡3ª ley!). Solo divide esa fuerza entre la masa del bloque 2.',
+    unlock: () => labRc.unlock(),
+  });
+
+  const quiz1 = new Quiz(document.getElementById('quiz1'), NEWTON_Q1);
+  quiz1.render();
+  const quiz2 = new Quiz(document.getElementById('quiz2'), NEWTON_Q2);
+  quiz2.render();
+  const quiz3 = new Quiz(document.getElementById('quiz3'), NEWTON_Q3);
+  quiz3.render();
+
+  const fquiz = new Quiz(document.getElementById('fquiz'), NEWTON_FORMULA_QUESTIONS);
+  fquiz.render();
+</script>
+</body>
+</html>

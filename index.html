@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Física Play — Aprende jugando con parámetros</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">⚛️ Física<span>Play</span></div>
+  <div class="xp-pill" title="Tu experiencia">
+    <span id="rank-emoji">🌱</span>
+    <span><strong id="xp-total">0</strong> XP · <span id="rank-name">Exploradora</span></span>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h1>Aprende física <em>jugando</em> con el universo</h1>
+    <p class="sub">Mueve los controles, predice lo que va a pasar, comprueba y gana XP.
+       Sin fórmulas aburridas: primero la intuición, después la matemática.</p>
+    <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+    <div class="xp-bar-label" id="xp-next">Siguiente rango: Curiosa (50 XP)</div>
+  </section>
+
+  <h2 class="section-title">Ruta de aprendizaje · 9no grado</h2>
+  <section class="grid modules" id="modules">
+    <a class="module-card available" href="modulos/mru-mrua.html">
+      <div class="module-num">01</div>
+      <div class="module-emoji">🛒</div>
+      <h3>MRU y MRUA</h3>
+      <p>Movimiento rectilíneo uniforme y uniformemente acelerado. Carritos, gráficas, frenadas y un reto de evitar el choque.</p>
+      <div class="module-status ok" data-module="mru">Comenzar →</div>
+    </a>
+    <a class="module-card available" href="modulos/proyectiles.html">
+      <div class="module-num">02</div>
+      <div class="module-emoji">🎯</div>
+      <h3>Lanzamiento de proyectiles</h3>
+      <p>Un cañón, un ángulo y la pregunta eterna: ¿le tiro al blanco o al suelo? Acierta al blanco.</p>
+      <div class="module-status ok">Comenzar →</div>
+    </a>
+    <a class="module-card available" href="modulos/newton.html">
+      <div class="module-num">03</div>
+      <div class="module-emoji">📦</div>
+      <h3>Leyes de Newton</h3>
+      <p>Masas, fuerzas y fricción. Empuja bloques, sube planos y descubre por qué se mueven (o no).</p>
+      <div class="module-status ok">Comenzar →</div>
+    </a>
+    <div class="module-card locked">
+      <div class="module-num">04</div>
+      <div class="module-emoji">⚡</div>
+      <h3>Trabajo y energía</h3>
+      <p>Rampas, montaña rusa y conservación de la energía. ¿Desde qué altura suelta la esfera?</p>
+      <div class="module-status soon">Pronto</div>
+    </div>
+    <div class="module-card locked">
+      <div class="module-num">05</div>
+      <div class="module-emoji">💥</div>
+      <h3>Cantidad de movimiento</h3>
+      <p>Choques, colisiones y cohetes. Conserva el momento y conviértete en leyenda.</p>
+      <div class="module-status soon">Pronto</div>
+    </div>
+    <div class="module-card locked">
+      <div class="module-num">06</div>
+      <div class="module-emoji">🌀</div>
+      <h3>Movimiento circular</h3>
+      <p>Carruseles, curvas y fuerza centrípeta. ¿Por qué te vas de lado en la curva?</p>
+      <div class="module-status soon">Pronto</div>
+    </div>
+  </section>
+
+  <h2 class="section-title">¿Cómo funciona?</h2>
+  <section class="grid steps">
+    <div class="step"><span>🧠</span><h4>Piensa</h4><p>Antes de jugar, haz una predicción. Tu intuición es el laboratorio.</p></div>
+    <div class="step"><span>🎛️</span><h4>Juega</h4><p>Mueve sliders de posición, velocidad y aceleración. Mira las gráficas en vivo.</p></div>
+    <div class="step"><span>🏆</span><h4>Compara</h4><p>¿Acertaste? Gana XP y rachas. ¿Fallaste? Descubre por qué.</p></div>
+  </section>
+</main>
+
+<footer class="footer">Hecho para una estudiante de 9no grado en Venezuela 🇻🇪 · Funciona sin internet</footer>
+
+<script src="js/progress.js"></script>
+<script>
+  const xp = Progress.getXp();
+  document.getElementById('xp-total').textContent = xp;
+  const rank = Progress.rank(xp);
+  document.getElementById('rank-emoji').textContent = rank.emoji;
+  document.getElementById('rank-name').textContent = rank.name;
+  const next = Progress.nextRank(xp);
+  document.getElementById('xp-fill').style.width = (next ? rank.pct : 100) + '%';
+  document.getElementById('xp-next').textContent = next
+    ? `Siguiente rango: ${next.name} (${next.min} XP)`
+    : '¡Rango máximo alcanzado!';
+  const done = Progress.get().mruQuizBest;
+  if (done && done > 0) {
+    const el = document.querySelector('[data-module="mru"]');
+    el.textContent = `Mejor puntaje: ${done}`;
+    el.classList.add('done');
+  }
+</script>
+</body>
+</html>
