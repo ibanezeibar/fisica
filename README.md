@@ -28,7 +28,7 @@ Extras:
 - **🧠 Banco de preguntas** — logic/conceptual questions, not just plug-and-chug.
 
 Progress (XP, rank, best score per quiz, one-time badges) is saved in the browser via `localStorage` —
-no account needed, works fully offline.
+no account needed, and nothing is sent to any server (the site collects no data).
 
 **XP rules** (so ranks can't be farmed): each prediction pays +5 once; each quiz question pays
 +10 (+5 on a 3+ streak) the first time it is answered correctly, wrong answers pay nothing; each
@@ -158,7 +158,7 @@ To view on a phone (same Wi‑Fi): `http://<your-lan-ip>:8099`.
 
 ## 🚀 Deploy status (Dec 2026): repo pushed, **not deployed yet**
 
-- Repo: **private** at `github.com/ibanezeibar/fisica` (branch `main`).
+- Repo: `github.com/ibanezeibar/fisica` (branch `main`), currently **private**; the plan is to make it **public** (MIT license) so it can be reused and receive feedback via issues. Once public, the free GitHub Pages option below works.
 - ⚠️ **GitHub Pages on a private repo requires a paid plan** (free plan = Pages on public repos
   only). The deploy workflow is therefore **temporarily disabled** (Actions tab →
   "Deploy a GitHub Pages" → *Enable workflow*) until Pages is enabled.
@@ -185,7 +185,7 @@ To view on a phone (same Wi‑Fi): `http://<your-lan-ip>:8099`.
 - Interactive formula cards (tap a variable → solved formula).
 - 3 modules / ~6 interactive labs, all with graphs, ghost previews, challenges, and XP.
 - Formula‑gym + conceptual question banks (~75 questions total).
-- Responsive theme (laptop + phone), works offline, no external assets.
+- Responsive theme (laptop + phone), no external assets, no tracking: progress stays in the browser.
 - Deploy config for GitHub Pages + Vercel with `sileslab.com`.
 
 ---
@@ -222,7 +222,7 @@ To view on a phone (same Wi‑Fi): `http://<your-lan-ip>:8099`.
 - [x] Initial commit + push to `github.com/ibanezeibar/fisica` (private, branch `main`).
 - [ ] Choose public+Pages **or** private+Vercel and publish (see *Deploy status* above).
 - [ ] Wire up the custom domain `sileslab.com` + enforce HTTPS.
-- [ ] Add a `LICENSE` (choose a license).
+- [x] Add a `LICENSE` (MIT).
 
 ---
 
@@ -234,3 +234,12 @@ To view on a phone (same Wi‑Fi): `http://<your-lan-ip>:8099`.
   shared UI (progress, predictions, formula cards, quiz) lives in the shared `js/` files.
 - New modules = one HTML file in `modulos/` + one or more sim classes + question/formula banks,
   then link the card from `index.html`.
+
+---
+
+## 📄 License & feedback
+
+Física Play is free and open source under the [MIT License](LICENSE): anyone can use, copy, modify
+and share it (also in schools and other projects), as long as the copyright notice is kept.
+
+Ideas, corrections or bugs? Open an issue: <https://github.com/ibanezeibar/fisica/issues>.
