@@ -53,6 +53,7 @@ const Units = {
       });
       sel.value = this.get()[kind];
       sel.addEventListener('change', () => this.set(kind, sel.value));
+      window.addEventListener('unitschange', () => { sel.value = this.get()[kind]; });
       return sel;
     };
     const icon = document.createElement('span');

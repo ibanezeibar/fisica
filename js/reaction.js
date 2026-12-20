@@ -102,7 +102,7 @@ class ReactionSim {
     if (this.tOut) this.tOut.textContent = Math.round(ms) + ' ms';
     if (this.bestOut) this.bestOut.textContent = Math.round(this.best) + ' ms';
     this.setMsg(`✋ La atrapaste a los ${fmtTick(cm)} cm → t = √(2·${fmtTick(this.d)} ÷ 10) = ${Math.round(ms)} ms. ` +
-      `A 60 km/h, un carro recorre ${fmtTick((60 / 3.6) * (ms / 1000))} m en ese tiempo… ¡sin frenar todavía!`);
+      `A ${Units.speed(60 / 3.6)}, un carro recorre ${fmtTick((60 / 3.6) * (ms / 1000))} m en ese tiempo… ¡sin frenar todavía!`);
     this.draw();
     if (this.opts.onCatch) this.opts.onCatch(cm, ms);
   }

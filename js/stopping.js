@@ -1,7 +1,7 @@
 // Laboratorio "Frena a tiempo": un carro ve un semáforo en rojo (o un muro) a D metros.
 // Primero REACCIONA (sigue a velocidad constante durante t_r: MRU) y después FRENA con
-// aceleración −a hasta parar (MRUA). Distancia total de parada:
-//   d = v·t_r + v² ÷ (2a)
+// aceleración NEGATIVA a (el slider va de −9 a −2 m/s²) hasta parar (MRUA). Distancia total:
+//   d = v·t_r + v² ÷ (2·|a|)
 class StopSim {
   constructor(opts) {
     this.opts = opts;
@@ -37,7 +37,8 @@ class StopSim {
   }
 
   p() {
-    return { v: parseFloat(this.vEl.value), tr: parseFloat(this.trEl.value), a: parseFloat(this.aEl.value) };
+    // a se guarda como magnitud del frenado (el slider es negativo: frenar = aceleración negativa).
+    return { v: parseFloat(this.vEl.value), tr: parseFloat(this.trEl.value), a: Math.abs(parseFloat(this.aEl.value)) };
   }
 
   // Tiempo total hasta parar y distancias de cada fase.
@@ -280,7 +281,7 @@ class StopSim {
     ctx.textAlign = 'center';
     const phase = !this.running && !this.finished && this.t > 0 ? '⏸ En pausa'
       : !this.running && !this.finished ? 'Pulsa Iniciar: el conductor ve el obstáculo en t = 0'
-      : this.t < pl.tr ? '⏱ Reaccionando: todavía no frena (MRU)' : this.finished ? 'Fin' : '🛑 Frenando (MRUA)';
+      : this.t < pl.tr ? '⏱ Reaccionando: todavía no frena (MRU, a = 0)' : this.finished ? 'Fin' : `🛑 Frenando (MRUA, a = −${fmtNum(pl.a)} m/s²)`;
     ctx.fillText(phase, w / 2, 22);
   }
 

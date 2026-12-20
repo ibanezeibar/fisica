@@ -39,7 +39,7 @@
       </div>
     </div>
     <h2>📖 De qué se trata</h2>
-    <p class="section-sub">Si las fuerzas se anulan (equilibrio), nada cambia: quieto se queda quieto, y movido sigue movido.</p>
+    <p class="section-sub">Si las fuerzas se anulan (equilibrio), nada cambia: lo que está quieto se queda quieto, y lo que está en movimiento sigue en movimiento (a la misma velocidad y en línea recta).</p>
     <div class="know-grid">
       <div class="know-card">
         <h3>Inercia: la flojera cósmica</h3>
@@ -94,7 +94,7 @@
             <input type="range" id="b0-v0" min="0" max="6" step="0.5" value="0">
           </div>
           <p class="hint-mini" style="color:var(--muted);font-size:12px;margin:0 0 10px">
-            💡 Prueba F₁ = F₂ con v₀ = 3 m/s: ¿se frena o sigue?</p>
+            💡 Prueba F₁ = F₂ con v₀ = <span id="b0-hint-v">3 m/s</span>: ¿se frena o sigue?</p>
           <div class="btn-row">
             <button class="btn btn-primary" id="b0-play" disabled>▶ Iniciar</button>
             <button class="btn btn-ghost" id="b0-reset">Reiniciar</button>
@@ -443,6 +443,7 @@
     Units.watch(upd);
   });
   Units.mountToggle();
+  Units.watch(() => { document.getElementById('b0-hint-v').textContent = Units.speed(3); });
 
   mountFormulas('formulas', NEWTON_FORMULAS);
 
@@ -476,7 +477,7 @@
     textId: 'p0-text', optionsId: 'p0-options', feedbackId: 'p0-feedback', lockId: 'p0-lock',
     range: [-50, 50],
     distractors: [2, 5, -2, -5, 10],
-    text: () => `F₁ = ${fmt(parseFloat(document.getElementById('b0-fr').value), 'N')} a la derecha, F₂ = ${fmt(parseFloat(document.getElementById('b0-fl').value), 'N')} a la izquierda, y el bloque es de ${fmt(parseFloat(document.getElementById('b0-m').value), 'kg')}. ¿Qué aceleración tendrá (positiva = derecha)? (a = (F₁ − F₂) ÷ m)`,
+    text: () => `F₁ = ${fmt(parseFloat(document.getElementById('b0-fr').value), 'N')} a la derecha, F₂ = ${fmt(parseFloat(document.getElementById('b0-fl').value), 'N')} a la izquierda, y el bloque es de ${Units.mass(parseFloat(document.getElementById('b0-m').value))}. ¿Qué aceleración tendrá (positiva = derecha)? (a = (F₁ − F₂) ÷ m)`,
     correct: () => (parseFloat(document.getElementById('b0-fr').value) - parseFloat(document.getElementById('b0-fl').value)) / parseFloat(document.getElementById('b0-m').value),
     options: () => {
       const fr = parseFloat(document.getElementById('b0-fr').value);
@@ -514,7 +515,7 @@
     unit: 'm/s²',
     textId: 'p1-text', optionsId: 'p1-options', feedbackId: 'p1-feedback', lockId: 'p1-lock',
     range: [0, 40],
-    text: () => `Bloque de ${fmt(parseFloat(document.getElementById('n1-m').value), 'kg')} al que empujas con ${fmt(parseFloat(document.getElementById('n1-f').value), 'N')}. La fricción vale μ·m·g con μ = ${fmt(parseFloat(document.getElementById('n1-mu').value), '')} (usa g = 10 m/s²). ¿Qué aceleración tendrá? (a = (F − f) ÷ m; si no gana, 0)`,
+    text: () => `Bloque de ${Units.mass(parseFloat(document.getElementById('n1-m').value))} al que empujas con ${fmt(parseFloat(document.getElementById('n1-f').value), 'N')}. La fricción vale μ·m·g con μ = ${fmt(parseFloat(document.getElementById('n1-mu').value), '')} (usa g = 10 m/s²). ¿Qué aceleración tendrá? (a = (F − f) ÷ m; si no gana, 0)`,
     correct: () => {
       const m = parseFloat(document.getElementById('n1-m').value);
       const F = parseFloat(document.getElementById('n1-f').value);
@@ -561,7 +562,7 @@
     textId: 'p2-text', optionsId: 'p2-options', feedbackId: 'p2-feedback', lockId: 'p2-lock',
     range: [0, 12],
     distractors: [2, 5, 1, 3],
-    text: () => `Bloque de ${fmt(parseFloat(document.getElementById('n2-m').value), 'kg')} en un plano de ${document.getElementById('n2-th').value}° con μ = ${fmt(parseFloat(document.getElementById('n2-mu').value), '')}. ¿Con qué aceleración desliza? (a = g·(senθ − μ·cosθ), usa g = 10 m/s²; si no desliza, 0)`,
+    text: () => `Bloque de ${Units.mass(parseFloat(document.getElementById('n2-m').value))} en un plano de ${document.getElementById('n2-th').value}° con μ = ${fmt(parseFloat(document.getElementById('n2-mu').value), '')}. ¿Con qué aceleración desliza? (a = g·(senθ − μ·cosθ), usa g = 10 m/s²; si no desliza, 0)`,
     correct: () => {
       const th = parseFloat(document.getElementById('n2-th').value) * Math.PI / 180;
       const mu = parseFloat(document.getElementById('n2-mu').value);
@@ -695,7 +696,7 @@
     textId: 'p3-text', optionsId: 'p3-options', feedbackId: 'p3-feedback', lockId: 'p3-lock',
     range: [0, 55],
     distractors: [1, 2, 3, 5],
-    text: () => `El resorte empuja a los DOS bloques con ${fmt(parseFloat(document.getElementById('rc-f').value), 'N')}. El bloque 2 tiene ${fmt(parseFloat(document.getElementById('rc-m2').value), 'kg')}. ¿Cuál es su aceleración? (a₂ = F ÷ m₂)`,
+    text: () => `El resorte empuja a los DOS bloques con ${fmt(parseFloat(document.getElementById('rc-f').value), 'N')}. El bloque 2 tiene ${Units.mass(parseFloat(document.getElementById('rc-m2').value))}. ¿Cuál es su aceleración? (a₂ = F ÷ m₂)`,
     correct: () => parseFloat(document.getElementById('rc-f').value) / parseFloat(document.getElementById('rc-m2').value),
     options: () => {
       const F = parseFloat(document.getElementById('rc-f').value);
@@ -727,10 +728,10 @@
     range: [0, 2000],
     distractors: [50, -50, 200],
     state: () => ['el-m', 'el-a'].map((id) => document.getElementById(id).value).join('|') + '|' + document.querySelector('input[name="el-dir"]:checked').value,
-    text: () => 'Una persona de 50 kg está sobre una báscula en un ascensor que ARRANCA hacia arriba con a = 2 m/s². ¿Cuántos newtons marca la báscula mientras acelera? (N = m·(g + a), usa g = 10 m/s²)',
+    text: () => `Una persona de ${Units.mass(50)} está sobre una báscula en un ascensor que ARRANCA hacia arriba con a = +2 m/s² (hacia arriba es positivo). ¿Cuántos newtons marca la báscula mientras acelera? (N = m·(g + a), usa g = 10 m/s²)`,
     correct: () => 50 * (10 + 2),
     options: () => [{ v: 600 }, { v: 500 }, { v: 400 }, { v: 100 }],
-    explain: () => 'N = 50·(10 + 2) = 600 N: la báscula marca como si tuviera 60 kg. El piso tiene que empujarla MÁS que su peso para acelerarla hacia arriba. Al frenar pasa lo contrario: 400 N.',
+    explain: () => 'N = 50·(10 + 2) = 600 N: la báscula marca como si tuviera 60 kg. El piso tiene que empujarla MÁS que su peso para acelerarla hacia arriba. Al frenar (subiendo), a = −2 m/s²: N = 50·(10 − 2) = 400 N.',
     hint: () => 'Si el ascensor acelera hacia arriba, el piso debe empujar más que el peso (m·g = 500 N). ¿Cuánto más? m·a.',
     unlock: () => elev.unlock(),
   });
@@ -750,6 +751,9 @@
   quiz2.onDone = () => stepper.complete('quiz2');
   quiz3.onDone = () => stepper.complete('quiz3');
   fquiz.onDone = () => stepper.complete('gimnasio');
+
+  // Fórmulas y variables con fuente matemática en los textos fijos (a, v, x, y no se confunden con palabras).
+  mathifyStatic('.module-intro p, .law-banner p, .section-sub, .know-card, .hint-mini, .sign-note, .hint-box');
 
   // Recorrido paso a paso (al final, para que los canvas se ajusten al mostrar cada paso).
   const stepper = Stepper.mount({ module: 'newton', root: document.getElementById('steps') });

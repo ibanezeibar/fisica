@@ -43,11 +43,13 @@
       </div>
       <div class="know-card">
         <h3>MRUA: aceleración constante <span class="tag">apura o frena</span></h3>
-        <p>La velocidad cambia la misma cantidad cada segundo. Si a va en el mismo sentido que la
-           velocidad, apura; si va en sentido contrario, frena. Ojo: con a negativa el carrito frena,
+        <p>La velocidad cambia la misma cantidad cada segundo. Si <span class="m">a</span> va en el mismo sentido que la
+           velocidad, apura; si va en sentido contrario, frena. Ojo: con <span class="m">a</span> negativa el carrito frena,
            se detiene… y si la aceleración sigue, empieza a retroceder.</p>
         <span class="formula">v = v₀ + a · t</span><br>
         <span class="formula">x = x₀ + v₀·t + ½·a·t²</span>
+        <p class="sign-note">➕➖ <b>El signo importa.</b> Si el carrito va hacia adelante (<span class="m">v</span> positiva): <span class="m">a</span> positiva = acelera,
+           <span class="m">a</span> negativa = frena. "Frena a 3 m/s²" o "desacelera 3 m/s²" se escribe a = −3 m/s².</p>
       </div>
       <div class="know-card">
         <h3>Leer gráficas</h3>
@@ -259,10 +261,11 @@
           </div>
           <p class="hint-mini">😊 atenta ≈ 0,7–1 s · 📱 mirando el teléfono ≈ 2–3 s</p>
           <div class="slider-row">
-            <label>Frenado a <output id="out-fr-a">5 m/s²</output></label>
-            <input type="range" id="fr-a" min="2" max="9" step="0.5" value="5">
+            <label>Aceleración al frenar a <output id="out-fr-a">−5 m/s²</output></label>
+            <input type="range" id="fr-a" min="-9" max="-2" step="0.5" value="-5">
           </div>
-          <p class="hint-mini">🌧 asfalto mojado ≈ 4 · ☀️ seco ≈ 7–8 m/s²</p>
+          <p class="hint-mini">Frenar = aceleración <b>negativa</b> (opuesta a la velocidad). "Desacelera a 5 m/s²" es lo mismo
+             que a = −5 m/s². 🌧 mojado ≈ −4 · ☀️ seco ≈ −7 a −8 m/s²</p>
           <div class="btn-row">
             <button class="btn btn-primary" id="fr-play" disabled>▶ Iniciar</button>
             <button class="btn btn-ghost" id="fr-reset">Reiniciar</button>
@@ -304,7 +307,7 @@
             <input type="range" id="m4-vb" min="2" max="25" step="0.5" value="12">
           </div>
           <div class="slider-row">
-            <label>Frenado (a) <output id="out-m4-ab">−3 m/s²</output></label>
+            <label>Aceleración al frenar a <output id="out-m4-ab">−3 m/s²</output></label>
             <input type="range" id="m4-ab" min="-12" max="0" step="0.5" value="-3">
           </div>
           <div class="readout" style="margin-bottom:12px"><b>CARRO A</b><span id="m4-carroA">va a 6 m/s, 30 m adelante</span></div>
@@ -329,9 +332,10 @@
 
   <section class="section" data-step="cruce" data-title="Lab · El cruce" data-icon="🔀" data-kind="task" data-need="Responde la predicción y haz una corrida completa.">
     <h2>🔀 Laboratorio · El cruce</h2>
-    <p class="section-sub">El carro <strong style="color:#0891b2">A</strong> va hacia el cruce a velocidad constante. Tú eliges la
-       velocidad del carro <strong style="color:#7c3aed">B</strong>, que viene por la otra calle. Para no chocar, B tiene que pasar
-       <strong>antes</strong> de que A entre… o <strong>después</strong> de que A salga.</p>
+    <p class="section-sub">Dos carros llegan a un cruce por calles distintas, sin semáforo. El carro
+       <strong style="color:#0891b2">A</strong> va a velocidad fija. Tú eliges la velocidad del carro
+       <strong style="color:#7c3aed">B</strong>. 🎯 Meta: que no estén en el cruce al mismo tiempo. Hay dos formas:
+       que B pase <strong>antes</strong> de que llegue A (rápido), o que <strong>espere</strong> a que A salga (lento).</p>
 
     <div class="predict">
       <h4>🔮 Predicción</h4>
@@ -349,8 +353,13 @@
             <label>Velocidad de B <output id="out-cr-vb">8 m/s</output></label>
             <input type="range" id="cr-vb" min="3" max="20" step="0.5" value="8">
           </div>
-          <p class="hint-mini">Pista: un carro está dentro del cruce desde que su frente entra (t = d ÷ v) hasta que su cola sale
-             (t = (d + 8 m + 4,5 m) ÷ v): la calle mide 8 m y el carro 4,5 m.</p>
+          <details class="hint-box">
+            <summary>🤔 ¿Cómo se calcula?</summary>
+            <p>Un carro está <b>dentro</b> del cruce desde que su frente entra hasta que su cola sale:</p>
+            <p>entra: t = d ÷ v<br>sale: t = (d + 12,5 m) ÷ v</p>
+            <p>(12,5 m = 8 m de calle + 4,5 m de carro). No chocan si B sale antes de que A entre, o si B entra
+               cuando A ya salió.</p>
+          </details>
           <div class="btn-row">
             <button class="btn btn-primary" id="cr-play" disabled>▶ Iniciar</button>
             <button class="btn btn-ghost" id="cr-reset">Reiniciar</button>
@@ -359,6 +368,7 @@
         </div>
         <div>
           <canvas id="cr-canvas" role="img" aria-label="Vista desde arriba de un cruce con dos carros y una línea de tiempo de cuándo está cada uno dentro del cruce."></canvas>
+          <p class="cr-msg" id="cr-msg" aria-live="polite"></p>
           <div class="readouts">
             <div class="readout"><b>TIEMPO</b><span id="cr-t">0,0 s</span></div>
             <div class="readout"><b>A EN EL CRUCE</b><span id="cr-a">—</span></div>
@@ -641,11 +651,11 @@
     textId: 'pfr-text', optionsId: 'pfr-options', feedbackId: 'pfr-feedback', lockId: 'pfr-lock',
     range: [0, 400],
     state: () => ['fr-v', 'fr-tr', 'fr-a'].map((id) => document.getElementById(id).value).join('|'),
-    text: () => 'Un carro va a 20 m/s (72 km/h). La conductora tarda 1 s en reaccionar y luego frena con a = 5 m/s². ¿Cuántos metros recorre en total hasta parar? (d = v·t_r + v² ÷ (2a))',
+    text: () => `Un carro va a ${Units.speed(20)}${Units.speedUnit() === 'm/s' ? ' (72 km/h)' : ' (20 m/s)'}. La conductora tarda 1 s en reaccionar y luego frena con a = −5 m/s² (o sea, desacelera a 5 m/s²). ¿Cuántos metros recorre en total hasta parar? (d = v·t_r + v² ÷ (2·|a|))`,
     correct: () => 20 * 1 + (20 * 20) / (2 * 5),
     options: () => [{ v: 60 }, { v: 40 }, { v: 20 }, { v: 100 }],
-    explain: () => 'Reaccionando: 20 m/s × 1 s = 20 m (todavía sin frenar). Frenando: 20² ÷ (2·5) = 40 m. Total: 60 m. Con el teléfono en la mano (3 s de reacción) serían 100 m.',
-    hint: () => 'Son DOS tramos: mientras reacciona sigue a la misma velocidad (v·t_r) y después frena (v² ÷ 2a). Súmalos.',
+    explain: () => 'Reaccionando: 20 m/s × 1 s = 20 m (todavía sin frenar, a = 0). Frenando: de v² = v₀² + 2a·d con v = 0 y a = −5 sale d = 20² ÷ (2·5) = 40 m. Total: 60 m. Con el teléfono en la mano (3 s de reacción) serían 100 m.',
+    hint: () => 'Son DOS tramos: mientras reacciona sigue a la misma velocidad (v·t_r) y después frena (v² ÷ (2·|a|)). Súmalos.',
     unlock: () => fr.unlock(),
   });
 
@@ -653,13 +663,13 @@
   const crState = { paid: false };
   const cr = new IntersectionSim({
     canvas: 'cr-canvas', vB: 'cr-vb', playBtn: 'cr-play', resetBtn: 'cr-reset',
-    tOut: 'cr-t', aOut: 'cr-a', bOut: 'cr-b', resultOut: 'cr-result',
+    tOut: 'cr-t', aOut: 'cr-a', bOut: 'cr-b', resultOut: 'cr-result', msgOut: 'cr-msg',
     scenario: { dA: 40, vA: 10, dB: 30 },
     onAEnter: (t) => predCr.report(t),
     onFinish: (r) => {
       stepper.complete('cruce');
       if (r.type === 'crash') {
-        Progress.toast('💥 ¡Choque! Las barras se enciman: B debe pasar antes de que A entre o después de que A salga');
+        Progress.toast('💥 ¡Choque! Mira abajo del dibujo qué velocidades sí funcionan');
       } else if (!crState.paid) {
         crState.paid = true;
         Progress.addXp(15, `✅ ¡Cruce seguro! Pasó ${r.first} primero con ${fmtTick(r.margin)} s de margen. +15 XP`);
@@ -684,7 +694,7 @@
     distractors: [1, -1, 2],
     // La pregunta es sobre A: "cambió" solo si "Otro cruce" cambió la distancia o velocidad de A.
     state: () => `${cr.scenario.dA}|${cr.scenario.vA}`,
-    text: () => 'El carro A está a 40 m del cruce y va a 10 m/s constantes. ¿En cuántos segundos llega su frente al cruce? (t = d ÷ v)',
+    text: () => `El carro A está a 40 m del cruce y va a ${Units.speed(10)} constantes. ¿En cuántos segundos llega su frente al cruce? (t = d ÷ v)`,
     correct: () => 40 / 10,
     options: () => [{ v: 4 }, { v: 10 / 40 }, { v: (40 + 8 + 4.5) / 10 }, { v: 8 }],
     explain: () => 't = d ÷ v = 40 ÷ 10 = 4 s. Y sale del cruce cuando su cola pasa: (40 + 8 + 4,5) ÷ 10 = 5,25 s. B tiene que evitar ese intervalo.',
@@ -699,7 +709,7 @@
   const pred1 = setupPredict({
     unit: 'm',
     textId: 'p1-text', optionsId: 'p1-options', feedbackId: 'p1-feedback', lockId: 'p1-lock',
-    text: () => `El carrito parte de x₀ = ${fmt(parseFloat(document.getElementById('m1-x0').value), 'm')} con v = ${fmt(parseFloat(document.getElementById('m1-v').value), 'm/s')}. ¿En qué posición estará a los 6 s?`,
+    text: () => `El carrito parte de x₀ = ${fmt(parseFloat(document.getElementById('m1-x0').value), 'm')} con v = ${Units.speed(parseFloat(document.getElementById('m1-v').value))}. ¿En qué posición estará a los 6 s?`,
     correct: () => parseFloat(document.getElementById('m1-x0').value) + parseFloat(document.getElementById('m1-v').value) * 6,
     options: () => {
       const x0 = parseFloat(document.getElementById('m1-x0').value);
@@ -707,12 +717,12 @@
       return [{ v: x0 + v * 6 }, { v: v * 6 }, { v: x0 - v * 6 }, { v: x0 + v * 6 + 20 }];
     },
     explain: () => 'x = x₀ + v·t: la posición inicial se SUMA a lo que recorre en 6 s.',
-    hint: () => 'Ojo: el carrito ya parte de una posición, no de cero… y si v es negativa, retrocede.',
+    hint: () => 'Ojo: el carrito ya parte de una posición, no de cero… y si [[v]] es negativa, retrocede.',
     unlock: () => sim1.unlock(),
   });
 
   const pred2 = setupPredict({
-    unit: 'm/s',
+    kind: 'speed',
     textId: 'p2-text', optionsId: 'p2-options', feedbackId: 'p2-feedback', lockId: 'p2-lock',
     range: [-60, 60],
     text: () => {
@@ -720,7 +730,7 @@
       const av = parseFloat(document.getElementById('m2-a').value);
       const aAbs = Math.abs(av);
       const aStr = (av < 0 ? '−' : '') + (aAbs % 1 === 0 ? String(aAbs) : aAbs.toFixed(1)) + ' m/s²';
-      return `El carrito tiene v₀ = ${fmt(v0, 'm/s')} y a = ${aStr}. ¿Qué marcará su velocímetro a los 4 s?`;
+      return `El carrito tiene v₀ = ${Units.speed(v0)} y a = ${aStr}. ¿Qué marcará su velocímetro a los 4 s?`;
     },
     correct: () => parseFloat(document.getElementById('m2-v0').value) + parseFloat(document.getElementById('m2-a').value) * 4,
     options: () => {
@@ -729,7 +739,7 @@
       return [{ v: v0 + a * 4 }, { v: v0 - a * 4 }, { v: a * 4 }, { v: v0 + a * 2 }];
     },
     explain: () => 'v = v₀ + a·t: la aceleración cambia la velocidad cada segundo, sumando (o restando) 4 veces.',
-    hint: () => 'La aceleración no reemplaza a la velocidad: se suman. Y si a es negativa, resta…',
+    hint: () => 'La aceleración no reemplaza a la velocidad: se suman. Y si [[a]] es negativa, resta…',
     unlock: () => sim2.unlock(),
   });
 
@@ -742,7 +752,7 @@
       const av = parseFloat(document.getElementById('m4-ab').value);
       const aAbs = Math.abs(av);
       const aStr = (av < 0 ? '−' : '') + (aAbs % 1 === 0 ? String(aAbs) : aAbs.toFixed(1)) + ' m/s²';
-      return `El carro B va a ${fmt(v, 'm/s')} y frena con a = ${aStr}. ¿Cuánto recorre B antes de detenerse? (usa v² = v₀² + 2a·d, con v = 0)`;
+      return `El carro B va a ${Units.speed(v)} y frena con a = ${aStr} (aceleración negativa: frena). ¿Cuánto recorre B antes de detenerse? (usa v² = v₀² + 2a·d, con v = 0)`;
     },
     correct: () => {
       const v = parseFloat(document.getElementById('m4-vb').value);
@@ -755,7 +765,7 @@
       const d = a < 0 ? (v * v) / (2 * Math.abs(a)) : 200;
       return [{ v: d }, { v: v * v / Math.abs(a || 1) }, { v: v * v / (4 * Math.abs(a || 1)) }, { v: v * 2 }];
     },
-    explain: () => 'Con v² = v₀² + 2·a·d y v = 0: d = v₀² ÷ (2·|a|). La distancia depende de la velocidad AL CUADRADO: el doble de velocidad necesita cuatro veces más distancia para frenar.',
+    explain: () => 'Con v² = v₀² + 2·a·d, [[v = 0]] y [[a]] negativa: d = v₀² ÷ (2·|a|). La distancia depende de la velocidad AL CUADRADO: el doble de velocidad necesita cuatro veces más distancia para frenar.',
     hint: () => 'La velocidad va ELEVADA AL CUADRADO en la fórmula: duplicar v₀ cuadruplica la distancia.',
     unlock: () => sim4.unlock(),
   });
@@ -767,6 +777,9 @@
   fquiz.onDone = () => stepper.complete('gimnasio');
   fquiz.render();
   quiz.onDone = () => stepper.complete('quiz');
+
+  // Fórmulas y variables con fuente matemática en los textos fijos (a, v, x, y no se confunden con palabras).
+  mathifyStatic('.module-intro p, .law-banner p, .section-sub, .know-card, .hint-mini, .sign-note, .hint-box');
 
   // Recorrido paso a paso (al final, para que los canvas se ajusten al mostrar cada paso).
   const stepper = Stepper.mount({ module: 'mru', root: document.getElementById('steps') });

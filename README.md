@@ -49,8 +49,21 @@ Every module also has **🏠 Experimentos en casa**: experiments with a ruler, b
 phone (stopwatch, slow-motion camera, the free *phyphox* sensor app), each with a small calculator for
 the student's own measurements (`js/experiments.js` + `js/experiments-data.js`).
 
-A **📏 units selector** in the top bar (`js/units.js`) shows lab speeds in m/s, km/h or mi/h and masses
-in kg or g. Physics always runs in SI; predictions, formulas and quizzes stay in SI.
+A **📏 units selector** in the top bar (`js/units.js`) shows speeds in m/s, km/h or mi/h and masses in
+kg or g everywhere: labs, predictions, quizzes and experiment calculators. Physics always runs in SI;
+when a non-SI unit is chosen, quizzes show a reminder to convert first and explanations show the
+conversion step (e.g. "126 km/h = 35 m/s").
+
+**🎲 Randomized questions:** numeric quiz questions are templates (`gen()` picks fresh values in SI,
+`make()` writes the question in the chosen units), so every retry brings new numbers. Conceptual
+questions stay fixed. XP is still paid once per question.
+
+**Math notation:** `mathify()` (in `js/predict.js`) detects formulas ("v = d ÷ t", "μ·m·g") in quiz,
+prediction and static texts and sets them in an italic math serif with upright units, so variables
+like *a*, *y*, *v* are not confused with Spanish words. `[[…]]` marks a lone variable by hand.
+
+**Sign convention:** braking is always a negative acceleration (e.g. a = −5 m/s², "desacelera a
+5 m/s²"); the elevator uses up = positive.
 
 > These map to the Venezuelan "Ciencias Físicas / Mecánica" curriculum (movimiento rectilíneo,
 > proyectiles, leyes de Newton). Cross-check wording against the official MPPE / Colección
@@ -172,7 +185,7 @@ To view on a phone (same Wi‑Fi): `http://<your-lan-ip>:8099`.
 - [x] Accessibility basics: focus outlines, canvas labels, `aria-live` feedback/toasts, reduced motion.
 - [ ] Accessibility: colorblind‑safe palette check, full keyboard/screen-reader pass on a real device.
 - [ ] Real‑device testing on a phone (layout, touch sliders).
-- [ ] Remove the now‑unused `NEWTON_QUESTIONS` bank (module 03 was split into `NEWTON_Q1/2/3`).
+- [x] Remove the now‑unused `NEWTON_QUESTIONS` bank (module 03 was split into `NEWTON_Q1/2/3`).
 - [ ] Optional: a small `tests/` page or unit checks for the math helpers.
 
 ### Polish (nice to have)

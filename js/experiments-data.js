@@ -3,6 +3,8 @@
 // En el mundo real usamos g = 9,8 m/s².
 const G_REAL = 9.8;
 const f2 = (v) => (Math.round(v * 100) / 100).toString().replace('.', ',').replace('-', '−');
+// Velocidad en m/s y, si se eligió otra unidad (📏), también en esa.
+const spEx = (v) => `${f2(v)} m/s` + (Units.speedUnit() === 'm/s' ? '' : ` (${Units.speed(v)})`);
 
 const MRU_EXPERIMENTS = [
   {
@@ -22,7 +24,7 @@ const MRU_EXPERIMENTS = [
       compute: (cm) => {
         const t = Math.sqrt((2 * cm) / 100 / G_REAL);
         const d60 = (60 / 3.6) * t;
-        return `t = √(2·d ÷ g) = <b>${Math.round(t * 1000)} ms</b>. A 60 km/h, un carro recorrería <b>${fmtTick(d60)} m</b> antes de que empieces a frenar.`;
+        return `t = √(2·d ÷ g) = <b>${Math.round(t * 1000)} ms</b>. A ${Units.speed(60 / 3.6)}, un carro recorrería <b>${fmtTick(d60)} m</b> antes de que empieces a frenar.`;
       },
     },
     expect: 'Entre 13 y 20 cm (unos 0,16–0,20 s). Distraída con el teléfono suele subir mucho, ¡a veces la regla se cae!',
@@ -43,7 +45,8 @@ const MRU_EXPERIMENTS = [
       inputs: [{ label: 'Distancia', unit: 'm', placeholder: '10' }, { label: 'Tiempo', unit: 's', placeholder: '7,5' }],
       compute: (d, t) => {
         const v = d / t;
-        return `v = d ÷ t = <b>${f2(v)} m/s</b> = <b>${fmtTick(v * 3.6)} km/h</b>. En una hora caminarías unos ${fmtTick(v * 3.6)} km.`;
+        const other = Units.speedUnit() === 'm/s' ? `${fmtTick(v * 3.6)} km/h` : Units.speed(v);
+        return `v = d ÷ t = <b>${f2(v)} m/s</b> = <b>${other}</b>. En una hora caminarías unos ${fmtTick(v * 3.6)} km.`;
       },
     },
     expect: 'Caminando normal: 1,2–1,5 m/s (4–5 km/h). Trotando: 2,5–3,5 m/s.',
@@ -65,37 +68,33 @@ const MRU_EXPERIMENTS = [
       compute: (cm, t) => {
         const d = cm / 100;
         const a = (2 * d) / (t * t);
-        return `Desde el reposo: d = ½·a·t² → a = 2d ÷ t² = <b>${f2(a)} m/s²</b>. Llegó con v = a·t = <b>${f2(a * t)} m/s</b>.`;
+        return `Desde el reposo: d = ½·a·t² → a = 2d ÷ t² = <b>${f2(a)} m/s²</b>. Llegó con v = a·t = <b>${spEx(a * t)}</b>.`;
       },
     },
     expect: 'La a calculada con 25 cm y con 100 cm debería ser casi igual. Si duplicas los libros, la a aumenta.',
   },
   {
-    emoji: '🎥',
-    title: 'Mide g con la cámara lenta',
-    meta: '⏱ 15 min · 📱 cámara lenta',
-    intro: 'Deja caer una pelota desde una altura conocida y cuenta los cuadros del video para medir el tiempo.',
-    materials: ['Una pelota pequeña (no el teléfono)', 'Cinta métrica', 'Teléfono con cámara lenta (120 o 240 cuadros por segundo)', 'Algo donde apoyar el teléfono'],
+    emoji: '⏱',
+    title: 'Mide g con un péndulo y un cronómetro',
+    meta: '⏱ 15 min · 📱 cronómetro del teléfono',
+    intro: 'Cronometrar una caída a mano casi no sirve: dura medio segundo y tu dedo tarda unos 0,2 s en reaccionar. El truco es un péndulo: cronometras 10 oscilaciones (unos 20 s) y el error de tu dedo casi no importa.',
+    materials: ['Un hilo o pabilo de 1 m, más o menos', 'Algo pequeño y pesado: una tuerca, unas llaves, un llavero', 'Cinta métrica', 'Cronómetro del teléfono', 'Teipe y el borde de una mesa o de una puerta'],
     steps: [
-      'Marca una altura en la pared, por ejemplo 1,5 m, y apoya el teléfono quieto grabando de lado.',
-      'Suelta la pelota desde la marca (sin lanzarla).',
-      'En el video, avanza cuadro por cuadro y cuenta los cuadros desde que la sueltas hasta que toca el piso.',
-      'Tiempo = cuadros ÷ cuadros por segundo. ¡Calcula g!',
+      'Amarra el peso al hilo y pega el otro extremo al borde de la mesa con teipe, para que cuelgue libre.',
+      'Mide el largo L desde donde está pegado el hilo hasta el centro del peso.',
+      'Aparta el peso un poquito (unos 10–15°) y suéltalo sin empujarlo.',
+      'Cronometra 10 oscilaciones completas (ida y vuelta cuenta como 1). Repite 3 veces y usa el promedio.',
+      'Extra: si quieres medir una caída, la app gratis phyphox tiene un "cronómetro acústico" que arranca y para con sonidos (un golpe al soltar y el golpe al llegar al piso).',
     ],
-    safety: 'El teléfono siempre apoyado y quieto: lo que cae es la pelota.',
     calc: {
-      inputs: [
-        { label: 'Altura', unit: 'm', placeholder: '1,5' },
-        { label: 'Cuadros contados', unit: 'cuadros', placeholder: '132' },
-        { label: 'Cuadros por segundo', unit: 'fps', placeholder: '240' },
-      ],
-      compute: (h, frames, fps) => {
-        const t = frames / fps;
-        const g = (2 * h) / (t * t);
-        return `t = ${frames} ÷ ${fps} = ${f2(t)} s → g = 2h ÷ t² = <b>${f2(g)} m/s²</b> (el valor real es 9,8).`;
+      inputs: [{ label: 'Largo del hilo L', unit: 'm', placeholder: '1' }, { label: 'Tiempo de 10 oscilaciones', unit: 's', placeholder: '20,1' }],
+      compute: (L, t10) => {
+        const T = t10 / 10;
+        const g = (4 * Math.PI * Math.PI * L) / (T * T);
+        return `Una oscilación dura T = ${f2(T)} s. Del péndulo: T = 2π·√(L ÷ g) → g = 4π²·L ÷ T² = <b>${f2(g)} m/s²</b> (el valor real es 9,8).`;
       },
     },
-    expect: 'Entre 9 y 10,5 m/s². Si te da mucho menos, revisa: ¿empezaste a contar justo al soltar?',
+    expect: 'Entre 9,5 y 10 m/s². Y un dato curioso: con un hilo 4 veces más largo, cada oscilación dura el doble (¡la masa no importa!).',
   },
 ];
 
@@ -116,7 +115,7 @@ const PROY_EXPERIMENTS = [
       inputs: [{ label: 'Altura de la mesa h', unit: 'm', placeholder: '0,75' }, { label: 'Distancia horizontal x', unit: 'm', placeholder: '0,6' }],
       compute: (h, x) => {
         const t = Math.sqrt((2 * h) / G_REAL);
-        return `Cae en t = √(2h ÷ g) = ${f2(t)} s. Como en lo horizontal es MRU: v = x ÷ t = <b>${f2(x / t)} m/s</b> (${fmtTick((x / t) * 3.6)} km/h).`;
+        return `Cae en t = √(2h ÷ g) = ${f2(t)} s. Como en lo horizontal es MRU: v = x ÷ t = <b>${spEx(x / t)}</b>.`;
       },
     },
     expect: 'Si sueltas la canica más arriba en la rampa, sale más rápido y cae más lejos… pero tarda lo MISMO en caer.',
@@ -151,7 +150,7 @@ const PROY_EXPERIMENTS = [
       compute: (t) => {
         const v0 = (G_REAL * t) / 2;
         const h = (G_REAL * t * t) / 8;
-        return `Sube la mitad del tiempo: v₀ = g·t ÷ 2 = <b>${f2(v0)} m/s</b> y altura máxima h = g·t² ÷ 8 = <b>${f2(h)} m</b>.`;
+        return `Sube la mitad del tiempo: v₀ = g·t ÷ 2 = <b>${spEx(v0)}</b> y altura máxima h = g·t² ÷ 8 = <b>${f2(h)} m</b>.`;
       },
     },
     expect: 'Con 2 s en el aire, la pelota subió unos 5 m. ¿Qué tan alto subió la tuya? ¿Coincide con lo que viste?',
@@ -199,11 +198,11 @@ const NEWTON_EXPERIMENTS = [
     ],
     safety: 'Siempre con un adulto; no bloquees las puertas ni saltes dentro del ascensor.',
     calc: {
-      inputs: [{ label: 'Tu masa', unit: 'kg', placeholder: '50' }, { label: 'Aceleración al arrancar (subiendo)', unit: 'm/s²', placeholder: '0,8' }],
+      inputs: [{ label: 'Tu masa', unit: 'kg', kind: 'mass', placeholder: '50' }, { label: 'Aceleración al arrancar (subiendo)', unit: 'm/s²', placeholder: '0,8' }],
       compute: (m, a) => {
         const N = m * (G_REAL + a);
         const Nf = m * (G_REAL - a);
-        return `Al arrancar hacia arriba: N = m·(g + a) = <b>${fmtTick(N)} N</b> (la báscula marcaría ${fmtTick(N / G_REAL)} kg). Al frenar: ${fmtTick(Nf)} N (${fmtTick(Nf / G_REAL)} kg).`;
+        return `Al arrancar hacia arriba (a positiva): N = m·(g + a) = <b>${fmtTick(N)} N</b> (la báscula marcaría ${Units.mass(N / G_REAL)}). Al frenar, a es negativa: N = m·(g − a) = ${fmtTick(Nf)} N (${Units.mass(Nf / G_REAL)}).`;
       },
     },
     expect: 'Los ascensores suelen acelerar entre 0,5 y 1,5 m/s². Una persona de 50 kg "pesa" 2–8 kg de más al arrancar hacia arriba.',
@@ -255,7 +254,7 @@ const NEWTON_EXPERIMENTS = [
     ],
     calc: {
       inputs: [{ label: 'Distancia recorrida', unit: 'm', placeholder: '3' }, { label: 'Tiempo', unit: 's', placeholder: '1,8' }],
-      compute: (d, t) => `Velocidad media v = d ÷ t = <b>${f2(d / t)} m/s</b> (${fmtTick((d / t) * 3.6)} km/h).`,
+      compute: (d, t) => `Velocidad media v = d ÷ t = <b>${spEx(d / t)}</b>.`,
     },
     expect: 'El globo sale en sentido CONTRARIO al chorro de aire. Más aire = empujón más largo = llega más lejos.',
   },

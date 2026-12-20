@@ -15,6 +15,7 @@ class IntersectionSim {
       a: document.getElementById(opts.aOut),
       b: document.getElementById(opts.bOut),
       r: document.getElementById(opts.resultOut),
+      msg: document.getElementById(opts.msgOut),
     };
     this.W = 8; // ancho de cada calle = tamaño del cruce (m)
     this.L = 4.5; // largo de un carro (m)
@@ -58,9 +59,38 @@ class IntersectionSim {
     return Math.max(A.tin - B.tout, B.tin - A.tout);
   }
 
+  // Rangos de velocidad de B que funcionan: pasar ANTES (salir antes de que A entre)
+  // o DESPUÉS (entrar cuando A ya salió).
+  advice() {
+    const s = this.scenario;
+    const { A } = this.windows();
+    return {
+      before: (s.dB + this.W + this.L) / A.tin, // B necesita MÁS que esto
+      after: s.dB / A.tout, // o MENOS que esto
+      max: parseFloat(this.vBEl.max),
+      min: parseFloat(this.vBEl.min),
+    };
+  }
+
+  explain(result) {
+    const { A, B } = this.windows();
+    const ad = this.advice();
+    const win = (x) => `de ${fmtTick(x.tin)} s a ${fmtTick(x.tout)} s`;
+    if (result.type === 'safe') {
+      return result.first === 'B'
+        ? `✅ B pasó PRIMERO: salió del cruce a los ${fmtTick(B.tout)} s y A entró a los ${fmtTick(A.tin)} s (${fmtTick(result.margin)} s de margen).`
+        : `✅ B esperó: entró al cruce a los ${fmtTick(B.tin)} s, cuando A ya había salido (a los ${fmtTick(A.tout)} s). Margen: ${fmtTick(result.margin)} s.`;
+    }
+    const before = ad.before <= ad.max ? `más de ${Units.speed(ad.before)}` : `más de ${Units.speed(ad.before)} (¡no alcanza, el máximo es ${Units.speed(ad.max)}!)`;
+    const after = ad.after >= ad.min ? `menos de ${Units.speed(ad.after)}` : 'ir más lento que el mínimo (no se puede)';
+    return `💥 B estuvo en el cruce ${win(B)} y A ${win(A)}: ¡al mismo tiempo! ` +
+      `Para pasar ANTES que A, B necesita ${before}. Para pasar DESPUÉS, ${after}.`;
+  }
+
   setScenario(s) {
     this.scenario = { ...this.scenario, ...s };
     this.showB = false;
+    this.clearMsg();
     this.reset();
   }
 
@@ -76,6 +106,10 @@ class IntersectionSim {
     this._aIn = false;
     this.updateOut();
     this.draw();
+  }
+
+  clearMsg() {
+    if (this.out.msg) { this.out.msg.textContent = ''; this.out.msg.className = 'cr-msg'; }
   }
 
   toggle() {
@@ -128,6 +162,10 @@ class IntersectionSim {
     this.result = result;
     this.showB = true;
     this.playBtn.textContent = '🔁 Reiniciar';
+    if (this.out.msg) {
+      this.out.msg.textContent = this.explain(result);
+      this.out.msg.className = 'cr-msg show ' + (result.type === 'crash' ? 'bad' : 'ok');
+    }
     this.updateOut();
     this.draw();
     if (this.opts.onFinish) this.opts.onFinish(result);
@@ -138,7 +176,7 @@ class IntersectionSim {
     const win = (x) => `${fmtTick(x.tin)} – ${fmtTick(x.tout)} s`;
     if (this.out.t) this.out.t.textContent = fmt(this.t, 's');
     if (this.out.a) this.out.a.textContent = this.playBtn.dataset.locked ? '🔒' : win(A);
-    if (this.out.b) this.out.b.textContent = this.showB ? win(B) : '? (tras correr)';
+    if (this.out.b) this.out.b.textContent = this.showB ? win(B) : '? (corre para ver)';
     if (this.out.r) {
       const r = this.result;
       this.out.r.textContent = !r ? '—' : r.type === 'crash' ? '💥 ¡Choque!' : `✅ Pasó ${r.first} primero`;
@@ -150,7 +188,7 @@ class IntersectionSim {
     const dpr = window.devicePixelRatio || 1;
     const w = this.canvas.clientWidth || 640;
     this.w = w;
-    this.h = 430;
+    this.h = 470;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(this.h * dpr);
     this.canvas.style.height = this.h + 'px';
@@ -164,68 +202,102 @@ class IntersectionSim {
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = '#0f1220';
     ctx.fillRect(0, 0, w, h);
-    this.drawMap(ctx, 300);
-    this.drawTimeline(ctx, 310, h - 310);
+    this.drawMap(ctx, 340);
+    this.drawTimeline(ctx, 350, h - 350);
   }
 
-  // Vista desde arriba: el cruce cerca de la esquina superior derecha.
+  // Vista desde arriba: A llega por la izquierda, B por abajo; el cruce arriba a la derecha.
   drawMap(ctx, mapH) {
     const { w } = this;
     const s = this.scenario;
-    const cx = w * 0.62;
-    const cy = 70;
-    const k = Math.min((cx - 14) / (s.dA + this.W / 2 + 4), (mapH - cy - 14) / (s.dB + this.W / 2 + 4)); // px por m
+    const cx = w - 110;
+    const cy = 78;
+    const k = Math.min((cx - 40) / (s.dA + this.W / 2 + 6), (mapH - cy - 30) / (s.dB + this.W / 2 + 6)); // px por m
     const half = (this.W / 2) * k;
+    const { A, B } = this.windows();
+    const inA = this.t >= A.tin && this.t < A.tout;
+    const inB = this.t >= B.tin && this.t < B.tout;
 
+    // Calles y cruce (se pinta del color del carro que está adentro; rojo si están los dos).
     ctx.fillStyle = '#1b2340';
     ctx.fillRect(0, cy - half, w, 2 * half);
     ctx.fillRect(cx - half, 0, 2 * half, mapH);
-    ctx.fillStyle = '#26305a';
+    ctx.fillStyle = inA && inB ? 'rgba(248,113,113,0.6)' : inA ? 'rgba(34,211,238,0.35)' : inB ? 'rgba(167,139,250,0.4)' : '#2a3563';
     ctx.fillRect(cx - half, cy - half, 2 * half, 2 * half);
-    // Paso de cebra en la entrada de cada carro.
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    for (let i = -3; i <= 3; i++) {
-      ctx.fillRect(cx - half - 6, cy + i * (half / 3.5) - 1.5, 4, 3);
-      ctx.fillRect(cx + i * (half / 3.5) - 1.5, cy + half + 2, 3, 4);
-    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.setLineDash([5, 4]);
+    ctx.strokeRect(cx - half, cy - half, 2 * half, 2 * half);
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '700 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('CRUCE', cx, cy + 4);
 
-    // Frentes: A avanza en x desde la izquierda, B sube en y desde abajo.
-    const pA = -s.dA + s.vA * this.t; // metros pasados la entrada del cruce
+    // Posiciones de los frentes (metros pasada la entrada del cruce).
+    const pA = -s.dA + s.vA * this.t;
     const pB = -s.dB + this.vB() * this.t;
     const ax = cx - half + pA * k;
     const by = cy + half - pB * k;
     const len = this.L * k;
-    const wid = Math.max(6, 2 * k);
+    const wid = Math.max(9, 2 * k);
+    const laneA = cy + half / 2; // A va por el carril de abajo (hacia la derecha)
+    const laneB = cx + half / 2; // B va por el carril de la derecha (hacia arriba)
+
+    // Cotas de distancia al inicio (antes de correr).
+    if (this.t === 0) {
+      ctx.strokeStyle = 'rgba(34,211,238,0.8)';
+      ctx.fillStyle = '#22d3ee';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(ax + 2, laneA + wid);
+      ctx.lineTo(cx - half, laneA + wid);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(167,139,250,0.85)';
+      ctx.beginPath();
+      ctx.moveTo(laneB + wid, by - 2);
+      ctx.lineTo(laneB + wid, cy + half);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '700 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillText(`${fmtTick(s.dA)} m`, (ax + cx - half) / 2, laneA + wid + 16);
+      ctx.fillStyle = '#a78bfa';
+      ctx.textAlign = 'left';
+      ctx.fillText(`${fmtTick(s.dB)} m`, laneB + wid + 6, (by + cy + half) / 2);
+    }
+
+    // Carros con su etiqueta y velocidad.
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = '#fff';
     ctx.fillStyle = '#22d3ee';
     ctx.beginPath();
-    ctx.roundRect(ax - len, cy - wid / 2 - half / 2, len, wid, 3);
+    ctx.roundRect(ax - len, laneA - wid / 2, len, wid, 3);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#a78bfa';
     ctx.beginPath();
-    ctx.roundRect(cx + half / 2 - wid / 2, by, wid, len, 3);
+    ctx.roundRect(laneB - wid / 2, by, wid, len, 3);
     ctx.fill();
     ctx.stroke();
-
     ctx.font = '700 12px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#22d3ee';
-    ctx.fillText('A →', Math.max(24, ax - len / 2), cy - half - 8);
+    ctx.fillText(`A → ${Units.speed(s.vA)}`, Math.max(54, Math.min(cx - half - 60, ax - len / 2)), laneA - wid / 2 - 30);
     ctx.fillStyle = '#a78bfa';
-    ctx.fillText('B ↑', cx + half + 22, Math.min(mapH - 8, by + len / 2));
+    ctx.textAlign = 'right';
+    ctx.fillText(`B ↑ ${Units.speed(this.vB())}`, laneB - wid / 2 - 8, Math.min(mapH - 8, Math.max(cy + half + 40, by + len / 2 + 4)));
 
     if (this.result && this.result.type === 'crash') {
-      ctx.font = '30px sans-serif';
-      ctx.fillText('💥', cx, cy + 10);
+      ctx.font = '34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('💥', cx, cy + 12);
     }
 
     ctx.fillStyle = '#aab4d4';
-    ctx.font = '11px sans-serif';
+    ctx.font = '600 12px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`A: ${fmtTick(s.dA)} m del cruce, ${Units.speed(s.vA)}`, 10, mapH - 24);
-    ctx.fillText(`B: ${fmtTick(s.dB)} m del cruce, ${Units.speed(this.vB())}`, 10, mapH - 8);
+    ctx.fillText(this.t > 0 ? `t = ${fmt(this.t, 's')}` : '🎯 Que B cruce sin chocar con A', 12, 22);
   }
 
   // Línea de tiempo: cuándo está cada carro DENTRO del cruce.
@@ -243,7 +315,7 @@ class IntersectionSim {
     ctx.fillStyle = '#aab4d4';
     ctx.font = '600 11px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('¿Cuándo está cada carro dentro del cruce?', 10, oy + 10);
+    ctx.fillText('¿Cuándo está cada carro DENTRO del cruce? Si las barras se enciman, chocan.', 10, oy + 10);
     ctx.strokeStyle = '#262b44';
     ctx.lineWidth = 1;
     ctx.font = '11px sans-serif';
@@ -261,15 +333,20 @@ class IntersectionSim {
     ctx.fillStyle = '#a78bfa';
     ctx.fillText('B', gx - 10, rowB + 4);
 
-    const bar = (win, y, color) => {
+    const bar = (win, y, color, name) => {
       ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.roundRect(tx(win.tin), y - 8, Math.max(2, tx(win.tout) - tx(win.tin)), 16, 4);
+      ctx.roundRect(tx(win.tin), y - 9, Math.max(2, tx(win.tout) - tx(win.tin)), 18, 4);
       ctx.fill();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 11px sans-serif';
+      ctx.textAlign = tx(win.tout) > w - 150 ? 'right' : 'left';
+      const lx = tx(win.tout) > w - 150 ? tx(win.tin) - 6 : tx(win.tout) + 6;
+      ctx.fillText(`${name}: ${fmtTick(win.tin)} s → ${fmtTick(win.tout)} s`, lx, y + 4);
     };
-    if (!locked) bar(A, rowA, 'rgba(34, 211, 238, 0.75)');
+    if (!locked) bar(A, rowA, 'rgba(34, 211, 238, 0.75)', 'A entra y sale');
     if (this.showB) {
-      bar(B, rowB, 'rgba(167, 139, 250, 0.8)');
+      bar(B, rowB, 'rgba(167, 139, 250, 0.8)', 'B entra y sale');
       const o1 = Math.max(A.tin, B.tin);
       const o2 = Math.min(A.tout, B.tout);
       if (o1 < o2) {

@@ -266,7 +266,7 @@
     state: () => ['pv', 'pa', 'py', 'pg'].map((id) => document.getElementById(id).value).join('|'),
     textId: 'pt-text', optionsId: 'pt-options', feedbackId: 'pt-feedback', lockId: 'pt-lock',
     range: [0, 175],
-    text: () => `Sin altura inicial (y₀ = 0) y g = 10, disparas con v₀ = ${fmt(parseFloat(document.getElementById('pv').value), 'm/s')} a ${document.getElementById('pa').value}°. ¿A qué distancia caerá? (alcance = v²·sen(2θ) ÷ g)`,
+    text: () => `Sin altura inicial (y₀ = 0) y g = 10 m/s², disparas con v₀ = ${Units.speed(parseFloat(document.getElementById('pv').value))} a ${document.getElementById('pa').value}°. ¿A qué distancia caerá? (alcance = v²·sen(2θ) ÷ g)`,
     correct: () => {
       const v = parseFloat(document.getElementById('pv').value);
       const th = parseFloat(document.getElementById('pa').value) * Math.PI / 180;
@@ -381,7 +381,7 @@
     range: [0, 3],
     distractors: [0.2, -0.2, 0.3],
     state: () => document.getElementById('jh').value, // solo la altura cambia el tiempo
-    text: () => 'Desde una mesa de 1,25 m, B sale en horizontal a 2 m/s. ¿Cuánto tarda B en llegar al suelo? (usa g = 10 m/s²)',
+    text: () => `Desde una mesa de 1,25 m, B sale en horizontal a ${Units.speed(2)}. ¿Cuánto tarda B en llegar al suelo? (usa g = 10 m/s²)`,
     correct: () => Math.sqrt((2 * 1.25) / 10),
     options: () => [{ v: 0.5 }, { v: 0.25 }, { v: 1 }, { v: 0.8 }],
     explain: () => 't = √(2h ÷ g) = √(2·1,25 ÷ 10) = √0,25 = 0,5 s. ¡Lo mismo que A, que solo se suelta! La velocidad horizontal no cambia el tiempo de caída.',
@@ -400,6 +400,9 @@
   fquiz.render();
   quiz.onDone = () => stepper.complete('quiz');
   fquiz.onDone = () => stepper.complete('gimnasio');
+
+  // Fórmulas y variables con fuente matemática en los textos fijos (a, v, x, y no se confunden con palabras).
+  mathifyStatic('.module-intro p, .law-banner p, .section-sub, .know-card, .hint-mini, .sign-note, .hint-box');
 
   // Recorrido paso a paso (al final, para que los canvas se ajusten al mostrar cada paso).
   const stepper = Stepper.mount({ module: 'proy', root: document.getElementById('steps') });

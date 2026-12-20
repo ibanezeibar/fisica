@@ -26,93 +26,205 @@ function fmt(v, unit) {
   return r.toFixed(1).replace('.', ',').replace('-', '−') + ' ' + unit;
 }
 
+// ---------- Notación matemática ----------
+// Las variables (a, v, x, y…) se confunden con palabras ("a", "y"). mathify() busca fórmulas
+// ("algo = …") en un texto y las envuelve en <span class="m"> (cursiva con fuente de fórmulas);
+// las unidades dentro de la fórmula (m, s, m/s, kg, N…) quedan rectas. [[…]] marca a mano.
+const MATH_WORDS = new Set(['sen', 'cos', 'tan', 'máx', 'neta', 'kg', 'km', 'mi', 'h', 'fps', 'mg']);
+const UNIT_RE = /^(m|s|ms|kg|g|N|km\/h|mi\/h|m\/s|m\/s²|°|%|cm)$/;
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function isMathToken(tok) {
+  if (!tok) return false;
+  if (/^[=÷·×+−\-→≈<>√]+$/.test(tok)) return true;
+  if (!/^[A-Za-zÀ-ÿθμαβγδΔΣπ0-9₀-₉²³½¼·÷×+−\-=()√_,.°/%→≈'|]+$/.test(tok)) return false;
+  const words = tok.match(/[A-Za-zÀ-ÿ]+/g) || [];
+  return words.every((w) => w.length === 1 || MATH_WORDS.has(w.toLowerCase()) || UNIT_RE.test(w));
+}
+
+function wrapFormula(tokens) {
+  const inner = tokens.map((t, i) => {
+    const prevNum = i > 0 && /[0-9]$/.test(tokens[i - 1]);
+    const core = t.replace(/[()]/g, '');
+    return prevNum && UNIT_RE.test(core) ? t.replace(core, `<span class="u">${core}</span>`) : t;
+  }).join(' ');
+  return `<span class="m">${inner}</span>`;
+}
+
+// Recibe texto plano (o HTML ya escapado) y devuelve HTML con las fórmulas marcadas.
+function mathify(text) {
+  let s = String(text).replace(/\[\[(.+?)\]\]/g, '<span class="m">$1</span>');
+  s = s.replace(/Despeja (\S+?):/g, 'Despeja <span class="m">$1</span>:');
+  // Se trabaja por "palabras", sin tocar lo que ya está dentro de etiquetas.
+  const parts = s.split(/(<[^>]+>[^<]*<\/span>|<[^>]+>)/);
+  return parts.map((part) => {
+    if (part.startsWith('<')) return part;
+    const toks = part.split(' ');
+    const out = [];
+    let i = 0;
+    let lastEnd = -1; // fin de la última fórmula (no se retrocede más allá)
+    while (i < toks.length) {
+      // ¿Empieza aquí una fórmula? Un token matemático seguido de "=".
+      if (isMathToken(toks[i]) && toks[i + 1] === '=') {
+        // Hacia atrás solo si hay un operador antes ("N − m·g = m·a").
+        let a = i;
+        while (a - 2 > lastEnd && /^[−+·÷×-]$/.test(toks[a - 1]) && isMathToken(toks[a - 2])) { a -= 2; out.pop(); out.pop(); }
+        let b = i;
+        let trail = '';
+        while (b + 1 < toks.length) {
+          const next = toks[b + 1];
+          const m = next.match(/^(.*?)([.,;:]+)$/);
+          const core = m ? m[1] : next;
+          if (!isMathToken(core)) break;
+          b++;
+          if (m && core !== next) { toks[b] = core; trail = m[2]; break; }
+        }
+        // Una letra suelta al final suele ser una palabra ("a", "y"), no parte de la fórmula.
+        while (b > i + 1 && /^[yoea]$/.test(toks[b])) { b--; trail = ''; }
+        out.push(wrapFormula(toks.slice(a, b + 1)) + trail);
+        lastEnd = b;
+        i = b + 1;
+        continue;
+      }
+      // Un término suelto que se ve claramente matemático (μ·m·g, v₀, t², mg·senθ).
+      const m = toks[i].match(/^([(¿¡"]*)(.*?)([)?!.,;:"]*)$/);
+      if (m && m[2] && isMathToken(m[2]) && /[·÷²₀₁₂√½]/.test(m[2]) && /[A-Za-zθμ]/.test(m[2])) {
+        out.push(`${m[1]}<span class="m">${m[2]}</span>${m[3]}`);
+      } else out.push(toks[i]);
+      i++;
+    }
+    return out.join(' ');
+  }).join('');
+}
+
+// Aplica mathify a los textos estáticos de la página (descripciones, tarjetas, pistas).
+function mathifyStatic(selector) {
+  document.querySelectorAll(selector).forEach((el) => {
+    if (el.dataset.math) return;
+    el.dataset.math = '1';
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((n) => {
+      if (n.parentElement.closest('.m, button, output, script, .formula')) return;
+      const html = mathify(escapeHtml(n.nodeValue));
+      if (html === escapeHtml(n.nodeValue)) return;
+      const span = document.createElement('span');
+      span.innerHTML = html;
+      n.replaceWith(...span.childNodes);
+    });
+  });
+}
+
 // Widget "predice primero". Devuelve { report(medido) } para cerrar el ciclo:
 // cuando el laboratorio termina, se compara lo medido con lo predicho.
+//   kind: 'speed' | 'mass' → los números se muestran en la unidad elegida (📏).
+//   state: firma de los controles; por defecto, los valores de los controles de la sección.
 function setupPredict(cfg) {
   const box = document.getElementById(cfg.optionsId);
   const fb = document.getElementById(cfg.feedbackId);
-  const unit = cfg.unit ? ' ' + cfg.unit : '';
-  document.getElementById(cfg.textId).textContent = cfg.text();
+  const textEl = document.getElementById(cfg.textId);
+  const section = box.closest('section') || document;
   fb.setAttribute('aria-live', 'polite');
 
-  const range = cfg.range || [0, 100];
-  const correctVal = cfg.correct();
-  const target = fmtTick(correctVal);
-  // Firma de los controles al acertar, para saber si luego los cambiaron (por defecto, el texto de la pregunta).
-  const signature = cfg.state || cfg.text;
-  let answered = null;
-
-  const uniq = [];
-  const push = (v) => {
-    const s = fmtTick(v);
-    if (v >= range[0] - 0.01 && v <= range[1] + 0.01 && !uniq.includes(s)) uniq.push(s);
+  // Conversión a la unidad de visualización (solo velocidades y masas).
+  const conv = (v) => (cfg.kind === 'speed' ? Units.speedVal(v) : cfg.kind === 'mass' ? Units.massVal(v) : v);
+  const unitLabel = () => {
+    const u = cfg.kind === 'speed' ? Units.speedUnit() : cfg.kind === 'mass' ? Units.massUnit() : cfg.unit;
+    return u ? ' ' + u : '';
   };
-  cfg.options().forEach((o) => push(o.v));
-  for (const d of (cfg.distractors || [10, -10, 20, -20, 30, 5])) {
-    if (uniq.length >= 4) break;
-    push(correctVal + d);
-  }
-  while (uniq.length < 4) uniq.push(fmtTick(correctVal + 3 * uniq.length + 2));
-  const shuffled = uniq.slice(0, 4);
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
+  const label = (v) => fmtTick(conv(v)) + unitLabel();
+
+  const signature = cfg.state || (() => [...section.querySelectorAll('input')]
+    .map((el) => (el.type === 'radio' ? (el.checked ? el.value : '') : el.value)).join('|'));
+  let answered = null;
+  let first = true;
+  let targetLabel = '';
 
   const cmp = document.createElement('div');
   cmp.className = 'feedback compare';
   cmp.setAttribute('aria-live', 'polite');
   fb.after(cmp);
 
-  box.innerHTML = '';
-  let first = true;
-  shuffled.forEach((label) => {
-    const b = document.createElement('button');
-    b.className = 'option-btn';
-    b.textContent = label + unit;
-    b.addEventListener('click', () => {
-      if (b.disabled || b.classList.contains('correct')) return;
-      if (label === target) {
-        b.disabled = true;
-        b.classList.remove('wrong');
-        b.classList.add('correct');
-        box.querySelectorAll('.option-btn').forEach((x) => { x.disabled = true; });
-        fb.className = 'feedback show ok';
-        fb.textContent = '✅ ' + cfg.explain() + ' Laboratorio desbloqueado: dale a Iniciar y comprueba.';
-        answered = signature();
-        // +5 XP solo la primera vez que aciertas esta predicción (recargar no lo repite).
-        const page = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
-        if (first && Progress.setFlag(`pred:${page}:${cfg.optionsId}`)) Progress.addXp(5);
-        cfg.unlock();
-        document.getElementById(cfg.lockId).classList.remove('show');
-      } else {
-        b.classList.add('wrong');
-        b.disabled = true;
-        fb.className = 'feedback show bad';
-        fb.textContent = '🤔 ' + (first ? cfg.hint() : 'Sigue pensando… revisa la pista.');
-      }
-      first = false;
+  // Arma la pregunta y las opciones (se rehace si cambian las unidades antes de responder).
+  function render() {
+    textEl.innerHTML = mathify(escapeHtml(cfg.text()));
+    const range = cfg.range || [0, 100];
+    const correctVal = cfg.correct();
+    targetLabel = label(correctVal);
+    const vals = [];
+    const labels = [];
+    const push = (v) => {
+      const l = label(v);
+      if (v >= range[0] - 0.01 && v <= range[1] + 0.01 && !labels.includes(l)) { vals.push(v); labels.push(l); }
+    };
+    cfg.options().forEach((o) => push(o.v));
+    for (const d of (cfg.distractors || [10, -10, 20, -20, 30, 5])) {
+      if (labels.length >= 4) break;
+      push(correctVal + d);
+    }
+    let k = 2;
+    while (labels.length < 4) { push(correctVal * k); k += 1; }
+    const shown = labels.slice(0, 4);
+    for (let i = shown.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shown[i], shown[j]] = [shown[j], shown[i]];
+    }
+    box.innerHTML = '';
+    shown.forEach((l) => {
+      const b = document.createElement('button');
+      b.className = 'option-btn';
+      b.textContent = l;
+      b.addEventListener('click', () => choose(b, l));
+      box.appendChild(b);
     });
-    box.appendChild(b);
-  });
+  }
+
+  function choose(b, l) {
+    if (b.disabled || answered !== null) return;
+    if (l === targetLabel) {
+      b.classList.remove('wrong');
+      b.classList.add('correct');
+      box.querySelectorAll('.option-btn').forEach((x) => { x.disabled = true; });
+      fb.className = 'feedback show ok';
+      fb.innerHTML = mathify(escapeHtml('✅ ' + cfg.explain() + ' Laboratorio desbloqueado: dale a Iniciar y comprueba.'));
+      answered = signature();
+      // +5 XP solo la primera vez que aciertas esta predicción (recargar no lo repite).
+      const page = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
+      if (first && Progress.setFlag(`pred:${page}:${cfg.optionsId}`)) Progress.addXp(5);
+      cfg.unlock();
+      document.getElementById(cfg.lockId).classList.remove('show');
+    } else {
+      b.classList.add('wrong');
+      b.disabled = true;
+      fb.className = 'feedback show bad';
+      fb.innerHTML = mathify(escapeHtml('🤔 ' + (first ? cfg.hint() : 'Sigue pensando… revisa la pista.')));
+    }
+    first = false;
+  }
+
+  render();
+  window.addEventListener('unitschange', () => { if (answered === null) render(); });
 
   return {
     // medido: número, o un texto si el laboratorio no pudo medirlo (p. ej. "chocó antes").
     report(medido) {
       if (answered === null) return;
-      cmp.classList.add('show');
       if (typeof medido === 'string') {
         cmp.className = 'feedback compare show info';
-        cmp.textContent = '🔎 ' + medido;
+        cmp.innerHTML = mathify(escapeHtml('🔎 ' + medido));
         return;
       }
-      const got = fmtTick(medido) + unit;
+      const got = label(medido);
       if (signature() !== answered) {
         cmp.className = 'feedback compare show info';
-        cmp.textContent = `🔎 Con los controles nuevos el laboratorio midió ${got}. Tu predicción (${target}${unit}) era para los valores originales: ¿puedes calcular este caso antes de mirar?`;
+        cmp.innerHTML = mathify(escapeHtml(`🔎 Con los controles nuevos el laboratorio midió ${got}. Tu predicción (${targetLabel}) era para los valores originales: ¿puedes calcular este caso antes de mirar?`));
       } else {
         cmp.className = 'feedback compare show ok';
-        cmp.textContent = `🔎 Predijiste ${target}${unit} y el laboratorio midió ${got}. ¡La física funciona!`;
+        cmp.textContent = `🔎 Predijiste ${targetLabel} y el laboratorio midió ${got}. ¡La física funciona!`;
       }
     },
   };

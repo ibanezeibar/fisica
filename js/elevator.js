@@ -136,7 +136,8 @@ class ElevatorSim {
     const a = this.accAt(this.t);
     const going = this.dir() > 0 ? 'subiendo' : 'bajando';
     if (this.out.phase) this.out.phase.textContent = this.running || this.finished ? (ph.name === 'quieto' ? 'quieto' : `${ph.name} (${going})`) : 'quieto';
-    if (this.out.a) this.out.a.textContent = (a > 0 ? '↑ ' : a < 0 ? '↓ ' : '') + fmtTick(Math.abs(a)) + ' m/s²';
+    // Hacia arriba es positivo: al frenar subiendo (o arrancar bajando) la aceleración es negativa.
+    if (this.out.a) this.out.a.textContent = (a > 0 ? '+' : '') + fmtTick(a) + ' m/s²' + (a > 0 ? ' ↑' : a < 0 ? ' ↓' : '');
     if (this.out.n) this.out.n.textContent = fmtTick(N) + ' N';
     if (this.out.kg) this.out.kg.textContent = Units.mass(N / this.g);
   }
