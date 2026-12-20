@@ -92,7 +92,7 @@
   document.getElementById('xp-next').textContent = next
     ? `Siguiente rango: ${next.name} (${next.min} XP)`
     : '¡Rango máximo alcanzado!';
-  // Avance del recorrido paso a paso (por ahora solo MRU lo tiene).
+  // Avance del recorrido paso a paso de cada módulo.
   const steps = Progress.get().steps || {};
   const stepText = (mod) => {
     const st = steps[mod];

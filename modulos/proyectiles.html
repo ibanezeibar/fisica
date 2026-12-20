@@ -15,7 +15,7 @@
   </div>
 </header>
 
-<main class="container">
+<main class="container with-steps">
   <section class="module-intro">
     <h1>🎯 Lanzamiento de proyectiles</h1>
     <p>Un cañón, un ángulo y la gravedad. El truco: el tiro se descompone en dos movimientos simples.
@@ -28,13 +28,8 @@
     </div>
   </section>
 
-  <section class="section">
-    <h2>🧮 Fórmulas listas</h2>
-    <p class="section-sub">El tiro se analiza en dos partes. <strong>Toca cualquier letra</strong> para ver la fórmula despejada de esa variable.</p>
-    <div class="know-grid" id="formulas"></div>
-  </section>
-
-  <section class="section">
+  <div id="steps">
+  <section class="section" data-step="clave" data-title="La clave" data-icon="📖" data-kind="read">
     <h2>📖 La clave</h2>
     <p class="section-sub">Un proyectil hace DOS cosas a la vez: avanza de frente (MRU) y sube/baja (caída libre). Se analizan por separado y se juntan.</p>
     <div class="know-grid">
@@ -62,7 +57,13 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="formulas" data-title="Fórmulas listas" data-icon="🧮" data-kind="read" data-always>
+    <h2>🧮 Fórmulas listas</h2>
+    <p class="section-sub">El tiro se analiza en dos partes. <strong>Toca cualquier letra</strong> para ver la fórmula despejada de esa variable (este paso siempre está abierto para consultarlo).</p>
+    <div class="know-grid" id="formulas"></div>
+  </section>
+
+  <section class="section" data-step="canon" data-title="Laboratorio · El cañón" data-icon="🧪" data-kind="task" data-need="Responde la predicción y dispara una vez.">
     <h2>🧪 Laboratorio · El cañón</h2>
     <p class="section-sub">Mueve los controles. La línea punteada dorada es la predicción del disparo.</p>
 
@@ -114,7 +115,7 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="blanco" data-title="Reto · Dale al blanco" data-icon="🏆" data-kind="task" data-need="Dale al blanco (o haz 3 intentos).">
     <h2>🏆 Reto · Dale al blanco</h2>
     <p class="section-sub">Aparece un blanco 🎯 en el suelo. Ajusta velocidad y ángulo para acertarle. Aquí g = 10 m/s² (la Tierra, redondeada) y el cañón está en el suelo.</p>
     <div class="challenge-card">
@@ -152,17 +153,19 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="gimnasio" data-title="Gimnasio de fórmulas" data-icon="🏋️" data-kind="task" data-need="Termina el gimnasio (cualquier puntaje vale).">
     <h2>🧮 Gimnasio de fórmulas</h2>
     <p class="section-sub">Despeja y deduce el dato que falta, incluso en planetas raros. +10 XP por acierto al primer intento.</p>
     <div class="quiz-card" id="fquiz"></div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="quiz" data-title="Banco de preguntas" data-icon="🧠" data-kind="task" data-need="Termina las 8 preguntas (cualquier puntaje vale).">
     <h2>🧠 Banco de preguntas</h2>
     <p class="section-sub">8 preguntas de proyectiles. +10 XP por acierto al primer intento.</p>
     <div class="quiz-card" id="quiz"></div>
   </section>
+
+  </div>
 </main>
 
 <footer class="footer">Física Play · 9no grado 🇻🇪 · Funciona sin internet</footer>
@@ -173,6 +176,7 @@
 <script src="../js/formulas-data.js"></script>
 <script src="../js/projectile.js"></script>
 <script src="../js/quiz.js"></script>
+<script src="../js/stepper.js"></script>
 <script>
   document.querySelectorAll('input[type="range"]').forEach((el) => {
     const out = document.getElementById('out-' + el.id);
@@ -189,6 +193,7 @@
     playBtn: 'p-play', resetBtn: 'p-reset',
     // Compara con la predicción: alcance.
     onFinish: (x) => {
+      stepper.complete('canon');
       if (x > sim.worldW) predP.report(`La bala salió de la pantalla; habría caído a ${fmt(sim.range(), 'm')}.`);
       else predP.report(x);
     },
@@ -227,7 +232,7 @@
   const rIdealToggle = document.getElementById('r-ideal-toggle');
 
   // paid: XP ya cobrado en este blanco. La trayectoria de ayuda aparece tras el primer fallo.
-  const ret = { target: 60, paid: false };
+  const ret = { target: 60, paid: false, misses: 0 };
 
   const rsim = new ProjectileSim({
     canvas: 'rcanvas', v: 'rv', a: 'ra',
@@ -240,6 +245,7 @@
       rdiff.textContent = (diff >= 0 ? '+' : '−') + fmtTick(Math.abs(diff)) + ' m';
       rdiff.style.color = Math.abs(diff) <= 3 ? '#4ade80' : '#facc15';
       if (Math.abs(diff) <= 3) {
+        stepper.complete('blanco');
         if (!ret.paid) {
           ret.paid = true;
           Progress.setFlag('blanco1');
@@ -250,6 +256,9 @@
         rgoal.textContent = '🎯 ¡Le diste al blanco! Pulsa "Otro blanco" para seguir jugando.';
         return;
       }
+      // Con 3 intentos ya se puede seguir: nadie se queda atascado en un reto.
+      ret.misses++;
+      if (ret.misses >= 3) stepper.complete('blanco');
       if (rsim.opts.hideGhost) {
         rsim.opts.hideGhost = false;
         rgoal.textContent += ' Pista: ahora verás la trayectoria punteada antes de disparar.';
@@ -269,6 +278,7 @@
     rsim.opts.target = ret.target;
     rsim.opts.hideGhost = true;
     ret.paid = false;
+    ret.misses = 0;
     rtarget.textContent = fmt(ret.target, 'm');
     rland.textContent = '—';
     rdiff.textContent = '—';
@@ -300,6 +310,11 @@
 
   const fquiz = new Quiz(document.getElementById('fquiz'), PROY_FORMULA_QUESTIONS, 'proy-formulas');
   fquiz.render();
+  quiz.onDone = () => stepper.complete('quiz');
+  fquiz.onDone = () => stepper.complete('gimnasio');
+
+  // Recorrido paso a paso (al final, para que los canvas se ajusten al mostrar cada paso).
+  const stepper = Stepper.mount({ module: 'proy', root: document.getElementById('steps') });
 </script>
 </body>
 </html>

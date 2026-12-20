@@ -51,6 +51,16 @@ dotted arc, live acceleration) only appear after a first miss.
 
 ---
 
+## 🧭 Step-by-step modules
+
+Each module is a guided walk-through (`js/stepper.js`): one section at a time, unlocked in order,
+with a sticky index on the left (a drawer on phones). Done steps can always be revisited, the
+"Fórmulas" step is always open, and "🔓 Ver todo" opens everything for review. Progress is saved
+per module and the URL tracks the step (`#paso-lab1`). A section becomes a step with
+`data-step / data-title / data-icon / data-kind="read|task" / data-need`, and the page calls
+`stepper.complete(id)` when a task is done (labs: one run; challenges: success or 3 tries;
+quizzes: finished, any score).
+
 ## 🗂️ Project structure
 
 ```
@@ -60,6 +70,7 @@ fisica/
 ├── js/
 │   ├── progress.js         ← XP, ranks, streaks, one-time badges (localStorage)
 │   ├── predict.js          ← dynamic "predict-first" widget + number/format helpers
+│   ├── stepper.js          ← step-by-step walk-through for each module
 │   ├── formulas.js         ← interactive formula cards (tap a variable → despeje)
 │   ├── formulas-data.js    ← formula data: MRU_FORMULAS, PROY_FORMULAS, NEWTON_FORMULAS
 │   ├── quiz.js             ← Quiz engine + all question banks

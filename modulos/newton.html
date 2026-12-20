@@ -15,7 +15,7 @@
   </div>
 </header>
 
-<main class="container">
+<main class="container with-steps">
   <section class="module-intro">
     <h1>📦 Leyes de Newton</h1>
     <p>Tres leyes, tres secciones, tres laboratorios. Empieza por la 1ª: en cada ley hay teoría,
@@ -29,21 +29,15 @@
     </div>
   </section>
 
-  <section class="section">
-    <h2>🧮 Fórmulas listas</h2>
-    <p class="section-sub"><strong>Toca cualquier letra</strong> para ver la fórmula despejada de esa variable.</p>
-    <div class="know-grid" id="formulas"></div>
-  </section>
-
-  <div class="law-banner">
-    <div class="law-num">1ª</div>
-    <div>
-      <h2>La ley de la inercia</h2>
-      <p>"Nadie cambia su velocidad sin que lo empujen." Todo cuerpo se niega a cambiar lo que ya viene haciendo.</p>
+  <div id="steps">
+  <section class="section" data-step="ley1" data-title="1ª ley · La inercia" data-icon="1️⃣" data-kind="read">
+    <div class="law-banner">
+      <div class="law-num">1ª</div>
+      <div>
+        <h2>La ley de la inercia</h2>
+        <p>"Nadie cambia su velocidad sin que lo empujen." Todo cuerpo se niega a cambiar lo que ya viene haciendo.</p>
+      </div>
     </div>
-  </div>
-
-  <section class="section">
     <h2>📖 De qué se trata</h2>
     <p class="section-sub">Si las fuerzas se anulan (equilibrio), nada cambia: quieto se queda quieto, y movido sigue movido.</p>
     <div class="know-grid">
@@ -61,7 +55,13 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="formulas" data-title="Fórmulas listas" data-icon="🧮" data-kind="read" data-always>
+    <h2>🧮 Fórmulas listas</h2>
+    <p class="section-sub"><strong>Toca cualquier letra</strong> para ver la fórmula despejada de esa variable (este paso siempre está abierto para consultarlo).</p>
+    <div class="know-grid" id="formulas"></div>
+  </section>
+
+  <section class="section" data-step="tira" data-title="1ª ley · Tira y afloja" data-icon="🧪" data-kind="task" data-need="Responde la predicción e inicia el laboratorio una vez.">
     <h2>🧪 Laboratorio · El tira y afloja</h2>
     <p class="section-sub">Dos fuerzas jalan el bloque a lados opuestos. ¿Gana una? ¿Empate? El bloque te lo dice.</p>
 
@@ -113,21 +113,20 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="quiz1" data-title="1ª ley · Mini quiz" data-icon="🧠" data-kind="task" data-need="Termina el mini quiz (cualquier puntaje vale).">
     <h2>🧠 Mini quiz · 1ª ley</h2>
     <p class="section-sub">5 preguntas de inercia y equilibrio. +10 XP por acierto al primer intento.</p>
     <div class="quiz-card" id="quiz1"></div>
   </section>
 
-  <div class="law-banner law-alt">
-    <div class="law-num">2ª</div>
-    <div>
-      <h2>La ley que manda: F = m·a</h2>
-      <p>"La fuerza neta es la que acelera." La reina de las fórmulas: de aquí sale casi toda la mecánica.</p>
+  <section class="section" data-step="ley2" data-title="2ª ley · F = m·a" data-icon="2️⃣" data-kind="read">
+    <div class="law-banner law-alt">
+      <div class="law-num">2ª</div>
+      <div>
+        <h2>La ley que manda: F = m·a</h2>
+        <p>"La fuerza neta es la que acelera." La reina de las fórmulas: de aquí sale casi toda la mecánica.</p>
+      </div>
     </div>
-  </div>
-
-  <section class="section">
     <h2>📖 De qué se trata</h2>
     <div class="know-grid">
       <div class="know-card">
@@ -144,7 +143,7 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="bloque" data-title="2ª ley · Empuja el bloque" data-icon="🧪" data-kind="task" data-need="Responde la predicción e inicia el laboratorio una vez.">
     <h2>🧪 Laboratorio 1 · Empuja el bloque</h2>
     <p class="section-sub">Masa, fuerza y fricción. Si tu fuerza no gana a la fricción… no pasa nada.</p>
 
@@ -190,7 +189,7 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="plano" data-title="2ª ley · Plano inclinado" data-icon="⛰️" data-kind="task" data-need="Responde la predicción e inicia el laboratorio una vez.">
     <h2>🧪 Laboratorio 2 · El plano inclinado</h2>
     <p class="section-sub">Sube el ángulo hasta que el bloque se decida a deslizar. ¿Cuándo será?</p>
 
@@ -236,7 +235,7 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="precision" data-title="2ª ley · Empuje de precisión" data-icon="🎯" data-kind="task" data-need="Logra la aceleración meta (o haz 3 intentos).">
     <h2>🎯 Reto · Empuje de precisión</h2>
     <p class="section-sub">Te daremos un bloque, una fricción y una aceleración meta. Encuentra la fuerza exacta.</p>
     <div class="challenge-card">
@@ -268,21 +267,20 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="quiz2" data-title="2ª ley · Mini quiz" data-icon="🧠" data-kind="task" data-need="Termina el mini quiz (cualquier puntaje vale).">
     <h2>🧠 Mini quiz · 2ª ley</h2>
     <p class="section-sub">5 preguntas de F = m·a, fricción y frenadas. +10 XP por acierto al primer intento.</p>
     <div class="quiz-card" id="quiz2"></div>
   </section>
 
-  <div class="law-banner law-alt3">
-    <div class="law-num">3ª</div>
-    <div>
-      <h2>Acción y reacción</h2>
-      <p>"Si empujas, te empujan." Nunca tocas algo sin ser tocado de vuelta con la misma fuerza.</p>
+  <section class="section" data-step="ley3" data-title="3ª ley · Acción y reacción" data-icon="3️⃣" data-kind="read">
+    <div class="law-banner law-alt3">
+      <div class="law-num">3ª</div>
+      <div>
+        <h2>Acción y reacción</h2>
+        <p>"Si empujas, te empujan." Nunca tocas algo sin ser tocado de vuelta con la misma fuerza.</p>
+      </div>
     </div>
-  </div>
-
-  <section class="section">
     <h2>📖 De qué se trata</h2>
     <div class="know-grid">
       <div class="know-card">
@@ -299,7 +297,7 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="resorte" data-title="3ª ley · El resorte" data-icon="🧪" data-kind="task" data-need="Responde la predicción y separa los bloques una vez.">
     <h2>🧪 Laboratorio · El resorte</h2>
     <p class="section-sub">Dos bloques sobre hielo (sin fricción) con un resorte comprimido entre ellos. El resorte los empuja
        medio segundo y los suelta. La fuerza es la misma para los dos… pero la aceleración NO. ¿Quién sale más rápido?</p>
@@ -346,18 +344,19 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="quiz3" data-title="3ª ley · Mini quiz" data-icon="🧠" data-kind="task" data-need="Termina el mini quiz (cualquier puntaje vale).">
     <h2>🧠 Mini quiz · 3ª ley</h2>
     <p class="section-sub">5 preguntas de acción y reacción. +10 XP por acierto al primer intento.</p>
     <div class="quiz-card" id="quiz3"></div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="gimnasio" data-title="Gimnasio de fórmulas" data-icon="🏋️" data-kind="task" data-need="Termina el gimnasio (cualquier puntaje vale).">
     <h2>🧮 Gimnasio de fórmulas</h2>
     <p class="section-sub">Despeja F, m, a, μ y descubre por qué la fuerza justa es tan traicionera. +10 XP por acierto.</p>
     <div class="quiz-card" id="fquiz"></div>
   </section>
 
+  </div>
 </main>
 
 <footer class="footer">Física Play · 9no grado 🇻🇪 · Funciona sin internet</footer>
@@ -368,6 +367,7 @@
 <script src="../js/formulas-data.js"></script>
 <script src="../js/newton.js"></script>
 <script src="../js/quiz.js"></script>
+<script src="../js/stepper.js"></script>
 <script>
   const UNITS = { m: ' kg', f: ' N', f1: ' N', fr: ' N', fl: ' N', m1: ' kg', m2: ' kg', mu: '', th: '°', v0: ' m/s' };
   document.querySelectorAll('input[type="range"]').forEach((el) => {
@@ -388,6 +388,7 @@
     aOut: 'b0-a', nOut: 'b0-fn', vOut: 'b0-v',
     playBtn: 'b0-play', resetBtn: 'b0-reset',
     onFinish: (r, c) => {
+      stepper.complete('tira');
       pred0.report(c.a);
       if (r === 'static') {
         state0.textContent = '⚖️ ¡equilibrio!';
@@ -430,6 +431,7 @@
     aOut: 'n1-a', nOut: 'n1-n', vOut: 'n1-v',
     playBtn: 'n1-play', resetBtn: 'n1-reset',
     onFinish: (r, c) => {
+      stepper.complete('bloque');
       pred1.report(c.a);
       if (r === 'static') {
         state1.textContent = '🔒 quieto';
@@ -473,6 +475,7 @@
     aOut: 'n2-a', nOut: 'n2-n', vOut: 'n2-v',
     playBtn: 'n2-play', resetBtn: 'n2-reset',
     onFinish: (r, c) => {
+      stepper.complete('plano');
       pred2.report(c.a);
       if (r === 'static') {
         state2.textContent = '🔒 quieto';
@@ -536,6 +539,7 @@
     playBtn: 'n3-play', resetBtn: 'n3-reset',
     onFinish: (r, c) => {
       if (r !== 'static' && Math.abs(c.a - ret3.target) <= 0.25) {
+        stepper.complete('precision');
         result3.textContent = '🎯 ¡preciso!';
         result3.style.color = '#4ade80';
         if (!ret3.paid) {
@@ -548,6 +552,8 @@
         return;
       }
       ret3.misses++;
+      // Con 3 intentos ya se puede seguir: nadie se queda atascado en un reto.
+      if (ret3.misses >= 3) stepper.complete('precision');
       showLiveA();
       if (r === 'static') {
         result3.textContent = '🔒 ni se movió';
@@ -600,6 +606,7 @@
     canvas: 'rc-canvas', m1: 'rc-m1', m2: 'rc-m2', F: 'rc-f',
     playBtn: 'rc-play', resetBtn: 'rc-reset',
     onFinish: (c) => {
+      stepper.complete('resorte');
       pred3.report(c.a2);
       Progress.toast(`Misma fuerza, dos aceleraciones (a₁ = ${fmtTick(c.a1)}, a₂ = ${fmtTick(c.a2)} m/s²) y por eso salen a v₁ = ${fmtTick(c.v1)} y v₂ = ${fmtTick(c.v2)} m/s`);
     },
@@ -643,6 +650,13 @@
 
   const fquiz = new Quiz(document.getElementById('fquiz'), NEWTON_FORMULA_QUESTIONS, 'newton-formulas');
   fquiz.render();
+  quiz1.onDone = () => stepper.complete('quiz1');
+  quiz2.onDone = () => stepper.complete('quiz2');
+  quiz3.onDone = () => stepper.complete('quiz3');
+  fquiz.onDone = () => stepper.complete('gimnasio');
+
+  // Recorrido paso a paso (al final, para que los canvas se ajusten al mostrar cada paso).
+  const stepper = Stepper.mount({ module: 'newton', root: document.getElementById('steps') });
 </script>
 </body>
 </html>

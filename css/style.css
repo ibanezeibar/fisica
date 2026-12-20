@@ -546,6 +546,7 @@ input[type="range"]:disabled { cursor: not-allowed; opacity: 0.5; }
 }
 .step-free:hover { color: var(--accent-ink); border-color: var(--accent); }
 .step-body > .section:first-of-type, .step-body .section { margin-top: 0; }
+.step-body .law-banner { margin-top: 0; }
 .step-nav {
   display: flex;
   align-items: center;
