@@ -3,8 +3,8 @@ const STICKERS = [
   { id: 'frenada', emoji: '🛑', name: 'Frenada perfecta', how: 'Para a 1 m o menos de la línea en "Frena a tiempo".' },
   { id: 'reflejos', emoji: '🐱', name: 'Reflejos de gato', how: 'Atrapa la regla en menos de 180 ms.' },
   { id: 'cruce', emoji: '🔀', name: 'Cruce al límite', how: 'Cruza sin chocar con menos de 0,5 s de margen.' },
-  { id: 'luna', emoji: '🌙', name: 'Astronauta', how: 'Dispara el cañón con la gravedad de la Luna.' },
-  { id: 'jupiter', emoji: '🪐', name: 'Jupiteriana', how: 'Dispara el cañón con la gravedad de Júpiter.' },
+  { id: 'luna', emoji: '🌙', name: 'Paseo lunar', how: 'Dispara el cañón con la gravedad de la Luna.' },
+  { id: 'jupiter', emoji: '🪐', name: 'Visita a Júpiter', how: 'Dispara el cañón con la gravedad de Júpiter.' },
   { id: 'parking', emoji: '🅿️', name: 'Estacionamiento perfecto', how: 'Estaciona en la bandera al primer intento.' },
   { id: 'blanco', emoji: '🎯', name: 'Puntería', how: 'Dale al blanco en el reto del cañón.' },
   { id: 'inercia', emoji: '➡️', name: 'Inercia pura', how: 'En el tira y afloja: F neta = 0 con velocidad inicial.' },
@@ -16,8 +16,8 @@ const STICKERS = [
   { id: 'conversor', emoji: '🔄', name: 'Conversor veloz', how: 'Haz 10 conversiones en un minuto.' },
   { id: 'racha', emoji: '🔥', name: 'Constancia', how: 'Resuelve el reto del día 3 días seguidos.' },
   { id: 'perfecto', emoji: '👑', name: 'Cerebrito', how: 'Termina un quiz sin ningún error.' },
-  { id: 'compartir', emoji: '🔗', name: 'Exploradora', how: 'Comparte un experimento del laboratorio libre.' },
-  { id: 'casa', emoji: '🏠', name: 'Científica de cocina', how: 'Usa 3 calculadoras de experimentos en casa.' },
+  { id: 'compartir', emoji: '🔗', name: 'Experimento compartido', how: 'Comparte un experimento del laboratorio libre.' },
+  { id: 'casa', emoji: '🏠', name: 'Ciencia en casa', how: 'Usa 3 calculadoras de experimentos en casa.' },
 ];
 
 const Stickers = {

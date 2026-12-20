@@ -99,11 +99,11 @@ const Progress = {
   },
 
   ranks: [
-    { name: 'Exploradora', min: 0,   emoji: '🌱' },
-    { name: 'Curiosa',     min: 50,  emoji: '🔍' },
+    { name: 'Semilla',      min: 0,   emoji: '🌱' },
+    { name: 'Mente curiosa', min: 50, emoji: '🔍' },
     { name: 'Aprendiz',    min: 150, emoji: '📐' },
-    { name: 'Científica',  min: 300, emoji: '🔬' },
-    { name: 'Física',      min: 500, emoji: '🚀' },
+    { name: 'Mente científica', min: 300, emoji: '🔬' },
+    { name: 'Estrella de la física', min: 500, emoji: '🚀' },
     { name: 'Leyenda',     min: 800, emoji: '👑' },
   ],
 

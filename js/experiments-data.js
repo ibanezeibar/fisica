@@ -27,7 +27,7 @@ const MRU_EXPERIMENTS = [
         return `t = √(2·d ÷ g) = <b>${Math.round(t * 1000)} ms</b>. A ${Units.speed(60 / 3.6)}, un carro recorrería <b>${fmtTick(d60)} m</b> antes de que empieces a frenar.`;
       },
     },
-    expect: 'Entre 13 y 20 cm (unos 0,16–0,20 s). Distraída con el teléfono suele subir mucho, ¡a veces la regla se cae!',
+    expect: 'Entre 13 y 20 cm (unos 0,16–0,20 s). Si te distraes con el teléfono suele subir mucho, ¡a veces la regla se cae!',
   },
   {
     emoji: '🚶',

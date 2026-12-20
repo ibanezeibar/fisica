@@ -48,7 +48,7 @@ class ReactionSim {
     this.d = 0;
     this.catchBtn.disabled = false;
     this.startBtn.textContent = '🔁 Otra vez';
-    this.setMsg('Atenta… la regla caerá sin aviso.');
+    this.setMsg('¡Atención! La regla caerá sin aviso.');
     this.draw();
     // Espera al azar (1 a 3 s) para que no se pueda adivinar el momento.
     this.timer = setTimeout(() => {

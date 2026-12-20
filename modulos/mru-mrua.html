@@ -11,7 +11,7 @@
   <a class="back-link" href="../index.html">← Módulos</a>
   <a class="xp-pill" href="../progreso.html" title="Mi progreso">
     <span id="rank-emoji">🌱</span>
-    <span><strong id="xp-total">0</strong> XP · <span id="rank-name">Exploradora</span></span>
+    <span><strong id="xp-total">0</strong> XP · <span id="rank-name">Semilla</span></span>
   </a>
 </header>
 
@@ -266,7 +266,7 @@
             <label>Tiempo de reacción <output id="out-fr-tr">1 s</output></label>
             <input type="range" id="fr-tr" min="0.5" max="3" step="0.1" value="1">
           </div>
-          <p class="hint-mini">😊 atenta ≈ 0,7–1 s · 📱 mirando el teléfono ≈ 2–3 s</p>
+          <p class="hint-mini">😊 prestando atención ≈ 0,7–1 s · 📱 mirando el teléfono ≈ 2–3 s</p>
           <div class="slider-row">
             <label>Aceleración al frenar a <output id="out-fr-a">−5 m/s²</output></label>
             <input type="range" id="fr-a" min="-9" max="-2" step="0.5" value="-5">
@@ -655,7 +655,7 @@
       }
       predFr.report(r.pl.d);
       if (r.type === 'passed') {
-        Progress.toast(`🚨 Te pasaste el rojo por ${fmtTick(-r.margin)} m. ¿Venías muy rápido o distraída?`);
+        Progress.toast(`🚨 Te pasaste el rojo por ${fmtTick(-r.margin)} m. ¿Venías muy rápido o te distrajiste?`);
       } else if (r.margin <= 5) {
         if (r.margin <= 1) Stickers.award('frenada');
         if (!frState.paid) {
@@ -685,7 +685,7 @@
     textId: 'pfr-text', optionsId: 'pfr-options', feedbackId: 'pfr-feedback', lockId: 'pfr-lock',
     range: [0, 400],
     state: () => ['fr-v', 'fr-tr', 'fr-a'].map((id) => document.getElementById(id).value).join('|'),
-    text: () => `Un carro va a ${Units.speed(20)}${Units.speedUnit() === 'm/s' ? ' (72 km/h)' : ' (20 m/s)'}. La conductora tarda 1 s en reaccionar y luego frena con a = −5 m/s² (o sea, desacelera a 5 m/s²). ¿Cuántos metros recorre en total hasta parar? (d = v·t_r + v² ÷ (2·|a|))`,
+    text: () => `Un carro va a ${Units.speed(20)}${Units.speedUnit() === 'm/s' ? ' (72 km/h)' : ' (20 m/s)'}. Quien maneja tarda 1 s en reaccionar y luego frena con a = −5 m/s² (o sea, desacelera a 5 m/s²). ¿Cuántos metros recorre en total hasta parar? (d = v·t_r + v² ÷ (2·|a|))`,
     correct: () => 20 * 1 + (20 * 20) / (2 * 5),
     options: () => [{ v: 60 }, { v: 40 }, { v: 20 }, { v: 100 }],
     explain: () => 'Reaccionando: 20 m/s × 1 s = 20 m (todavía sin frenar, a = 0). Frenando: de v² = v₀² + 2a·d con v = 0 y a = −5 sale d = 20² ÷ (2·5) = 40 m. Total: 60 m. Con el teléfono en la mano (3 s de reacción) serían 100 m.',
