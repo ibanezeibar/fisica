@@ -48,6 +48,7 @@ body {
 .brand span { color: var(--accent); }
 
 .xp-pill {
+  text-decoration: none;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -373,6 +374,23 @@ body {
 .hint-box { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); background: #f5f6fb; border-radius: 10px; padding: 6px 10px; }
 .hint-box summary { cursor: pointer; font-weight: 700; color: var(--accent-ink); }
 .hint-box p { margin: 6px 0; }
+/* Respuesta escrita en el quiz. */
+.quiz-typed { margin: 0 0 14px; }
+.quiz-typed label { display: block; font-weight: 700; font-size: 15px; }
+.typed-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.typed-in { width: 130px; font: inherit; font-size: 18px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; }
+.typed-in:focus { border-color: var(--accent); outline: none; }
+.typed-unit { font-weight: 700; color: var(--muted); min-width: 40px; }
+.typed-msg { margin: 8px 0 0; font-weight: 600; font-size: 14px; color: var(--amber); }
+.typed-msg.ok { color: var(--green); }
+.typed-msg.bad { color: var(--red); }
+.mistake { display: inline; color: var(--red); font-weight: 600; }
+
+/* Sonido y confeti (js/fx.js). */
+.fx-toggle { font-size: 18px; background: none; border: none; cursor: pointer; padding: 4px; border-radius: 8px; }
+.fx-toggle:hover { background: var(--accent-soft); }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+
 .quiz-tip {
   margin: -6px 0 12px;
   font-size: 13.5px;

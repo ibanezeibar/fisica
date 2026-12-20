@@ -9,10 +9,10 @@
 <body>
 <header class="topbar">
   <a class="back-link" href="../index.html">← Módulos</a>
-  <div class="xp-pill">
+  <a class="xp-pill" href="../progreso.html" title="Mi progreso">
     <span id="rank-emoji">🌱</span>
     <span><strong id="xp-total">0</strong> XP · <span id="rank-name">Exploradora</span></span>
-  </div>
+  </a>
 </header>
 
 <main class="container with-steps">
@@ -224,6 +224,8 @@
 <script src="../js/progress.js"></script>
 <script src="../js/predict.js"></script>
 <script src="../js/units.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/stickers.js"></script>
 <script src="../js/formulas.js"></script>
 <script src="../js/formulas-data.js"></script>
 <script src="../js/projectile.js"></script>
@@ -245,6 +247,7 @@
     Units.watch(upd);
   });
   Units.mountToggle();
+  Fx.mountToggle();
 
   const sim = new ProjectileSim({
     canvas: 'pcanvas', v: 'pv', a: 'pa', y0: 'py', g: 'pg',
@@ -253,6 +256,9 @@
     // Compara con la predicción: alcance.
     onFinish: (x) => {
       stepper.complete('canon');
+      const g = parseFloat(document.getElementById('pg').value);
+      if (g <= 2) Stickers.award('luna');
+      if (g >= 20) Stickers.award('jupiter');
       if (x > sim.worldW) predP.report(`La bala salió de la pantalla; habría caído a ${fmt(sim.range(), 'm')}.`);
       else predP.report(x);
     },
@@ -305,6 +311,7 @@
       rdiff.style.color = Math.abs(diff) <= 3 ? '#4ade80' : '#facc15';
       if (Math.abs(diff) <= 3) {
         stepper.complete('blanco');
+        Stickers.award('blanco');
         if (!ret.paid) {
           ret.paid = true;
           Progress.setFlag('blanco1');

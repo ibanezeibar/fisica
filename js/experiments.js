@@ -54,6 +54,7 @@ function mountExperiments(containerId, list) {
       }
       result.innerHTML = mathify(ex.calc.compute(...vals));
       result.classList.add('ok');
+      if (typeof Stickers !== 'undefined') Stickers.bump('experimentos', ex.title, 3, 'casa');
     };
     inputs.forEach((el) => el.addEventListener('input', run));
     showUnits();

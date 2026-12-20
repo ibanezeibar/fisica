@@ -357,6 +357,7 @@ function setupPredict(cfg) {
       fb.className = 'feedback show ok';
       fb.innerHTML = mathify(escapeHtml('✅ ' + cfg.explain() + ' Laboratorio desbloqueado: dale a Iniciar y comprueba.'));
       answered = signature();
+      if (typeof Fx !== 'undefined') Fx.good();
       // +5 XP solo la primera vez que aciertas esta predicción (recargar no lo repite).
       const page = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
       if (first && Progress.setFlag(`pred:${page}:${cfg.optionsId}`)) Progress.addXp(5);
@@ -365,6 +366,7 @@ function setupPredict(cfg) {
     } else {
       b.classList.add('wrong');
       b.disabled = true;
+      if (typeof Fx !== 'undefined') Fx.bad();
       fb.className = 'feedback show bad';
       fb.innerHTML = mathify(escapeHtml('🤔 ' + (first ? cfg.hint() : 'Sigue pensando… revisa la pista.')));
     }

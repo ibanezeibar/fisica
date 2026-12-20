@@ -30,11 +30,12 @@ const QU = {
 const MRU_QUESTIONS = [
   {
     units: 'speed',
+    topic: 'velocidad (v = d ÷ t)',
     gen: () => { const v = QU.int(4, 25); const t = QU.int(2, 9); return { v, t, d: v * t }; },
     make: ({ v, t, d }) => ({
       q: `Un carrito recorre ${d} m en ${t} s con velocidad constante. ¿Cuál es su velocidad?`,
       answer: QU.sp(v),
-      wrong: [QU.sp(d * t), QU.sp(t / d), QU.sp(v * 2), QU.sp(v / 2), QU.sp(d - t)],
+      wrong: [[QU.sp(d * t), 'multiplicaste distancia × tiempo; la velocidad es distancia ÷ tiempo.'], [QU.sp(t / d), 'dividiste al revés (tiempo ÷ distancia); es d ÷ t.'], [QU.sp(v * 2), 'te dio el doble: revisa la división.'], [QU.sp(v / 2), 'te dio la mitad: revisa la división.'], [QU.sp(d - t), 'restaste; la velocidad es una división, d ÷ t.']],
       why: `v = d ÷ t = ${d} m ÷ ${t} s = ${QU.spSI(v)}. En el MRU la velocidad nunca cambia.`,
     }),
   },
@@ -46,11 +47,12 @@ const MRU_QUESTIONS = [
   },
   {
     // Pregunta de conversión: siempre en km/h y m/s (es lo que se practica).
+    topic: 'conversión km/h ↔ m/s',
     gen: () => { const k = QU.int(5, 35); return { k, X: k * 3.6 }; },
     make: ({ k, X }) => ({
       q: `¿Cuánto es ${fmtNum(X)} km/h expresado en m/s?`,
       answer: `${k} m/s`,
-      wrong: [`${fmtNum(X)} m/s`, `${fmtNum(X * 3.6)} m/s`, `${fmtNum(X / 2)} m/s`, `${k * 10} m/s`],
+      wrong: [[`${fmtNum(X)} m/s`, 'dejaste el mismo número: hay que dividir entre 3,6.'], [`${fmtNum(X * 3.6)} m/s`, 'multiplicaste por 3,6; de km/h a m/s se DIVIDE entre 3,6.'], [`${fmtNum(X / 2)} m/s`, 'dividiste entre 2; el factor es 3,6.'], [`${k * 10} m/s`, 'el factor de conversión es 3,6, no 0,1.']],
       why: `${fmtNum(X)} ÷ 3,6 = ${k} m/s. Truco: para pasar km/h a m/s se divide entre 3,6 (y para volver, se multiplica).`,
     }),
   },
@@ -62,11 +64,12 @@ const MRU_QUESTIONS = [
   },
   {
     units: 'speed',
+    topic: 'velocidad en MRUA',
     gen: () => ({ a: QU.int(1, 5), t: QU.int(2, 9) }),
     make: ({ a, t }) => ({
       q: `Un auto parte del reposo con a = ${a} m/s². ¿Qué velocidad tendrá a los ${t} s?`,
       answer: QU.sp(a * t),
-      wrong: [QU.sp(a + t), QU.sp(0.5 * a * t * t), QU.sp(a * t * 2), QU.sp(t / a), QU.sp(a)],
+      wrong: [[QU.sp(a + t), 'sumaste a + t; la aceleración se MULTIPLICA por el tiempo: v = a·t.'], [QU.sp(0.5 * a * t * t), 'usaste ½·a·t², que es la distancia recorrida, no la velocidad.'], [QU.sp(a * t * 2), 'multiplicaste por 2 de más: v = v₀ + a·t.'], [QU.sp(t / a), 'dividiste t ÷ a; es multiplicación: a·t.'], [QU.sp(a), 'esa es la aceleración; falta multiplicar por el tiempo.']],
       why: `v = v₀ + a·t = 0 + ${a} × ${t} = ${QU.spSI(a * t)}.`,
     }),
   },
@@ -78,11 +81,12 @@ const MRU_QUESTIONS = [
   },
   {
     units: 'speed',
+    topic: 'frenado: tiempo',
     gen: () => { const a = QU.int(2, 5); const t = QU.int(2, 8); return { a, t, v0: a * t }; },
     make: ({ a, t, v0 }) => ({
       q: `Un auto que va a ${QU.sp(v0)} frena con a = −${a} m/s² ("desacelera a ${a} m/s²", que es lo mismo). ¿Cuánto tarda en detenerse?`,
       answer: `${t} s`,
-      wrong: [`${v0 * a} s`, `${fmtNum(a / v0)} s`, `${fmtNum(t / 2)} s`, `${v0} s`, `${t * 2} s`],
+      wrong: [[`${v0 * a} s`, 'multiplicaste v₀ × a; para el tiempo se divide: t = v₀ ÷ |a|.'], [`${fmtNum(a / v0)} s`, 'dividiste al revés (a ÷ v₀); es v₀ ÷ |a|.'], [`${fmtNum(t / 2)} s`, 'te dio la mitad: revisa la división.'], [`${v0} s`, 'ese número es la velocidad en m/s, no el tiempo.'], [`${t * 2} s`, 'te dio el doble: revisa la división.']],
       why: `Frenar es aceleración NEGATIVA (opuesta a la velocidad). ${QU.first(v0)}Queremos v = 0: 0 = ${v0} + (−${a})·t → t = ${v0} ÷ ${a} = ${t} s. Cada segundo, la velocidad baja ${a} m/s.`,
     }),
   },
@@ -100,11 +104,12 @@ const MRU_QUESTIONS = [
   },
   {
     units: 'speed',
+    topic: 'alcanzar a otro (MRU)',
     gen: () => { const vs = QU.int(8, 20); const dv = QU.int(2, 6); const t = QU.int(2, 10); return { vs, vf: vs + dv, dv, t, gap: dv * t }; },
     make: ({ vs, vf, dv, t, gap }) => ({
       q: `Un carrito va a ${QU.sp(vf)} y otro a ${QU.sp(vs)} en la misma dirección. El más rápido está ${gap} m detrás. ¿En cuánto tiempo lo alcanza?`,
       answer: `${t} s`,
-      wrong: [`${fmtNum(gap / vf)} s`, `${fmtNum(gap / vs)} s`, `${fmtNum(gap / (vf + vs))} s`, `${gap * dv} s`, `${t * 2} s`],
+      wrong: [[`${fmtNum(gap / vf)} s`, 'usaste solo la velocidad del rápido; lo que importa es cuánto MÁS rápido va (la diferencia).'], [`${fmtNum(gap / vs)} s`, 'usaste solo la velocidad del lento; usa la diferencia de velocidades.'], [`${fmtNum(gap / (vf + vs))} s`, 'sumaste las velocidades: eso sería si fueran uno hacia el otro. Aquí van en la misma dirección: se restan.'], [`${gap * dv} s`, 'multiplicaste; el tiempo es distancia ÷ velocidad.'], [`${t * 2} s`, 'te dio el doble: revisa la división.']],
       why: `Se acerca a ${QU.spSI(dv)} (${vf} − ${vs} en m/s). Cada segundo acorta ${dv} m: ${gap} ÷ ${dv} = ${t} s.`,
     }),
   },
@@ -116,11 +121,12 @@ const MRU_QUESTIONS = [
   },
   {
     units: 'speed',
+    topic: 'caída libre: velocidad',
     gen: () => ({ t: QU.int(2, 7) }),
     make: ({ t }) => ({
       q: `Una piedra cae en caída libre con g = 10 m/s² desde el reposo. ¿Qué velocidad tendrá a los ${t} s?`,
       answer: QU.sp(10 * t),
-      wrong: [QU.sp(t), QU.sp(10), QU.sp(5 * t * t), QU.sp(20 * t), QU.sp(10 / t)],
+      wrong: [[QU.sp(t), 'ese es el tiempo; falta multiplicar por g.'], [QU.sp(10), 'ese es el valor de g; la velocidad es g·t.'], [QU.sp(5 * t * t), 'usaste ½·g·t², que es la distancia que cae, no la velocidad.'], [QU.sp(20 * t), 'multiplicaste por 2 de más: v = g·t.'], [QU.sp(10 / t), 'dividiste g ÷ t; es multiplicación: g·t.']],
       why: `v = g·t = 10 × ${t} = ${QU.spSI(10 * t)}. Cada segundo de caída suma 10 m/s de velocidad.`,
     }),
   },
@@ -147,11 +153,12 @@ const PROJECTILE_QUESTIONS = [
   },
   {
     units: 'speed',
+    topic: 'tiempo de vuelo',
     gen: () => ({ v: 2 * QU.int(5, 20) }),
     make: ({ v }) => ({
       q: `Se lanza a ${QU.sp(v)} y 30° (g = 10 m/s²). ¿Cuánto tarda en volver al suelo? (t = 2·v·senθ ÷ g, con sen 30° = 0,5)`,
       answer: QU.n(v / 10, 's'),
-      wrong: [QU.n(v / 20, 's'), QU.n(v / 5, 's'), QU.n(v, 's'), QU.n(v / 2, 's'), QU.n((2 * v) / 10 + 1, 's')],
+      wrong: [[QU.n(v / 20, 's'), 'te dio la mitad: eso es solo el tiempo de SUBIDA (falta el ×2).'], [QU.n(v / 5, 's'), 'olvidaste el sen 30° = 0,5.'], [QU.n(v, 's'), 'olvidaste dividir entre g.'], [QU.n(v / 2, 's'), 'olvidaste dividir entre g = 10.'], [QU.n((2 * v) / 10 + 1, 's'), 'revisa la multiplicación por sen 30° = 0,5.']],
       why: `t = 2·v·senθ ÷ g = 2 × ${QU.spSI(v)} × 0,5 ÷ 10 = ${fmtNum(v / 10)} s.`,
     }),
   },
@@ -223,17 +230,42 @@ class Quiz {
   resolve(i) {
     const def = this.questions[i];
     if (!def.make) return def;
-    if (!(i in this.params)) this.params[i] = def.gen();
-    const o = def.make(this.params[i]);
-    return { q: o.q, options: Quiz.buildOptions(o.answer, o.wrong), correct: 0, why: o.why, units: def.units };
+    if (!(i in this.params)) {
+      this.params[i] = def.gen();
+      // A veces la respuesta se ESCRIBE en vez de elegirla (40 %): así no se puede adivinar.
+      this.params[i]._typed = Math.random() < 0.4;
+    }
+    const p = this.params[i];
+    const o = def.make(p);
+    const { options, whys } = Quiz.buildOptions(o.answer, o.wrong);
+    const num = Quiz.parseNum(o.answer);
+    return {
+      q: o.q, options, whys, correct: 0, why: o.why, units: def.units,
+      typed: p._typed && num !== null, answerNum: num, unit: Quiz.unitOf(o.answer), topic: def.topic,
+    };
+  }
+
+  // "36 km/h" → 36 ; "0,25 s" → 0.25 ; null si no es un número.
+  static parseNum(label) {
+    const m = String(label).match(/^(−?-?[\d.,]+)/);
+    if (!m) return null;
+    const n = parseFloat(m[1].replace('−', '-').replace(',', '.'));
+    return Number.isFinite(n) ? n : null;
+  }
+
+  static unitOf(label) {
+    const m = String(label).match(/^−?-?[\d.,]+\s*(.*)$/);
+    return m ? m[1] : '';
   }
 
   // Respuesta + 3 distractores distintos. Si los errores típicos coinciden (pasa con algunos
   // valores al azar), se completan con múltiplos de la respuesta: doble, mitad, triple…
+  // wrong: etiquetas o pares [etiqueta, "por qué está mal"] (el error típico que lleva a ese número).
   static buildOptions(answer, wrong) {
     const options = [answer];
-    const add = (w) => { if (options.length < 4 && !options.includes(w)) options.push(w); };
-    wrong.forEach(add);
+    const whys = [null];
+    const add = (w, why) => { if (options.length < 4 && !options.includes(w)) { options.push(w); whys.push(why || null); } };
+    wrong.forEach((w) => (Array.isArray(w) ? add(w[0], w[1]) : add(w)));
     const m = String(answer).match(/^(−?[\d,]+)\s*(.*)$/);
     if (m) {
       const n = parseFloat(m[1].replace('−', '-').replace(',', '.'));
@@ -241,7 +273,7 @@ class Quiz {
       [2, 0.5, 3, 1.5, 10, 0.25, 4].forEach((f) => add(fmtNum(n * f) + unit));
       [1, 2, 5].forEach((d) => add(fmtNum(n + d) + unit));
     }
-    return options;
+    return { options, whys };
   }
 
   render() {
@@ -259,10 +291,19 @@ class Quiz {
       </div>
       <p class="quiz-question">${mathify(escapeHtml(q.q))}</p>
       ${tip ? `<p class="quiz-tip">${tip}</p>` : ''}
+      ${q.typed ? `
+      <div class="quiz-typed">
+        <label>✍️ Escribe tu respuesta:
+          <span class="typed-row"><input type="text" inputmode="decimal" autocomplete="off" class="typed-in" aria-label="Tu respuesta">
+          <span class="typed-unit">${escapeHtml(q.unit)}</span>
+          <button class="btn btn-primary typed-go" type="button">Comprobar</button></span>
+        </label>
+        <p class="typed-msg" aria-live="polite"></p>
+      </div>` : `
       <div class="quiz-options">
         ${optOrder.map((i) => `<button class="option-btn" data-i="${i}">${mathify(escapeHtml(q.options[i]))}</button>`).join('')}
-      </div>
-      <div class="quiz-explain" aria-live="polite"><strong class="verdict"></strong>${mathify(escapeHtml(q.why))}</div>
+      </div>`}
+      <div class="quiz-explain" aria-live="polite"><strong class="verdict"></strong><span class="mistake"></span>${mathify(escapeHtml(q.why))}</div>
       <div class="quiz-nav">
         <button class="btn btn-primary btn-block" data-action="next">
           ${this.idx === this.order.length - 1 ? 'Ver resultado →' : 'Siguiente →'}
@@ -270,20 +311,66 @@ class Quiz {
       </div>
     `;
     this.answered = false;
+    this.tries = 0;
     this.el.querySelectorAll('.quiz-options .option-btn').forEach((b) => {
       b.addEventListener('click', () => this.answer(parseInt(b.dataset.i, 10), b));
     });
+    if (q.typed) {
+      const inp = this.el.querySelector('.typed-in');
+      const go = () => this.answerTyped(inp.value);
+      this.el.querySelector('.typed-go').addEventListener('click', go);
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    }
+  }
+
+  // Respuesta escrita: 2 intentos. Si el número coincide con un error típico, se explica ese error.
+  answerTyped(raw) {
+    if (this.answered) return;
+    const q = this.cur;
+    const msg = this.el.querySelector('.typed-msg');
+    const v = parseFloat(String(raw).replace('−', '-').replace(',', '.'));
+    if (!Number.isFinite(v)) { msg.textContent = 'Escribe un número (puedes usar coma: 2,5).'; return; }
+    const close = (a, b) => Math.abs(a - b) <= Math.max(0.02 * Math.abs(b), 0.051);
+    if (close(v, q.answerNum)) return this.finish(true, null);
+    this.tries++;
+    const k = q.options.findIndex((o, i) => i > 0 && q.whys[i] && close(v, Quiz.parseNum(o)));
+    const hint = k > 0 ? q.whys[k] : 'Revisa la fórmula y los pasos.';
+    if (this.tries < 2) {
+      if (typeof Fx !== 'undefined') Fx.bad();
+      msg.innerHTML = mathify(escapeHtml(`🤔 Todavía no. ${hint} Tienes otro intento.`));
+      return;
+    }
+    this.finish(false, k > 0 ? `Escribiste ${fmtNum(v)}: ${q.whys[k]}` : null);
   }
 
   answer(i, btn) {
     if (this.answered) return;
-    this.answered = true;
     const ci = this.cur.correct;
     const buttons = this.el.querySelectorAll('.quiz-options .option-btn');
     buttons.forEach((b) => { b.disabled = true; });
     this.el.querySelector(`.quiz-options .option-btn[data-i="${ci}"]`).classList.add('correct');
+    if (i !== ci) btn.classList.add('wrong');
+    const why = this.cur.whys && this.cur.whys[i];
+    this.finish(i === ci, i !== ci && why ? `Elegiste ${this.cur.options[i]}: ${why}` : null);
+  }
 
-    if (i === ci) {
+  // Cierra la pregunta: puntaje, XP, racha, errores para el reporte y la explicación.
+  finish(ok, mistake) {
+    if (this.answered) return;
+    this.answered = true;
+    const typedIn = this.el.querySelector('.typed-in');
+    if (typedIn) {
+      typedIn.disabled = true;
+      this.el.querySelector('.typed-go').disabled = true;
+      const msg = this.el.querySelector('.typed-msg');
+      msg.innerHTML = ok ? '✅ ¡Exacto!' : mathify(escapeHtml(`La respuesta era ${this.cur.options[0]}.`));
+      msg.className = 'typed-msg ' + (ok ? 'ok' : 'bad');
+    }
+    if (typeof Fx !== 'undefined') (ok ? Fx.good() : Fx.bad());
+    if (!ok) Progress.logMistake(this.key.split('-')[0].replace(/\d+$/, ''), this.cur.topic || this.key);
+    if (mistake) this.el.querySelector('.mistake').innerHTML = mathify(escapeHtml(mistake)) + '<br>';
+
+    if (ok) {
       this.score++;
       this.streak++;
       if (this.streak > this.bestStreak) this.bestStreak = this.streak;
@@ -294,10 +381,9 @@ class Quiz {
         Progress.addXp(10 + bonus, bonus ? `+${10 + bonus} XP · racha de ${this.streak} 🔥` : null);
       }
     } else {
-      btn.classList.add('wrong');
       this.streak = 0;
     }
-    this.el.querySelector('.verdict').textContent = i === ci ? '✅ ¡Correcto! ' : '❌ No era esa. ';
+    this.el.querySelector('.verdict').textContent = ok ? '✅ ¡Correcto! ' : '❌ No era esa. ';
     this.el.querySelector('.quiz-explain').classList.add('show');
     this.el.querySelector('.quiz-nav').classList.add('show');
   }
@@ -325,6 +411,7 @@ class Quiz {
     else if (pct >= 70) { emoji = '🚀'; msg = '¡Muy bien! Casi perfecto. Repasa las que fallaste.'; }
     else if (pct >= 50) { emoji = '📐'; msg = 'Vas por buen camino. Vuelve a los simuladores y reintenta.'; }
     const record = Progress.setQuizBest(this.key, this.score, total);
+    if (this.score === total && typeof Stickers !== 'undefined') Stickers.award('perfecto');
     if (this.onDone) this.onDone(this.score, total);
     const fresh = this.questions.some((q) => q.make);
     this.el.innerHTML = `
@@ -362,11 +449,12 @@ const MRU_FORMULA_QUESTIONS = [
   },
   {
     units: 'speed',
+    topic: 'frenado: velocidad inicial',
     gen: () => { const v0 = 2 * QU.int(3, 15); const a = QU.int(2, 5); return { v0, a, d: (v0 * v0) / (2 * a) }; },
     make: ({ v0, a, d }) => ({
       q: `Un carrito frena con a = −${a} m/s² y se detiene tras recorrer ${fmtNum(d)} m. ¿Con qué velocidad venía? (v₀ = √(v² − 2a·d), con v = 0)`,
       answer: QU.sp(v0),
-      wrong: [QU.sp(Math.sqrt(a * d)), QU.sp(2 * a * d), QU.sp(d), QU.sp(v0 * 2), QU.sp(v0 / 2)],
+      wrong: [[QU.sp(Math.sqrt(a * d)), 'olvidaste el 2 de 2·|a|·d dentro de la raíz.'], [QU.sp(2 * a * d), 'olvidaste sacar la raíz cuadrada: eso es v₀², no v₀.'], [QU.sp(d), 'ese número es la distancia, no la velocidad.'], [QU.sp(v0 * 2), 'te dio el doble: revisa la raíz.'], [QU.sp(v0 / 2), 'te dio la mitad: revisa el 2 de 2·|a|·d.']],
       why: `v₀ = √(0 − 2·(−${a})·${fmtNum(d)}) = √${fmtNum(2 * a * d)} = ${QU.spSI(v0)}. Como [[a]] es negativa (frena), −2a·d queda positivo dentro de la raíz.`,
     }),
   },
@@ -384,33 +472,36 @@ const MRU_FORMULA_QUESTIONS = [
   },
   {
     units: 'speed',
+    topic: 'MRU: tiempo',
     gen: () => { const v = QU.int(2, 12); const t = QU.int(3, 9); return { v, t, d: v * t }; },
     make: ({ v, t, d }) => ({
       q: `Un carrito con v = ${QU.sp(v)} recorre ${d} m en MRU desde x₀ = 0. ¿En cuánto tiempo? (t = (x − x₀) ÷ v)`,
       answer: `${t} s`,
-      wrong: [`${d * v} s`, `${fmtNum(v / d)} s`, `${d - v} s`, `${t * 2} s`, `${t + 1} s`],
+      wrong: [[`${d * v} s`, 'multiplicaste distancia × velocidad; el tiempo es distancia ÷ velocidad.'], [`${fmtNum(v / d)} s`, 'dividiste al revés (v ÷ d); es d ÷ v.'], [`${d - v} s`, 'restaste; el tiempo es una división, d ÷ v.'], [`${t * 2} s`, 'te dio el doble: revisa la división.'], [`${t + 1} s`, 'te pasaste por 1: revisa la división.']],
       why: `t = ${d} ÷ ${v} = ${t} s (con v = ${QU.spSI(v)}). Despejar es elegir la fórmula y mover letras: los números después caen solos.`,
     }),
   },
   {
     units: 'speed',
+    topic: 'MRUA: tiempo',
     gen: () => { const a = QU.int(2, 5); const t = QU.int(2, 8); return { a, t, v: a * t }; },
     make: ({ a, t, v }) => ({
       q: `De reposo (v₀ = 0) acelera con a = ${a} m/s² hasta llegar a ${QU.sp(v)}. ¿Cuánto tiempo tarda? (t = (v − v₀) ÷ a)`,
       answer: `${t} s`,
-      wrong: [`${v * a} s`, `${v + a} s`, `${v - a} s`, `${fmtNum(a / v)} s`, `${t * 2} s`],
+      wrong: [[`${v * a} s`, 'multiplicaste v × a; el tiempo es (v − v₀) ÷ a.'], [`${v + a} s`, 'sumaste; el tiempo es (v − v₀) ÷ a.'], [`${v - a} s`, 'restaste v − a; el tiempo es (v − v₀) ÷ a.'], [`${fmtNum(a / v)} s`, 'dividiste al revés (a ÷ v); es v ÷ a.'], [`${t * 2} s`, 'te dio el doble: revisa la división.']],
       why: `t = (${QU.spSI(v)} − 0) ÷ ${a} = ${t} s.`,
     }),
   },
   {
     units: 'speed',
+    topic: 'MRUA: distancia',
     gen: () => ({ v0: QU.int(2, 10), a: QU.int(1, 4), t: QU.int(2, 8) }),
     make: ({ v0, a, t }) => {
       const x = v0 * t + 0.5 * a * t * t;
       return {
         q: `Un carrito va a ${QU.sp(v0)} y acelera con a = ${a} m/s² durante ${t} s. ¿Cuánto recorre? (x = v₀·t + ½·a·t²)`,
         answer: QU.n(x, 'm'),
-        wrong: [QU.n(v0 * t, 'm'), QU.n(0.5 * a * t * t, 'm'), QU.n(v0 * t + a * t * t, 'm'), QU.n((v0 + a * t) * t, 'm'), QU.n(v0 + a * t, 'm')],
+        wrong: [[QU.n(v0 * t, 'm'), 'solo sumaste lo que "ya traía" (v₀·t); falta lo que ganó acelerando, ½·a·t².'], [QU.n(0.5 * a * t * t, 'm'), 'solo calculaste ½·a·t²; falta v₀·t (lo que avanza por la velocidad que ya traía).'], [QU.n(v0 * t + a * t * t, 'm'), 'olvidaste el ½ de ½·a·t².'], [QU.n((v0 + a * t) * t, 'm'), 'usaste la velocidad FINAL todo el tiempo; la velocidad fue cambiando.'], [QU.n(v0 + a * t, 'm'), 'eso es la velocidad final (v₀ + a·t), no la distancia.']],
         why: `x = ${v0}·${t} + ½·${a}·${t}² = ${v0 * t} + ${fmtNum(0.5 * a * t * t)} = ${fmtNum(x)} m (con v₀ = ${QU.spSI(v0)}). Lo que "ya traía" más lo que "ganó".`,
       };
     },
@@ -438,40 +529,44 @@ const PROY_FORMULA_QUESTIONS = [
   },
   {
     units: 'speed',
+    topic: 'despejar g',
     gen: () => { const g = QU.pick([2, 4, 5, 8, 16, 20, 25]); const v = QU.int(8, 30); return { g, v, R: (v * v) / g }; },
     make: ({ g, v, R }) => ({
       q: `En un planeta desconocido, un tiro a ${QU.sp(v)} y 45° llega a R = ${fmtNum(R)} m. ¿Cuánto vale g allí? (g = v₀²·sen(2θ) ÷ R, con sen 90° = 1)`,
       answer: QU.n(g, 'm/s²'),
-      wrong: [QU.n(g * 2, 'm/s²'), QU.n(g / 2, 'm/s²'), QU.n(R / v, 'm/s²'), QU.n(v / R, 'm/s²'), QU.n(g + 10, 'm/s²')],
+      wrong: [[QU.n(g * 2, 'm/s²'), 'te dio el doble: revisa la división.'], [QU.n(g / 2, 'm/s²'), 'te dio la mitad: ¿usaste 2θ en vez de sen(90°) = 1?'], [QU.n(R / v, 'm/s²'), 'dividiste R ÷ v; es v₀² ÷ R.'], [QU.n(v / R, 'm/s²'), 'olvidaste elevar la velocidad al cuadrado.'], [QU.n(g + 10, 'm/s²'), 'le sumaste 10, como si fuera la Tierra.']],
       why: `g = ${v}² × 1 ÷ ${fmtNum(R)} = ${v * v} ÷ ${fmtNum(R)} = ${fmtNum(g)} m/s² (con v₀ = ${QU.spSI(v)}). ¡Despejando también se descubren planetas!`,
     }),
   },
   {
     units: 'speed',
+    topic: 'velocidad vertical',
     gen: () => ({ t: QU.int(2, 8) }),
     make: ({ t }) => ({
       q: `Un proyectil estuvo ${t} s en el aire (g = 10 m/s², despegó y cayó a la misma altura). ¿Con qué velocidad vertical salió? (v_y = g·t ÷ 2)`,
       answer: QU.sp(5 * t),
-      wrong: [QU.sp(10 * t), QU.sp(2.5 * t), QU.sp(t / 2), QU.sp(t), QU.sp(20 * t)],
+      wrong: [[QU.sp(10 * t), 'olvidaste dividir entre 2: el tiempo total es subida + bajada.'], [QU.sp(2.5 * t), 'dividiste entre 4; es g·t ÷ 2.'], [QU.sp(t / 2), 'olvidaste multiplicar por g.'], [QU.sp(t), 'ese es el tiempo, no la velocidad.'], [QU.sp(20 * t), 'multiplicaste por 2 en vez de dividir.']],
       why: `De t = 2v_y ÷ g se despeja v_y = g·t ÷ 2 = 10·${t} ÷ 2 = ${QU.spSI(5 * t)}.`,
     }),
   },
   {
+    topic: 'caída libre: tiempo',
     gen: () => { const t = QU.int(1, 6); return { t, h: 5 * t * t }; },
     make: ({ t, h }) => ({
       q: `Sueltas una piedra desde ${h} m de altura. ¿Cuánto tarda en caer? (t = √(2h ÷ g), g = 10 m/s²)`,
       answer: QU.n(t, 's'),
-      wrong: [QU.n(h / 10, 's'), QU.n(Math.sqrt(h / 10), 's'), QU.n((2 * h) / 10, 's'), QU.n(t * 2, 's'), QU.n(h / 5, 's')],
+      wrong: [[QU.n(h / 10, 's'), 'olvidaste el 2 y la raíz: t = √(2h ÷ g).'], [QU.n(Math.sqrt(h / 10), 's'), 'olvidaste el 2 de 2h dentro de la raíz.'], [QU.n((2 * h) / 10, 's'), 'olvidaste sacar la raíz cuadrada.'], [QU.n(t * 2, 's'), 'te dio el doble: revisa la raíz.'], [QU.n(h / 5, 's'), 'olvidaste la raíz cuadrada.']],
       why: `t = √(2·${h} ÷ 10) = √${t * t} = ${t} s. La masa no aparece: caer es igual de lento para todos.`,
     }),
   },
   {
     units: 'speed',
+    topic: 'alcance a 45°',
     gen: () => ({ v: 5 * QU.int(2, 8) }),
     make: ({ v }) => ({
       q: `A 45° el alcance es R = v₀² ÷ g. Si v₀ = ${QU.sp(v)} y g = 10 m/s², ¿cuánto alcanza?`,
       answer: QU.n((v * v) / 10, 'm'),
-      wrong: [QU.n((v * v) / 20, 'm'), QU.n(v / 10, 'm'), QU.n(v * 10, 'm'), QU.n(v * v, 'm'), QU.n(v, 'm')],
+      wrong: [[QU.n((v * v) / 20, 'm'), 'dividiste entre 2g; el alcance a 45° es v₀² ÷ g.'], [QU.n(v / 10, 'm'), 'olvidaste elevar la velocidad al cuadrado.'], [QU.n(v * 10, 'm'), 'multiplicaste por g; hay que dividir.'], [QU.n(v * v, 'm'), 'olvidaste dividir entre g.'], [QU.n(v, 'm'), 'esa es la velocidad, no el alcance.']],
       why: `R = ${v}² ÷ 10 = ${v * v} ÷ 10 = ${fmtNum((v * v) / 10)} m (con v₀ = ${QU.spSI(v)}). Recuerda: la velocidad va AL CUADRADO.`,
     }),
   },
@@ -483,11 +578,12 @@ const PROY_FORMULA_QUESTIONS = [
   },
   {
     units: 'speed',
+    topic: 'altura máxima',
     gen: () => ({ vy: 5 * QU.int(1, 6) }),
     make: ({ vy }) => ({
       q: `Un proyectil sale con v_y = ${QU.sp(vy)} hacia arriba (g = 10 m/s²). ¿Qué altura máxima alcanza? (h = v_y² ÷ (2g))`,
       answer: QU.n((vy * vy) / 20, 'm'),
-      wrong: [QU.n((vy * vy) / 10, 'm'), QU.n(vy / 20, 'm'), QU.n((vy * vy) / 2, 'm'), QU.n(vy / 2, 'm'), QU.n(vy * 2, 'm')],
+      wrong: [[QU.n((vy * vy) / 10, 'm'), 'dividiste entre g; es entre 2g.'], [QU.n(vy / 20, 'm'), 'olvidaste elevar v_y al cuadrado.'], [QU.n((vy * vy) / 2, 'm'), 'dividiste entre 2 y olvidaste la g: es ÷ (2g).'], [QU.n(vy / 2, 'm'), 'olvidaste el cuadrado y la g.'], [QU.n(vy * 2, 'm'), 'multiplicaste; la altura es v_y² ÷ (2g).']],
       why: `h = ${vy}² ÷ 20 = ${vy * vy} ÷ 20 = ${fmtNum((vy * vy) / 20)} m (con v_y = ${QU.spSI(vy)}).`,
     }),
   },
@@ -497,44 +593,48 @@ const PROY_FORMULA_QUESTIONS = [
 const NQ = {
   fma: {
     units: 'mass',
+    topic: 'F = m·a',
     gen: () => { const m = QU.int(2, 12); const a = QU.int(1, 6); return { m, a, F: m * a }; },
     make: ({ m, a, F }) => ({
       q: `Un cuerpo de ${QU.ms(m)} recibe una fuerza de ${F} N sin fricción. ¿Cuál es su aceleración?`,
       answer: QU.n(a, 'm/s²'),
-      wrong: [QU.n(F * m, 'm/s²'), QU.n(m / F, 'm/s²'), QU.n(F - m, 'm/s²'), QU.n(F + m, 'm/s²'), QU.n(a * 2, 'm/s²')],
+      wrong: [[QU.n(F * m, 'm/s²'), 'multiplicaste F × m; la aceleración es F ÷ m.'], [QU.n(m / F, 'm/s²'), 'dividiste al revés (m ÷ F); es F ÷ m.'], [QU.n(F - m, 'm/s²'), 'restaste; la aceleración es una división, F ÷ m.'], [QU.n(F + m, 'm/s²'), 'sumaste; la aceleración es F ÷ m.'], [QU.n(a * 2, 'm/s²'), 'te dio el doble: revisa la división.']],
       why: `a = F ÷ m = ${F} ÷ ${m} = ${a} m/s² (con m = ${QU.msSI(m)}).`,
     }),
   },
   neta: {
     units: 'mass',
+    topic: 'fuerza neta con fricción',
     gen: () => { const m = QU.int(2, 8); const a = QU.int(1, 5); const f = QU.int(2, 12); return { m, a, f, F: m * a + f }; },
     make: ({ m, a, f, F }) => ({
       q: `Empujas con ${F} N, la fricción hace ${f} N y el cuerpo tiene una masa de ${QU.ms(m)}. ¿Aceleración?`,
       answer: QU.n(a, 'm/s²'),
-      wrong: [QU.n(F / m, 'm/s²'), QU.n((F + f) / m, 'm/s²'), QU.n(f / m, 'm/s²'), QU.n(F - f, 'm/s²'), QU.n(a + 1, 'm/s²')],
+      wrong: [[QU.n(F / m, 'm/s²'), 'olvidaste restar la fricción: primero F neta = F − f.'], [QU.n((F + f) / m, 'm/s²'), 'SUMASTE la fricción; la fricción se opone, se resta.'], [QU.n(f / m, 'm/s²'), 'usaste solo la fricción; la neta es F − f.'], [QU.n(F - f, 'm/s²'), 'esa es la fuerza neta en N; falta dividir entre la masa.'], [QU.n(a + 1, 'm/s²'), 'te pasaste por 1: revisa la resta y la división.']],
       why: `Primero la neta: ${F} − ${f} = ${F - f} N. Después a = ${F - f} ÷ ${m} = ${a} m/s² (con m = ${QU.msSI(m)}). Primero se restan las fuerzas, después se divide entre la masa.`,
     }),
   },
   friccion: {
     units: 'mass',
+    topic: 'fricción',
     gen: () => ({ m: QU.int(2, 30), mu: QU.pick([0.1, 0.2, 0.25, 0.3, 0.4, 0.5]) }),
     make: ({ m, mu }) => {
       const F = mu * m * 10;
       return {
         q: `Un bloque de ${QU.ms(m)} sobre el piso con μ = ${fmtNum(mu)}. ¿Qué fuerza necesitas, como mínimo, para moverlo? (f máx = μ·m·g, g = 10 m/s²)`,
         answer: QU.n(F, 'N'),
-        wrong: [QU.n(mu * m, 'N'), QU.n(m * 10, 'N'), QU.n(mu * 10, 'N'), QU.n(F * 10, 'N'), QU.n(m / mu, 'N')],
+        wrong: [[QU.n(mu * m, 'N'), 'olvidaste multiplicar por g: N = m·g.'], [QU.n(m * 10, 'N'), 'ese es el peso (la normal); falta multiplicar por μ.'], [QU.n(mu * 10, 'N'), 'olvidaste la masa.'], [QU.n(F * 10, 'N'), 'multiplicaste por g dos veces.'], [QU.n(m / mu, 'N'), 'dividiste entre μ; es μ·m·g.']],
         why: `f máx = μ·m·g = ${fmtNum(mu)} × ${m} × 10 = ${fmtNum(F)} N (con m = ${QU.msSI(m)}). Con menos de eso, la fricción gana y a = 0.`,
       };
     },
   },
   peso: {
     units: 'mass',
+    topic: 'peso',
     gen: () => ({ m: QU.int(2, 90) }),
     make: ({ m }) => ({
       q: `¿Cuánto pesa un cuerpo de ${QU.ms(m)} en la Tierra? (g = 10 m/s²)`,
       answer: QU.n(m * 10, 'N'),
-      wrong: [QU.n(m, 'N'), QU.n(m / 10, 'N'), QU.n(m * 100, 'N'), QU.n(m + 10, 'N'), QU.n(m * 1000 * 10, 'N')],
+      wrong: [[QU.n(m, 'N'), 'ese número es la masa; el peso es m·g.'], [QU.n(m / 10, 'N'), 'dividiste entre g; el peso es m·g.'], [QU.n(m * 100, 'N'), 'multiplicaste por 100; g ≈ 10 m/s².'], [QU.n(m + 10, 'N'), 'sumaste; el peso es m·g (multiplicación).'], [QU.n(m * 1000 * 10, 'N'), 'usaste la masa en gramos; en la fórmula va en kg.']],
       why: `P = m·g = ${m} × 10 = ${m * 10} N (con m = ${QU.msSI(m)}). El peso es una FUERZA (newtons), no kilos.`,
     }),
   },

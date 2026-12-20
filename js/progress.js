@@ -66,6 +66,38 @@ const Progress = {
     return best[key] || null;
   },
 
+  // Errores por tema (para el reporte "Mi progreso"): state.mistakes['mru|frenado'] = n.
+  logMistake(module, topic) {
+    const state = this.get();
+    state.mistakes = state.mistakes || {};
+    const k = `${module}|${topic}`;
+    state.mistakes[k] = (state.mistakes[k] || 0) + 1;
+    this.save(state);
+  },
+
+  // Reto del día: fechas resueltas y racha de días seguidos (hasta hoy o ayer).
+  today() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  },
+
+  markDaily(date) {
+    const state = this.get();
+    state.daily = state.daily || {};
+    state.daily[date] = true;
+    this.save(state);
+  },
+
+  dailyStreak() {
+    const done = this.get().daily || {};
+    const d = new Date();
+    const key = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    if (!done[key(d)]) d.setDate(d.getDate() - 1); // si hoy aún no, la racha cuenta hasta ayer
+    let n = 0;
+    while (done[key(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  },
+
   ranks: [
     { name: 'Exploradora', min: 0,   emoji: '🌱' },
     { name: 'Curiosa',     min: 50,  emoji: '🔍' },

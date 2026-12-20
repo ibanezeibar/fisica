@@ -9,10 +9,10 @@
 <body>
 <header class="topbar">
   <a class="back-link" href="../index.html">← Módulos</a>
-  <div class="xp-pill">
+  <a class="xp-pill" href="../progreso.html" title="Mi progreso">
     <span id="rank-emoji">🌱</span>
     <span><strong id="xp-total">0</strong> XP · <span id="rank-name">Exploradora</span></span>
-  </div>
+  </a>
 </header>
 
 <main class="container with-steps">
@@ -419,6 +419,8 @@
 <script src="../js/progress.js"></script>
 <script src="../js/predict.js"></script>
 <script src="../js/units.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/stickers.js"></script>
 <script src="../js/formulas.js"></script>
 <script src="../js/formulas-data.js"></script>
 <script src="../js/newton.js"></script>
@@ -443,6 +445,7 @@
     Units.watch(upd);
   });
   Units.mountToggle();
+  Fx.mountToggle();
   Units.watch(() => { document.getElementById('b0-hint-v').textContent = Units.speed(3); });
 
   mountFormulas('formulas', NEWTON_FORMULAS);
@@ -460,6 +463,7 @@
         state0.style.color = '#34d399';
         Progress.toast('⚖️ Fuerzas parejas: F neta = 0, a = 0. ¡Pura primera ley!');
       } else if (Math.abs(c.a) <= 0.01) {
+        Stickers.award('inercia');
         state0.textContent = '➡️ siguió igual';
         state0.style.color = '#34d399';
         Progress.toast(`➡️ F neta = 0 y siguió a ${Units.speed(c.v0)} todo el tiempo. ¡Eso es la inercia!`);
@@ -607,6 +611,7 @@
     onFinish: (r, c) => {
       if (r !== 'static' && Math.abs(c.a - ret3.target) <= 0.25) {
         stepper.complete('precision');
+        Stickers.award('precision');
         result3.textContent = '🎯 ¡preciso!';
         result3.style.color = '#4ade80';
         if (!ret3.paid) {

@@ -9,10 +9,10 @@
 <body>
 <header class="topbar">
   <a class="back-link" href="../index.html">← Módulos</a>
-  <div class="xp-pill">
+  <a class="xp-pill" href="../progreso.html" title="Mi progreso">
     <span id="rank-emoji">🌱</span>
     <span><strong id="xp-total">0</strong> XP · <span id="rank-name">Exploradora</span></span>
-  </div>
+  </a>
 </header>
 
 <main class="container with-steps">
@@ -406,6 +406,8 @@
 <script src="../js/progress.js"></script>
 <script src="../js/predict.js"></script>
 <script src="../js/units.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/stickers.js"></script>
 <script src="../js/formulas.js"></script>
 <script src="../js/formulas-data.js"></script>
 <script src="../js/sim.js"></script>
@@ -431,6 +433,7 @@
     Units.watch(upd);
   });
   Units.mountToggle();
+  Fx.mountToggle();
 
   const sim1 = new Playground({
     canvas: 'sim1', x0: 'm1-x0', v0: 'm1-v',
@@ -488,6 +491,7 @@
     onFinish: (x) => {
       if (Math.abs(x - reto.goal) <= 1.5) {
         stepper.complete('reto');
+        if (reto.misses === 0) Stickers.award('parking');
         if (!reto.paid) {
           reto.paid = true;
           Progress.setFlag('reto1');
@@ -589,6 +593,7 @@
       stepper.complete('reaccion');
       predRx.report(`Tu medición: la regla cayó ${fmtTick(cm)} cm, así que tu tiempo de reacción fue ${Math.round(ms)} ms.`);
       if (Progress.setFlag('reaccion1')) Progress.addXp(10, `✋ ¡Atrapada en ${Math.round(ms)} ms! +10 XP`);
+      if (ms < 180) Stickers.award('reflejos');
     },
   });
   rx.lock();
@@ -624,6 +629,7 @@
       if (r.type === 'passed') {
         Progress.toast(`🚨 Te pasaste el rojo por ${fmtTick(-r.margin)} m. ¿Venías muy rápido o distraída?`);
       } else if (r.margin <= 5) {
+        if (r.margin <= 1) Stickers.award('frenada');
         if (!frState.paid) {
           frState.paid = true;
           Progress.addXp(15, `🎯 ¡Paraste justo a ${fmtTick(r.margin)} m! +15 XP`);
@@ -670,7 +676,10 @@
       stepper.complete('cruce');
       if (r.type === 'crash') {
         Progress.toast('💥 ¡Choque! Mira abajo del dibujo qué velocidades sí funcionan');
-      } else if (!crState.paid) {
+        return;
+      }
+      if (r.margin < 0.5) Stickers.award('cruce');
+      if (!crState.paid) {
         crState.paid = true;
         Progress.addXp(15, `✅ ¡Cruce seguro! Pasó ${r.first} primero con ${fmtTick(r.margin)} s de margen. +15 XP`);
       } else {
