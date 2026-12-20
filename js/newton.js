@@ -225,7 +225,7 @@ NewtonSim.prototype.drawH = function (ctx) {
 
   ctx.fillStyle = '#aab4d4';
   ctx.font = '600 12px sans-serif';
-  ctx.fillText('a = ' + fmtTick(c.a) + ' m/s²', px, by - 58 - c.N * 0.12);
+  if (!this.opts.hideA) ctx.fillText('a = ' + fmtTick(c.a) + ' m/s²', px, by - 58 - c.N * 0.12);
 
   if (this.static) {
     ctx.font = '22px sans-serif';

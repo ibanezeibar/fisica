@@ -125,9 +125,11 @@ const PROJECTILE_QUESTIONS = [
 ];
 
 class Quiz {
-  constructor(container, questions) {
+  // key identifica el quiz: separa su mejor puntaje y el XP ya ganado por pregunta.
+  constructor(container, questions, key) {
     this.el = container;
     this.questions = questions;
+    this.key = key;
     this.reset();
     this.el.addEventListener('click', (e) => {
       const btn = e.target.closest('button');
@@ -158,12 +160,13 @@ class Quiz {
   render() {
     if (this.idx >= this.order.length) return this.renderSummary();
     const q = this.questions[this.order[this.idx]];
+    const paid = Progress.hasFlag(this.xpFlag());
     // Las opciones se barajan en cada pregunta; data-i guarda el índice original.
     const optOrder = Quiz.shuffle(q.options.map((_, i) => i));
     this.el.innerHTML = `
       <div class="quiz-progress">
         <span>Pregunta ${this.idx + 1} de ${this.order.length}</span>
-        <span class="streak">${this.streak > 1 ? `🔥 Racha de ${this.streak}` : 'Responde de primera para +10 XP'}</span>
+        <span class="streak">${this.streak > 1 ? `🔥 Racha de ${this.streak}` : paid ? '✔ XP de esta pregunta ya ganado' : 'Acierta para +10 XP'}</span>
       </div>
       <p class="quiz-question">${q.q}</p>
       <div class="quiz-options">
@@ -195,18 +198,22 @@ class Quiz {
       this.score++;
       this.streak++;
       if (this.streak > this.bestStreak) this.bestStreak = this.streak;
-      const bonus = this.streak >= 3 ? 5 : 0;
-      this.xpEarned += 10 + bonus;
-      Progress.addXp(10 + bonus);
-      if (this.streak >= 3) Progress.toast(`+${10 + bonus} XP · racha de ${this.streak} 🔥`);
+      // El XP de cada pregunta se gana una sola vez (repetir el quiz no lo duplica).
+      if (Progress.setFlag(this.xpFlag())) {
+        const bonus = this.streak >= 3 ? 5 : 0;
+        this.xpEarned += 10 + bonus;
+        Progress.addXp(10 + bonus, bonus ? `+${10 + bonus} XP · racha de ${this.streak} 🔥` : null);
+      }
     } else {
       btn.classList.add('wrong');
       this.streak = 0;
-      this.xpEarned += 5;
-      Progress.addXp(5);
     }
     this.el.querySelector('.quiz-explain').classList.add('show');
     this.el.querySelector('.quiz-nav').classList.add('show');
+  }
+
+  xpFlag() {
+    return `quiz:${this.key}:${this.order[this.idx]}`;
   }
 
   next() {
@@ -227,13 +234,13 @@ class Quiz {
     if (pct >= 90) { emoji = '👑'; msg = '¡Impecable! Dominas este tema.'; }
     else if (pct >= 70) { emoji = '🚀'; msg = '¡Muy bien! Casi perfecto. Repasa las que fallaste.'; }
     else if (pct >= 50) { emoji = '📐'; msg = 'Vas por buen camino. Vuelve a los simuladores y reintenta.'; }
-    const record = Progress.setBest('mruQuizBest', this.score);
+    const record = Progress.setQuizBest(this.key, this.score, total);
     this.el.innerHTML = `
       <div class="quiz-summary">
         <div class="big">${emoji}</div>
         <h3>${this.score} / ${total} correctas</h3>
         <p>${msg}</p>
-        <p><strong>${this.xpEarned} XP</strong> ganados${record ? ' · 🏆 ¡Nuevo mejor puntaje!' : ''}</p>
+        <p>${this.xpEarned ? `<strong>${this.xpEarned} XP</strong> ganados` : 'Ya habías ganado el XP de estas preguntas'}${record ? ' · 🏆 ¡Nuevo mejor puntaje!' : ''}</p>
         <p>Mejor racha: ${this.bestStreak} 🔥</p>
         <button class="btn btn-primary" data-action="retry">Jugar de nuevo</button>
       </div>

@@ -38,14 +38,14 @@
       <div class="module-emoji">🎯</div>
       <h3>Lanzamiento de proyectiles</h3>
       <p>Un cañón, un ángulo y la pregunta eterna: ¿le tiro al blanco o al suelo? Acierta al blanco.</p>
-      <div class="module-status ok">Comenzar →</div>
+      <div class="module-status ok" data-module="proy">Comenzar →</div>
     </a>
     <a class="module-card available" href="modulos/newton.html">
       <div class="module-num">03</div>
       <div class="module-emoji">📦</div>
       <h3>Leyes de Newton</h3>
       <p>Masas, fuerzas y fricción. Empuja bloques, sube planos y descubre por qué se mueven (o no).</p>
-      <div class="module-status ok">Comenzar →</div>
+      <div class="module-status ok" data-module="newton">Comenzar →</div>
     </a>
     <div class="module-card locked">
       <div class="module-num">04</div>
@@ -92,12 +92,18 @@
   document.getElementById('xp-next').textContent = next
     ? `Siguiente rango: ${next.name} (${next.min} XP)`
     : '¡Rango máximo alcanzado!';
-  const done = Progress.get().mruQuizBest;
-  if (done && done > 0) {
-    const el = document.querySelector('[data-module="mru"]');
-    el.textContent = `Mejor puntaje: ${done}`;
+  // Mejor puntaje del banco de preguntas de cada módulo (Newton suma sus tres mini quizzes).
+  const MODULE_QUIZZES = { mru: ['mru'], proy: ['proy'], newton: ['newton1', 'newton2', 'newton3'] };
+  Object.entries(MODULE_QUIZZES).forEach(([mod, keys]) => {
+    const bests = keys.map((k) => Progress.getQuizBest(k)).filter(Boolean);
+    if (!bests.length) return;
+    const score = bests.reduce((n, b) => n + b.score, 0);
+    const total = bests.reduce((n, b) => n + b.total, 0);
+    const el = document.querySelector(`[data-module="${mod}"]`);
+    const partial = bests.length < keys.length ? ` · ${bests.length}/${keys.length} quizzes` : '';
+    el.textContent = `Mejor puntaje: ${score}/${total}${partial}`;
     el.classList.add('done');
-  }
+  });
 </script>
 </body>
 </html>

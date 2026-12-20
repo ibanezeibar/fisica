@@ -17,12 +17,18 @@ const Progress = {
     return this.get().xp || 0;
   },
 
-  addXp(n) {
+  // msg (opcional) reemplaza al aviso genérico "+n XP", para no taparlo con otro toast.
+  addXp(n, msg) {
     const state = this.get();
     state.xp = (state.xp || 0) + n;
     this.save(state);
     this.updateTopbar();
-    this.toast(`+${n} XP`);
+    this.toast(msg || `+${n} XP`);
+  },
+
+  hasFlag(flag) {
+    const state = this.get();
+    return !!(state.flags && state.flags[flag]);
   },
 
   setFlag(flag) {
@@ -42,6 +48,22 @@ const Progress = {
       return true;
     }
     return false;
+  },
+
+  // Mejor puntaje de cada quiz, guardado aparte: state.best[key] = { score, total }.
+  setQuizBest(key, score, total) {
+    const state = this.get();
+    state.best = state.best || {};
+    const prev = state.best[key];
+    if (prev && prev.score >= score) return false;
+    state.best[key] = { score, total };
+    this.save(state);
+    return true;
+  },
+
+  getQuizBest(key) {
+    const best = this.get().best || {};
+    return best[key] || null;
   },
 
   ranks: [

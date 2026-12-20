@@ -59,7 +59,9 @@ function setupPredict(cfg) {
         box.querySelectorAll('.option-btn').forEach((x) => { x.disabled = true; });
         fb.className = 'feedback show ok';
         fb.textContent = '✅ ' + cfg.explain() + ' Laboratorio desbloqueado: dale a Iniciar y comprueba.';
-        if (first) Progress.addXp(5);
+        // +5 XP solo la primera vez que aciertas esta predicción (recargar no lo repite).
+        const page = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
+        if (first && Progress.setFlag(`pred:${page}:${cfg.optionsId}`)) Progress.addXp(5);
         cfg.unlock();
         document.getElementById(cfg.lockId).classList.remove('show');
       } else {

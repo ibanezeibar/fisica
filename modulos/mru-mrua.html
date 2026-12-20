@@ -278,8 +278,13 @@
     playBtn: 'm2-play', resetBtn: 'm2-reset', tMax: 12,
   });
 
+  // Los laboratorios quedan bloqueados (sliders incluidos) hasta responder su predicción.
+  sim1.lock();
+  sim2.lock();
+
   let sim3 = null;
-  const reto = { goal: 40, T: 6 };
+  // paid: ya se cobró el XP de este reto. misses: intentos fallidos (el fantasma aparece tras el primero).
+  const reto = { goal: 40, T: 6, paid: false, misses: 0 };
 
   function nuevoReto() {
     reto.T = 5 + Math.floor(Math.random() * 4);
@@ -287,9 +292,11 @@
     document.getElementById('reto-goal').textContent =
       `🚩 Estaciona el carrito exactamente en la bandera (x = ${reto.goal} m) cuando el reloj marque ${reto.T} s.`;
     document.getElementById('m3-goal-out').textContent = `x = ${reto.goal} m · t = ${reto.T} s`;
+    reto.paid = false;
+    reto.misses = 0;
     if (sim3) {
       sim3.opts.goal = reto.goal;
-      sim3.opts.ghost = { t: reto.T };
+      sim3.opts.ghost = null;
       sim3.tMax = reto.T;
       sim3.reset();
     }
@@ -299,22 +306,33 @@
     canvas: 'sim3', v0: 'm3-v',
     tOut: 'm3-t', xOut: 'm3-x', vOut: 'm3-v-out',
     playBtn: 'm3-play', resetBtn: 'm3-reset', tMax: reto.T,
-    goal: reto.goal, ghost: { t: reto.T },
+    goal: reto.goal, ghost: null,
     onFinish: (x) => {
       if (Math.abs(x - reto.goal) <= 1.5) {
-        if (Progress.setFlag('reto1')) Progress.toast('🎉 ¡Estacionaste perfecto! +25 XP');
-        Progress.addXp(25);
-      } else if (Math.abs(x - reto.goal) <= 8) {
-        Progress.toast('¡Casi! Ajusta un poco la velocidad 🅿️');
+        if (!reto.paid) {
+          reto.paid = true;
+          Progress.setFlag('reto1');
+          Progress.addXp(25, reto.misses ? '🎉 ¡Estacionaste perfecto! +25 XP' : '🎉 ¡Perfecto al primer intento! +25 XP');
+        } else {
+          Progress.toast('🎉 ¡Otra vez perfecto! Pide "Otro reto" para ganar más XP');
+        }
+        return;
+      }
+      reto.misses++;
+      // Tras el primer fallo, aparece el carrito fantasma como pista.
+      sim3.opts.ghost = { t: reto.T };
+      sim3.draw();
+      if (Math.abs(x - reto.goal) <= 8) {
+        Progress.toast('¡Casi! Ajusta un poco la velocidad 🅿️ (pista: carrito fantasma 👻)');
       } else {
-        Progress.toast('Muy lejos. Observa el carrito fantasma 👻 y ajusta la velocidad');
+        Progress.toast('Muy lejos. Pista: el carrito fantasma 👻 muestra dónde quedarías');
       }
     },
   });
   nuevoReto();
   document.getElementById('m3-new').addEventListener('click', nuevoReto);
 
-  const reto4 = { xA0: 30, vA: 6 };
+  const reto4 = { xA0: 30, vA: 6, paid: false };
   const carroAOut = document.getElementById('m4-carroA');
   const result4 = document.getElementById('m4-result');
   const sim4 = new CollisionSim({
@@ -331,16 +349,26 @@
       } else {
         let minGap = 999;
         for (const p of hist) minGap = Math.min(minGap, p[1] - p[2]);
+        // El XP se cobra una sola vez por escenario (botón "Otro reto" para uno nuevo).
         if (minGap <= 2) {
           result4.textContent = `🎯 ¡Clavado! (${fmt(minGap, 'm')})`;
           result4.style.color = '#4ade80';
-          Progress.addXp(25);
-          Progress.toast('🎯 ¡Frenada perfecta! +25 XP');
+          if (reto4.paid !== 'perfect') {
+            const xp = reto4.paid === 'close' ? 10 : 25;
+            reto4.paid = 'perfect';
+            Progress.addXp(xp, `🎯 ¡Frenada perfecta! +${xp} XP`);
+          } else {
+            Progress.toast('🎯 ¡Clavado otra vez! Pide "Otro reto" para ganar más XP');
+          }
         } else if (minGap <= 6) {
           result4.textContent = `👍 Cerca (${fmt(minGap, 'm')})`;
           result4.style.color = '#facc15';
-          Progress.addXp(15);
-          Progress.toast(`👍 Buen frenado, +15 XP`);
+          if (!reto4.paid) {
+            reto4.paid = 'close';
+            Progress.addXp(15, '👍 Buen frenado, +15 XP. ¿Puedes quedar a 2 m o menos?');
+          } else {
+            Progress.toast('👍 Cerca. Busca quedar a 2 m o menos');
+          }
         } else {
           result4.textContent = `😅 Muy suave (${fmt(minGap, 'm')})`;
           result4.style.color = '#aab4d4';
@@ -354,12 +382,14 @@
     reto4.vA = 3 + Math.floor(Math.random() * 6);
     sim4.opts.xA0 = reto4.xA0;
     sim4.opts.vA = reto4.vA;
+    reto4.paid = false;
     carroAOut.textContent = `va a ${reto4.vA} m/s, ${reto4.xA0} m adelante`;
     result4.textContent = '—';
     result4.style.color = '';
     sim4.reset();
   }
   carroAOut.textContent = `va a ${reto4.vA} m/s, ${reto4.xA0} m adelante`;
+  sim4.lock();
   document.getElementById('m4-new').addEventListener('click', nuevoReto4);
 
   mountFormulas('formulas', MRU_FORMULAS);
@@ -425,10 +455,10 @@
     unlock: () => sim4.unlock(),
   });
 
-  const quiz = new Quiz(document.getElementById('quiz'), MRU_QUESTIONS);
+  const quiz = new Quiz(document.getElementById('quiz'), MRU_QUESTIONS, 'mru');
   quiz.render();
 
-  const fquiz = new Quiz(document.getElementById('fquiz'), MRU_FORMULA_QUESTIONS);
+  const fquiz = new Quiz(document.getElementById('fquiz'), MRU_FORMULA_QUESTIONS, 'mru-formulas');
   fquiz.render();
 </script>
 </body>

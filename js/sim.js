@@ -56,6 +56,10 @@ class Playground {
     this.playBtn.disabled = !on;
   }
 
+  lock() {
+    this.lockUntil();
+  }
+
   lockUntil(unlockFn) {
     this.setEnabled(false);
     this.playBtn.dataset.locked = '1';

@@ -392,6 +392,7 @@
       }
     },
   });
+  lab0.lock();
   document.getElementById('b0-reset').addEventListener('click', () => { state0.textContent = '⚖️ en calma'; state0.style.color = ''; });
 
   setupPredict({
@@ -427,6 +428,7 @@
       }
     },
   });
+  lab1.lock();
   document.getElementById('n1-reset').addEventListener('click', () => { state1.textContent = '—'; state1.style.color = ''; });
 
   setupPredict({
@@ -467,6 +469,7 @@
       }
     },
   });
+  lab2.lock();
   document.getElementById('n2-reset').addEventListener('click', () => { state2.textContent = '—'; state2.style.color = ''; });
 
   setupPredict({
@@ -504,31 +507,48 @@
   hiddenWrap.appendChild(n3mu);
   document.body.appendChild(hiddenWrap);
 
-  const ret3 = { m: 8, mu: 0.3, target: 2 };
+  // paid: XP ya cobrado en este reto. misses: fallos (la aceleración en vivo aparece tras el primero).
+  const ret3 = { m: 8, mu: 0.3, target: 2, paid: false, misses: 0 };
   const a3live = document.getElementById('n3-a-live');
   const result3 = document.getElementById('n3-result');
 
   const lab3 = new NewtonSim({
     canvas: 'n3-canvas', mode: 'h', m: 'n3-m', F: 'n3-f', mu: 'n3-mu3',
-    aOut: 'n3-a-live', nOut: null, vOut: null,
+    aOut: null, nOut: null, vOut: null,
     playBtn: 'n3-play', resetBtn: 'n3-reset',
     onFinish: (r, c) => {
+      if (r !== 'static' && Math.abs(c.a - ret3.target) <= 0.25) {
+        result3.textContent = '🎯 ¡preciso!';
+        result3.style.color = '#4ade80';
+        if (!ret3.paid) {
+          ret3.paid = true;
+          Progress.setFlag('newton3');
+          Progress.addXp(25, ret3.misses ? '🎯 ¡Empuje de precisión! +25 XP' : '🎯 ¡Preciso al primer intento! +25 XP');
+        } else {
+          Progress.toast('🎯 ¡Preciso otra vez! Pide "Otro reto" para ganar más XP');
+        }
+        return;
+      }
+      ret3.misses++;
+      showLiveA();
       if (r === 'static') {
         result3.textContent = '🔒 ni se movió';
         result3.style.color = '#f87171';
-        Progress.toast('Ni se movió… necesitas MUCHA más fuerza');
-      } else if (Math.abs(c.a - ret3.target) <= 0.25) {
-        result3.textContent = '🎯 ¡preciso!';
-        result3.style.color = '#4ade80';
-        if (Progress.setFlag('newton3')) Progress.toast('🎯 ¡Empuje de precisión! +25 XP');
-        Progress.addXp(25);
+        Progress.toast('Ni se movió: tu fuerza no supera la fricción μ·m·g. Pista: ahora ves la aceleración en vivo');
       } else {
         result3.textContent = '😅 no era esa';
         result3.style.color = '#facc15';
-        Progress.toast(`Tu aceleración fue ${fmtTick(c.a)} y la meta es ${fmtTick(ret3.target)} m/s². Ajusta la fuerza`);
+        Progress.toast(`Tu aceleración fue ${fmtTick(c.a)} y la meta es ${fmtTick(ret3.target)} m/s². Pista: ahora ves la aceleración en vivo`);
       }
     },
   });
+
+  // La aceleración en vivo es una pista: se oculta hasta el primer fallo.
+  function showLiveA() {
+    a3live.textContent = ret3.misses ? fmtTick(lab3.calc().a) + ' m/s²' : '🔒 tras un intento';
+    lab3.opts.hideA = !ret3.misses;
+    lab3.draw();
+  }
 
   function nuevoReto3() {
     ret3.m = 4 + Math.floor(Math.random() * 11);
@@ -543,13 +563,13 @@
       `🎯 Logra una aceleración de EXACTAMENTE ${fmtTick(ret3.target)} m/s² con este bloque de ${fmtTick(ret3.m)} kg (μ = ${fmtTick(ret3.mu)}).`;
     result3.textContent = '—';
     result3.style.color = '';
+    ret3.paid = false;
+    ret3.misses = 0;
     lab3.onInput();
+    showLiveA();
   }
 
-  document.getElementById('n3-f').addEventListener('input', () => {
-    const c = lab3.calc();
-    a3live.textContent = fmtTick(c.a) + ' m/s²';
-  });
+  document.getElementById('n3-f').addEventListener('input', showLiveA);
   document.getElementById('n3-new').addEventListener('click', nuevoReto3);
   nuevoReto3();
 
@@ -573,6 +593,7 @@
     rcF.textContent = fmtTick(c.F) + ' N';
     rcRatio.textContent = 'a₁ es ' + fmtTick(c.a1 / c.a2) + ' veces a₂';
   }
+  labRc.lock();
   ['rc-m1', 'rc-m2', 'rc-f'].forEach((id) => document.getElementById(id).addEventListener('input', rcOut));
   rcOut();
 
@@ -593,14 +614,14 @@
     unlock: () => labRc.unlock(),
   });
 
-  const quiz1 = new Quiz(document.getElementById('quiz1'), NEWTON_Q1);
+  const quiz1 = new Quiz(document.getElementById('quiz1'), NEWTON_Q1, 'newton1');
   quiz1.render();
-  const quiz2 = new Quiz(document.getElementById('quiz2'), NEWTON_Q2);
+  const quiz2 = new Quiz(document.getElementById('quiz2'), NEWTON_Q2, 'newton2');
   quiz2.render();
-  const quiz3 = new Quiz(document.getElementById('quiz3'), NEWTON_Q3);
+  const quiz3 = new Quiz(document.getElementById('quiz3'), NEWTON_Q3, 'newton3');
   quiz3.render();
 
-  const fquiz = new Quiz(document.getElementById('fquiz'), NEWTON_FORMULA_QUESTIONS);
+  const fquiz = new Quiz(document.getElementById('fquiz'), NEWTON_FORMULA_QUESTIONS, 'newton-formulas');
   fquiz.render();
 </script>
 </body>

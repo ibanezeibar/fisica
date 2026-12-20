@@ -13,8 +13,9 @@ runs straight from a browser and can be hosted for free.
 
 Every topic follows the same loop:
 
-1. **🔮 Predict** — you must answer a prediction before the lab unlocks (locks the Start button).
-   The prediction text/options update live from the current slider values.
+1. **🔮 Predict** — you must answer a prediction before the lab unlocks (sliders and Start are
+   locked, and helper previews such as the projectile's dotted arc stay hidden). The prediction is
+   built from the lab's default slider values.
 2. **🎛️ Play** — move sliders (position, velocity, mass, angle, friction, gravity…) and watch
    canvas simulations + live graphs react.
 3. **🏆 Compare** — get XP, build streaks, and read the explanation of why the answer is what it is.
@@ -24,8 +25,13 @@ Extras:
 - **🧮 Gimnasio de fórmulas** — a quiz bank focused on rearranging formulas and deducing missing values.
 - **🧠 Banco de preguntas** — logic/conceptual questions, not just plug-and-chug.
 
-Progress (XP, rank, best scores, one-time badges) is saved in the browser via `localStorage` —
+Progress (XP, rank, best score per quiz, one-time badges) is saved in the browser via `localStorage` —
 no account needed, works fully offline.
+
+**XP rules** (so ranks can't be farmed): each prediction pays +5 once; each quiz question pays
++10 (+5 on a 3+ streak) the first time it is answered correctly, wrong answers pay nothing; each
+challenge pays once per new challenge ("Otro reto"/"Otro blanco"). Challenge hints (ghost car,
+dotted arc, live acceleration) only appear after a first miss.
 
 ---
 
@@ -133,7 +139,8 @@ To view on a phone (same Wi‑Fi): `http://<your-lan-ip>:8099`.
       program for 9no grado.
 
 ### Quality / correctness
-- [ ] Physics review pass (signs, limits, edge cases: friction ≥ force, angle 0/90°, etc.).
+- [x] Physics review pass (normal force on incline, static friction, braking car stops, formula parentheses).
+- [ ] After each run, compare the result with the prediction ("Predijiste X, resultó Y").
 - [ ] Accessibility: ARIA labels, keyboard navigation, a colorblind‑safe palette, larger tap targets.
 - [ ] Real‑device testing on a phone (layout, touch sliders).
 - [ ] Remove the now‑unused `NEWTON_QUESTIONS` bank (module 03 was split into `NEWTON_Q1/2/3`).

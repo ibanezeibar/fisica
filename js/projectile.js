@@ -40,8 +40,8 @@ class ProjectileSim {
     [this.vEl, this.aEl, this.yEl, this.gEl].forEach((el) => { if (el) el.disabled = !on; });
     this.playBtn.disabled = !on;
   }
-  lock() { this.setEnabled(false); this.playBtn.dataset.locked = '1'; }
-  unlock() { delete this.playBtn.dataset.locked; this.setEnabled(true); }
+  lock() { this.setEnabled(false); this.playBtn.dataset.locked = '1'; this.draw(); }
+  unlock() { delete this.playBtn.dataset.locked; this.setEnabled(true); this.draw(); }
 
   flightTime() {
     const g = this.g();
@@ -90,11 +90,13 @@ class ProjectileSim {
     const dt = Math.min((now - this.lastFrame) / 1000, 0.05) * this.speed();
     this.lastFrame = now;
     this.t += dt;
-    const x = this.reachX(this.t);
+    let x = this.reachX(this.t);
     const y = this.reachY(this.t);
-    this.trail.push([x, Math.max(0, y)]);
 
     if (y <= 0 && this.t > 0.1) {
+      // Se usa el punto exacto de caída, no el del último fotograma (que ya pasó el suelo).
+      this.t = this.flightTime();
+      x = this.range();
       this.finished = true;
       this.running = false;
       this.playBtn.textContent = '🔁 Reiniciar';
@@ -104,6 +106,7 @@ class ProjectileSim {
       if (this.opts.onFinish) this.opts.onFinish(x);
       return;
     }
+    this.trail.push([x, y]);
     if (x > this.worldW) {
       this.finished = true;
       this.running = false;
@@ -280,6 +283,8 @@ class ProjectileSim {
 
   drawGhost(ctx) {
     if (this.running || this.finished) return;
+    // Sin trayectoria de ayuda mientras está bloqueado (revelaría la predicción) o si se pidió ocultarla.
+    if (this.playBtn.dataset.locked || this.opts.hideGhost) return;
     const T = this.flightTime();
     ctx.strokeStyle = 'rgba(251,191,36,0.4)';
     ctx.setLineDash([4, 5]);
