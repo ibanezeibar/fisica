@@ -225,7 +225,7 @@ function mathify(text) {
       }
       // Un término suelto que se ve claramente matemático (μ·m·g, v₀, t², mg·senθ).
       const m = toks[i].match(/^([(¿¡"]*)(.*?)([)?!.,;:"]*)$/);
-      if (m && m[2] && isMathToken(m[2]) && /[·÷²₀₁₂√½]/.test(m[2]) && /[A-Za-zθμ]/.test(m[2])) {
+      if (m && m[2] && isMathToken(m[2]) && !UNIT_RE.test(m[2]) && /[·÷²₀₁₂√½]/.test(m[2]) && /[A-Za-zθμ]/.test(m[2])) {
         out.push(`${m[1]}<span class="m">${m[2]}</span>${m[3]}`);
       } else out.push(toks[i]);
       i++;

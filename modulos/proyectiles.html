@@ -197,6 +197,12 @@
     </div>
   </section>
 
+  <section class="section" data-step="problemas" data-title="Problemas de la vida real" data-icon="🧩" data-kind="task" data-need="Resuelve 2 problemas paso a paso.">
+    <h2>🧩 Problemas de la vida real</h2>
+    <p class="section-sub">Las preguntas de verdad no te dicen "calcula la aceleración": hay que descubrirlo. En el estadio, desde una platabanda o tumbando mangos. Te guiamos en 5 pasos: qué te piden, qué datos tienes, qué fórmula, el cálculo… ¡y lo ves en acción con tus números!</p>
+    <div id="problems"></div>
+  </section>
+
   <section class="section" data-step="casa" data-title="Experimentos en casa" data-icon="🏠" data-kind="read">
     <h2>🏠 Experimentos en casa</h2>
     <p class="section-sub">Tiros, caídas y ángulos con una canica, monedas, una liga y tu teléfono.
@@ -216,6 +222,13 @@
     <div class="quiz-card" id="quiz"></div>
   </section>
 
+  <section class="section" data-step="jefe" data-title="Jefe final" data-icon="👾" data-kind="task" data-need="Vence al jefe final (3 etapas, 3 vidas).">
+    <h2>👾 Jefe final · Rescate en el Ávila 🚁</h2>
+    <p class="section-sub">Una misión que junta todo lo del módulo, en 3 etapas. Tienes 3 vidas ❤️❤️❤️: cada error cuesta una. Si pierdes, la siguiente misión trae números nuevos. ¡Vencerlo te da +50 XP y un sticker!</p>
+    <div class="boss-card" id="boss"></div>
+  </section>
+
+
   </div>
 </main>
 
@@ -230,6 +243,8 @@
 <script src="../js/formulas-data.js"></script>
 <script src="../js/projectile.js"></script>
 <script src="../js/twoballs.js"></script>
+<script src="../js/problems.js"></script>
+<script src="../js/problems-data.js"></script>
 <script src="../js/experiments.js"></script>
 <script src="../js/experiments-data.js"></script>
 <script src="../js/quiz.js"></script>
@@ -397,6 +412,14 @@
   });
 
   mountExperiments('experiments', PROY_EXPERIMENTS);
+
+  // Problemas de la vida real y jefe final (pasos del recorrido).
+  const solvedIn = (list) => list.filter((pr) => Progress.hasFlag(`problema:${pr.id}`)).length;
+  mountProblems('problems', PROY_PROBLEMS, {
+    module: 'proy',
+    onSolve: () => { if (solvedIn(PROY_PROBLEMS) >= 2) stepper.complete('problemas'); },
+  });
+  new BossCard(document.getElementById('boss'), BOSSES.proy, { module: 'proy', onWin: () => stepper.complete('jefe') });
 
   mountFormulas('formulas', PROY_FORMULAS);
 

@@ -618,6 +618,64 @@ input[type="range"]:disabled { cursor: not-allowed; opacity: 0.5; }
 .hint-mini { color: var(--muted); font-size: 12px; margin: -8px 0 12px; }
 .big-catch { font-size: 18px; padding: 14px 22px; }
 
+/* ---------- Problemas de la vida real, jefes y conversor (js/problems.js, js/convert-game.js) ---------- */
+.pb-card, .boss-card, .cg-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+.boss-card { border: 2px solid #f59e0b; background: linear-gradient(180deg, #fffaf0, #fff); }
+.pb-head, .boss-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.pb-head h3, .boss-head h3 { margin: 0; font-size: 19px; }
+.pb-emoji { font-size: 38px; }
+.pb-place { font-size: 13px; color: var(--muted); font-weight: 600; }
+.pb-label { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--accent-ink); background: var(--accent-soft); padding: 3px 10px; border-radius: 999px; }
+.boss-lives { margin-left: auto; font-size: 20px; letter-spacing: 2px; }
+.pb-story { font-size: 16px; background: #f8f9fd; border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin: 8px 0 14px; }
+.pnum { color: var(--accent-ink); background: var(--accent-soft); border-radius: 5px; padding: 0 4px; font-weight: 700; }
+.pb-steps { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 14px; counter-reset: pbs; }
+.pb-steps li { counter-increment: pbs; font-size: 12.5px; font-weight: 700; color: var(--muted); background: #eef0f5; border-radius: 999px; padding: 4px 10px; }
+.pb-steps li::before { content: counter(pbs) ". "; }
+.pb-steps li.cur { background: var(--accent); color: #fff; }
+.pb-steps li.done { background: var(--green-soft); color: var(--green); }
+.pb-q { font-size: 15.5px; margin: 0 0 10px; }
+.pb-choices { display: grid; gap: 8px; margin-bottom: 8px; }
+.pb-choices .option-btn { text-align: left; }
+.pb-why { font-size: 14.5px; font-weight: 600; margin: 10px 0; }
+.pb-why.ok { color: var(--green); }
+.pb-why.bad { color: var(--red); }
+.pb-continue { margin-top: 6px; }
+.pb-data { display: grid; gap: 10px; margin-bottom: 12px; }
+.pb-row { display: grid; grid-template-columns: minmax(150px, 1fr) auto auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #f8f9fd; border: 2px solid transparent; }
+.pb-row.ok { border-color: var(--green); background: var(--green-soft); }
+.pb-row.bad { border-color: var(--red); background: var(--red-soft); }
+.pb-row.revealed { border-style: dashed; }
+.pb-row label { font-weight: 700; font-size: 15px; }
+.pb-name { font-weight: 600; color: var(--muted); font-size: 13.5px; }
+.pb-field { display: flex; align-items: center; gap: 6px; }
+.pb-field input { width: 100px; font: inherit; font-size: 16px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.pb-unit { min-width: 38px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.pb-hint { font-size: 18px; background: none; border: none; cursor: pointer; border-radius: 8px; padding: 4px 6px; }
+.pb-hint:hover { background: var(--amber-soft); }
+.pb-clue { grid-column: 1 / -1; margin: 0; font-size: 13.5px; color: var(--accent-ink); }
+.pb-clue:empty { display: none; }
+.pb-formula { font-size: 20px; margin: 4px 0 10px; }
+.pb-canvas { width: 100%; display: block; border-radius: 12px; background: #0f1220; margin-bottom: 10px; }
+.pb-result { font-weight: 700; font-size: 15px; }
+.boss-log { font-size: 13px; color: var(--green); font-weight: 600; }
+.cg-top { display: flex; justify-content: space-between; font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+.cg-q { font-size: 30px; font-weight: 800; margin: 6px 0 10px; }
+.cg-msg { min-height: 22px; font-weight: 600; }
+.cg-msg.ok { color: var(--green); }
+.cg-msg.bad { color: var(--red); }
+.cg-final { font-size: 20px; }
+@media (max-width: 560px) {
+  .pb-row { grid-template-columns: 1fr auto; }
+  .pb-row label { grid-column: 1 / -1; }
+}
+
 /* ---------- Recorrido paso a paso (js/stepper.js) ---------- */
 .container.with-steps { max-width: 1280px; }
 .step-layout {

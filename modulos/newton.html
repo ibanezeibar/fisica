@@ -398,6 +398,12 @@
     <div class="quiz-card" id="quiz3"></div>
   </section>
 
+  <section class="section" data-step="problemas" data-title="Problemas de la vida real" data-icon="🧩" data-kind="task" data-need="Resuelve 2 problemas paso a paso.">
+    <h2>🧩 Problemas de la vida real</h2>
+    <p class="section-sub">Las preguntas de verdad no te dicen "calcula la aceleración": hay que descubrirlo. En el mercado, en un ascensor o en la Luna. Te guiamos en 5 pasos: qué te piden, qué datos tienes, qué fórmula, el cálculo… ¡y lo ves en acción con tus números!</p>
+    <div id="problems"></div>
+  </section>
+
   <section class="section" data-step="casa" data-title="Experimentos en casa" data-icon="🏠" data-kind="read">
     <h2>🏠 Experimentos en casa</h2>
     <p class="section-sub">Las tres leyes con un vaso, un libro, un globo y tu teléfono (la app gratis phyphox convierte su
@@ -410,6 +416,13 @@
     <p class="section-sub">Despeja F, m, a, μ y descubre por qué la fuerza justa es tan traicionera. +10 XP por acierto.</p>
     <div class="quiz-card" id="fquiz"></div>
   </section>
+
+  <section class="section" data-step="jefe" data-title="Jefe final" data-icon="👾" data-kind="task" data-need="Vence al jefe final (3 etapas, 3 vidas).">
+    <h2>👾 Jefe final · La gran mudanza 📦</h2>
+    <p class="section-sub">Una misión que junta todo lo del módulo, en 3 etapas. Tienes 3 vidas ❤️❤️❤️: cada error cuesta una. Si pierdes, la siguiente misión trae números nuevos. ¡Vencerlo te da +50 XP y un sticker!</p>
+    <div class="boss-card" id="boss"></div>
+  </section>
+
 
   </div>
 </main>
@@ -425,6 +438,8 @@
 <script src="../js/formulas-data.js"></script>
 <script src="../js/newton.js"></script>
 <script src="../js/elevator.js"></script>
+<script src="../js/problems.js"></script>
+<script src="../js/problems-data.js"></script>
 <script src="../js/experiments.js"></script>
 <script src="../js/experiments-data.js"></script>
 <script src="../js/quiz.js"></script>
@@ -742,6 +757,14 @@
   });
 
   mountExperiments('experiments', NEWTON_EXPERIMENTS);
+
+  // Problemas de la vida real y jefe final (pasos del recorrido).
+  const solvedIn = (list) => list.filter((pr) => Progress.hasFlag(`problema:${pr.id}`)).length;
+  mountProblems('problems', NEWTON_PROBLEMS, {
+    module: 'newton',
+    onSolve: () => { if (solvedIn(NEWTON_PROBLEMS) >= 2) stepper.complete('problemas'); },
+  });
+  new BossCard(document.getElementById('boss'), BOSSES.newton, { module: 'newton', onWin: () => stepper.complete('jefe') });
 
   const quiz1 = new Quiz(document.getElementById('quiz1'), NEWTON_Q1, 'newton1');
   quiz1.render();
