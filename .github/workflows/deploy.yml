@@ -22,6 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Cada despliegue usa una versión nueva en los enlaces a js/css (?v=dev → ?v=<commit>):
+      # así el navegador nunca mezcla páginas nuevas con scripts viejos de su caché.
+      - name: Versionar archivos js/css
+        run: find . -name '*.html' -not -path './.git/*' -exec sed -i "s/?v=dev/?v=${GITHUB_SHA::7}/g" {} +
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
