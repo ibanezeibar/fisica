@@ -129,7 +129,7 @@ class ProjectileSim {
   updateOut() {
     const x = this.reachX(this.t);
     const y = Math.max(0, this.reachY(this.t));
-    if (this.tEl) this.tEl.textContent = this.t.toFixed(1) + ' s';
+    if (this.tEl) this.tEl.textContent = fmt(this.t, 's');
     if (this.xEl) this.xEl.textContent = fmtTick(x) + ' m';
     if (this.hEl) this.hEl.textContent = fmtTick(y) + ' m';
   }

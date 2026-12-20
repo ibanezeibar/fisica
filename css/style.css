@@ -359,7 +359,7 @@ input[type="range"]:disabled { cursor: not-allowed; opacity: 0.5; }
 .btn-ghost { background: #eef0f5; color: var(--ink); }
 .btn-block { width: 100%; }
 
-.btn-row { display: flex; gap: 10px; margin-top: 4px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 
 .readouts {
   display: grid;
@@ -421,6 +421,8 @@ input[type="range"]:disabled { cursor: not-allowed; opacity: 0.5; }
 .feedback.show { display: block; }
 .feedback.ok { color: var(--green); }
 .feedback.bad { color: var(--amber); }
+.feedback.info { color: var(--accent-ink); }
+.feedback.compare { border-top: 1px dashed var(--accent); padding-top: 10px; }
 
 .challenge-goal {
   font-size: 15px;
@@ -480,8 +482,31 @@ input[type="range"]:disabled { cursor: not-allowed; opacity: 0.5; }
   transition: all 0.35s ease;
   z-index: 50;
   pointer-events: none;
+  max-width: calc(100vw - 32px);
+  text-align: center;
 }
 .xp-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Accesibilidad: foco visible al navegar con teclado. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+.option-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+input[type="range"] { min-height: 28px; } /* zona táctil más cómoda en el teléfono */
+
+/* Texto solo para lectores de pantalla. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
 
 @media (max-width: 860px) {
   .sim-layout { grid-template-columns: 1fr; }

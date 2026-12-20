@@ -94,6 +94,7 @@ class CollisionSim {
     this.t = 0;
     this.finished = false;
     this.crashed = false;
+    this._stopped = false;
     this.hist = [];
     this.updateOut();
     this.draw();
@@ -129,6 +130,13 @@ class CollisionSim {
     const xB = this.xBAt(this.t, s);
     this.hist.push([this.t, xA, xB]);
 
+    // Aviso único cuando B termina de frenar (para comparar con la predicción).
+    const ts = this.stopTime(s);
+    if (!this._stopped && this.t >= ts && xB < xA) {
+      this._stopped = true;
+      if (this.opts.onStop) this.opts.onStop(this.xBAt(ts, s));
+    }
+
     if (xB >= xA) {
       this.crashed = true;
       this.stop();
@@ -157,7 +165,7 @@ class CollisionSim {
   updateOut() {
     const s = this.scenario();
     const gap = this.gapAt(this.t, s);
-    if (this.tEl) this.tEl.textContent = this.t.toFixed(1) + ' s';
+    if (this.tEl) this.tEl.textContent = fmt(this.t, 's');
     if (this.gapEl) this.gapEl.textContent = fmtTick(Math.max(0, gap)) + ' m';
     if (this.vBOut) {
       this.vBOut.textContent = fmtTick(this.vBAt(this.t, s)) + ' m/s';

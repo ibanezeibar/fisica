@@ -100,12 +100,16 @@ const Progress = {
     if (!el) {
       el = document.createElement('div');
       el.className = 'xp-toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
       document.body.appendChild(el);
     }
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(el._timer);
-    el._timer = setTimeout(() => el.classList.remove('show'), 1800);
+    // Más tiempo para leer los mensajes largos (entre 2 y 6 s).
+    const ms = Math.min(6000, Math.max(2000, msg.length * 60));
+    el._timer = setTimeout(() => el.classList.remove('show'), ms);
   },
 
   updateTopbar() {

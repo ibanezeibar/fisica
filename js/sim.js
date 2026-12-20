@@ -11,6 +11,7 @@ class Playground {
     this.tEl = document.getElementById(opts.tOut);
     this.xEl = document.getElementById(opts.xOut);
     this.vEl = document.getElementById(opts.vOut);
+    this.aOutEl = opts.aOut ? document.getElementById(opts.aOut) : null;
     this.playBtn = document.getElementById(opts.playBtn);
     this.resetBtn = document.getElementById(opts.resetBtn);
 
@@ -77,6 +78,7 @@ class Playground {
     this.x = this.params().x0;
     this.v = this.velAt(0);
     this.finished = false;
+    this._watched = false;
     this.hist = [];
     this.updateOut();
     this.draw();
@@ -112,6 +114,12 @@ class Playground {
     this.v = this.velAt(this.t);
     this.hist.push([this.t, this.x, this.v]);
 
+    // Aviso único al cruzar un instante dado (para comparar con la predicción).
+    if (this.opts.watchT != null && !this._watched && this.t >= this.opts.watchT) {
+      this._watched = true;
+      if (this.opts.onWatch) this.opts.onWatch(this.posAt(this.opts.watchT), this.velAt(this.opts.watchT));
+    }
+
     if (this.t >= this.tMax || this.x < 0 || this.x > this.trackMax) {
       this.t = Math.min(this.t, this.tMax);
       this.x = Math.max(0, Math.min(this.trackMax, this.x));
@@ -130,9 +138,10 @@ class Playground {
   }
 
   updateOut() {
-    if (this.tEl) this.tEl.textContent = this.t.toFixed(1) + ' s';
-    if (this.xEl) this.xEl.textContent = this.x.toFixed(1) + ' m';
-    if (this.vEl) this.vEl.textContent = this.v.toFixed(1) + ' m/s';
+    if (this.tEl) this.tEl.textContent = fmt(this.t, 's');
+    if (this.xEl) this.xEl.textContent = fmt(this.x, 'm');
+    if (this.vEl) this.vEl.textContent = fmt(this.v, 'm/s');
+    if (this.aOutEl) this.aOutEl.textContent = fmt(this.params().a, 'm/s²');
   }
 
   fit() {

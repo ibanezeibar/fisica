@@ -95,12 +95,12 @@
           </div>
         </div>
         <div>
-          <canvas id="sim1"></canvas>
+          <canvas id="sim1" role="img" aria-label="Animación: carrito en una pista de 0 a 100 m, con gráficas de posición y velocidad contra el tiempo. Los valores aparecen abajo."></canvas>
           <div class="readouts">
-            <div class="readout"><b>TIEMPO</b><span id="m1-t">0.0 s</span></div>
-            <div class="readout"><b>POSICIÓN</b><span id="m1-x">10.0 m</span></div>
-            <div class="readout"><b>VELOCIDAD</b><span id="m1-v-out">5.0 m/s</span></div>
-            <div class="readout"><b>ACELERACIÓN</b><span>0.0 m/s²</span></div>
+            <div class="readout"><b>TIEMPO</b><span id="m1-t">0,0 s</span></div>
+            <div class="readout"><b>POSICIÓN</b><span id="m1-x">10,0 m</span></div>
+            <div class="readout"><b>VELOCIDAD</b><span id="m1-v-out">5,0 m/s</span></div>
+            <div class="readout"><b>ACELERACIÓN</b><span>0,0 m/s²</span></div>
           </div>
         </div>
       </div>
@@ -141,12 +141,12 @@
           </div>
         </div>
         <div>
-          <canvas id="sim2"></canvas>
+          <canvas id="sim2" role="img" aria-label="Animación: carrito con aceleración, con gráficas de posición y velocidad contra el tiempo. Los valores aparecen abajo."></canvas>
           <div class="readouts">
-            <div class="readout"><b>TIEMPO</b><span id="m2-t">0.0 s</span></div>
-            <div class="readout"><b>POSICIÓN</b><span id="m2-x">0.0 m</span></div>
-            <div class="readout"><b>VELOCIDAD</b><span id="m2-v-out">10.0 m/s</span></div>
-            <div class="readout"><b>ACELERACIÓN</b><span id="m2-a-out">−2.0 m/s²</span></div>
+            <div class="readout"><b>TIEMPO</b><span id="m2-t">0,0 s</span></div>
+            <div class="readout"><b>POSICIÓN</b><span id="m2-x">0,0 m</span></div>
+            <div class="readout"><b>VELOCIDAD</b><span id="m2-v-out">10,0 m/s</span></div>
+            <div class="readout"><b>ACELERACIÓN</b><span id="m2-a-out">−2,0 m/s²</span></div>
           </div>
         </div>
       </div>
@@ -172,11 +172,11 @@
           </div>
         </div>
         <div>
-          <canvas id="sim3"></canvas>
+          <canvas id="sim3" role="img" aria-label="Animación: carrito que debe estacionarse en la bandera meta. Los valores aparecen abajo."></canvas>
           <div class="readouts">
-            <div class="readout"><b>TIEMPO</b><span id="m3-t">0.0 s</span></div>
-            <div class="readout"><b>POSICIÓN</b><span id="m3-x">0.0 m</span></div>
-            <div class="readout"><b>VELOCIDAD</b><span id="m3-v-out">5.0 m/s</span></div>
+            <div class="readout"><b>TIEMPO</b><span id="m3-t">0,0 s</span></div>
+            <div class="readout"><b>POSICIÓN</b><span id="m3-x">0,0 m</span></div>
+            <div class="readout"><b>VELOCIDAD</b><span id="m3-v-out">5,0 m/s</span></div>
             <div class="readout"><b>META</b><span id="m3-goal-out">—</span></div>
           </div>
         </div>
@@ -217,11 +217,11 @@
           </div>
         </div>
         <div>
-          <canvas id="sim4"></canvas>
+          <canvas id="sim4" role="img" aria-label="Animación: carro A adelante y carro B detrás que frena, con gráfica de sus posiciones. La separación aparece abajo."></canvas>
           <div class="readouts">
-            <div class="readout"><b>TIEMPO</b><span id="m4-t">0.0 s</span></div>
+            <div class="readout"><b>TIEMPO</b><span id="m4-t">0,0 s</span></div>
             <div class="readout"><b>SEPARACIÓN</b><span id="m4-gap">30 m</span></div>
-            <div class="readout"><b>VELOCIDAD B</b><span id="m4-vb-out">12.0 m/s</span></div>
+            <div class="readout"><b>VELOCIDAD B</b><span id="m4-vb-out">12,0 m/s</span></div>
             <div class="readout"><b>RESULTADO</b><span id="m4-result">—</span></div>
           </div>
         </div>
@@ -270,12 +270,18 @@
     canvas: 'sim1', x0: 'm1-x0', v0: 'm1-v',
     tOut: 'm1-t', xOut: 'm1-x', vOut: 'm1-v-out',
     playBtn: 'm1-play', resetBtn: 'm1-reset', tMax: 20,
+    // Compara con la predicción 1: posición a los 6 s.
+    watchT: 6, onWatch: (x) => pred1.report(x),
+    onFinish: (x, t) => { if (t < 6) pred1.report('El carrito salió de la pista antes de los 6 s, así que no llegó a medirse.'); },
   });
 
   const sim2 = new Playground({
     canvas: 'sim2', x0: 'm2-x0', v0: 'm2-v0', a: 'm2-a',
-    tOut: 'm2-t', xOut: 'm2-x', vOut: 'm2-v-out',
+    tOut: 'm2-t', xOut: 'm2-x', vOut: 'm2-v-out', aOut: 'm2-a-out',
     playBtn: 'm2-play', resetBtn: 'm2-reset', tMax: 12,
+    // Compara con la predicción 2: velocidad a los 4 s.
+    watchT: 4, onWatch: (x, v) => pred2.report(v),
+    onFinish: (x, t) => { if (t < 4) pred2.report('El carrito salió de la pista antes de los 4 s, así que no llegó a medirse.'); },
   });
 
   // Los laboratorios quedan bloqueados (sliders incluidos) hasta responder su predicción.
@@ -340,7 +346,14 @@
     tOut: 'm4-t', gapOut: 'm4-gap', vBOut: 'm4-vb-out',
     playBtn: 'm4-play', resetBtn: 'm4-reset', tMax: 12,
     xA0: reto4.xA0, vA: reto4.vA,
+    // Compara con la predicción 3: distancia de frenado de B.
+    onStop: (d) => pred4.report(d),
     onFinish: (result, hist) => {
+      if (!sim4._stopped) {
+        pred4.report(result === 'crash'
+          ? '💥 B chocó antes de detenerse, así que no alcanzó a recorrer su distancia de frenado.'
+          : 'B no llegó a detenerse en los 12 s (con a = 0 no frena nunca).');
+      }
       if (result === 'crash') {
         result4.textContent = '💥 ¡Choque!';
         result4.style.color = '#f87171';
@@ -394,7 +407,8 @@
 
   mountFormulas('formulas', MRU_FORMULAS);
 
-  setupPredict({
+  const pred1 = setupPredict({
+    unit: 'm',
     textId: 'p1-text', optionsId: 'p1-options', feedbackId: 'p1-feedback', lockId: 'p1-lock',
     text: () => `El carrito parte de x₀ = ${fmt(parseFloat(document.getElementById('m1-x0').value), 'm')} con v = ${fmt(parseFloat(document.getElementById('m1-v').value), 'm/s')}. ¿En qué posición estará a los 6 s?`,
     correct: () => parseFloat(document.getElementById('m1-x0').value) + parseFloat(document.getElementById('m1-v').value) * 6,
@@ -408,7 +422,8 @@
     unlock: () => sim1.unlock(),
   });
 
-  setupPredict({
+  const pred2 = setupPredict({
+    unit: 'm/s',
     textId: 'p2-text', optionsId: 'p2-options', feedbackId: 'p2-feedback', lockId: 'p2-lock',
     range: [-60, 60],
     text: () => {
@@ -429,7 +444,8 @@
     unlock: () => sim2.unlock(),
   });
 
-  setupPredict({
+  const pred4 = setupPredict({
+    unit: 'm',
     textId: 'p4-text', optionsId: 'p4-options', feedbackId: 'p4-feedback', lockId: 'p4-lock',
     range: [-2, 100],
     text: () => {

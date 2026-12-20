@@ -89,16 +89,22 @@
             <label>← F₂ (izquierda) <output id="out-b0-fl">20 N</output></label>
             <input type="range" id="b0-fl" min="0" max="100" step="1" value="20">
           </div>
+          <div class="slider-row">
+            <label>Velocidad inicial v₀ <output id="out-b0-v0">0 m/s</output></label>
+            <input type="range" id="b0-v0" min="0" max="6" step="0.5" value="0">
+          </div>
+          <p class="hint-mini" style="color:var(--muted);font-size:12px;margin:0 0 10px">
+            💡 Prueba F₁ = F₂ con v₀ = 3 m/s: ¿se frena o sigue?</p>
           <div class="btn-row">
             <button class="btn btn-primary" id="b0-play" disabled>▶ Iniciar</button>
             <button class="btn btn-ghost" id="b0-reset">Reiniciar</button>
           </div>
         </div>
         <div>
-          <canvas id="b0-canvas"></canvas>
+          <canvas id="b0-canvas" role="img" aria-label="Animación: bloque con dos fuerzas opuestas F₁ y F₂. Fuerza neta y aceleración aparecen abajo."></canvas>
           <div class="readouts">
             <div class="readout"><b>F FUERZA NETA</b><span id="b0-fn">0 N</span></div>
-            <div class="readout"><b>ACELERACIÓN</b><span id="b0-a">0.0 m/s²</span></div>
+            <div class="readout"><b>ACELERACIÓN</b><span id="b0-a">0,0 m/s²</span></div>
             <div class="readout"><b>VELOCIDAD</b><span id="b0-v">0 m/s</span></div>
             <div class="readout"><b>ESTADO</b><span id="b0-state">⚖️ en calma</span></div>
           </div>
@@ -163,7 +169,7 @@
             <input type="range" id="n1-f" min="0" max="100" step="1" value="30">
           </div>
           <div class="slider-row">
-            <label>Fricción μ <output id="out-n1-mu">0.2</output></label>
+            <label>Fricción μ <output id="out-n1-mu">0,2</output></label>
             <input type="range" id="n1-mu" min="0" max="0.8" step="0.05" value="0.2">
           </div>
           <div class="btn-row">
@@ -172,9 +178,9 @@
           </div>
         </div>
         <div>
-          <canvas id="n1-canvas"></canvas>
+          <canvas id="n1-canvas" role="img" aria-label="Animación: bloque empujado sobre el piso con fricción. Aceleración y fricción aparecen abajo."></canvas>
           <div class="readouts">
-            <div class="readout"><b>ACELERACIÓN</b><span id="n1-a">0.0 m/s²</span></div>
+            <div class="readout"><b>ACELERACIÓN</b><span id="n1-a">0,0 m/s²</span></div>
             <div class="readout"><b>FRICCIÓN</b><span id="n1-n">0 N</span></div>
             <div class="readout"><b>VELOCIDAD</b><span id="n1-v">0 m/s</span></div>
             <div class="readout"><b>ESTADO</b><span id="n1-state">—</span></div>
@@ -209,7 +215,7 @@
             <input type="range" id="n2-th" min="0" max="60" step="1" value="30">
           </div>
           <div class="slider-row">
-            <label>Fricción μ <output id="out-n2-mu">0.2</output></label>
+            <label>Fricción μ <output id="out-n2-mu">0,2</output></label>
             <input type="range" id="n2-mu" min="0" max="0.8" step="0.05" value="0.2">
           </div>
           <div class="btn-row">
@@ -218,9 +224,9 @@
           </div>
         </div>
         <div>
-          <canvas id="n2-canvas"></canvas>
+          <canvas id="n2-canvas" role="img" aria-label="Animación: bloque en un plano inclinado con sus fuerzas. Aceleración y normal aparecen abajo."></canvas>
           <div class="readouts">
-            <div class="readout"><b>ACELERACIÓN</b><span id="n2-a">0.0 m/s²</span></div>
+            <div class="readout"><b>ACELERACIÓN</b><span id="n2-a">0,0 m/s²</span></div>
             <div class="readout"><b>NORMAL N</b><span id="n2-n">0 N</span></div>
             <div class="readout"><b>VELOCIDAD</b><span id="n2-v">0 m/s</span></div>
             <div class="readout"><b>ESTADO</b><span id="n2-state">—</span></div>
@@ -250,7 +256,7 @@
           </div>
         </div>
         <div>
-          <canvas id="n3-canvas"></canvas>
+          <canvas id="n3-canvas" role="img" aria-label="Animación: bloque del reto de empuje de precisión."></canvas>
           <div class="readouts">
             <div class="readout"><b>MASA</b><span id="n3-m-out">—</span></div>
             <div class="readout"><b>FRICCIÓN μ</b><span id="n3-mu-out">—</span></div>
@@ -295,8 +301,8 @@
 
   <section class="section">
     <h2>🧪 Laboratorio · El resorte</h2>
-    <p class="section-sub">Dos bloques unidos por un resorte que los separa de un golpe. La fuerza es la misma para los dos…
-       pero la aceleración NO. ¿Quién sale peor parado?</p>
+    <p class="section-sub">Dos bloques sobre hielo (sin fricción) con un resorte comprimido entre ellos. El resorte los empuja
+       medio segundo y los suelta. La fuerza es la misma para los dos… pero la aceleración NO. ¿Quién sale más rápido?</p>
 
     <div class="predict">
       <h4>🔮 Predicción</h4>
@@ -328,7 +334,7 @@
           </div>
         </div>
         <div>
-          <canvas id="rc-canvas"></canvas>
+          <canvas id="rc-canvas" role="img" aria-label="Animación: dos bloques separados por un resorte. Las aceleraciones aparecen abajo."></canvas>
           <div class="readouts">
             <div class="readout"><b>a BLOQUE 1</b><span id="rc-a1">0 m/s²</span></div>
             <div class="readout"><b>a BLOQUE 2</b><span id="rc-a2">0 m/s²</span></div>
@@ -363,7 +369,7 @@
 <script src="../js/newton.js"></script>
 <script src="../js/quiz.js"></script>
 <script>
-  const UNITS = { m: ' kg', f: ' N', f1: ' N', fr: ' N', fl: ' N', m1: ' kg', m2: ' kg', mu: '', th: '°' };
+  const UNITS = { m: ' kg', f: ' N', f1: ' N', fr: ' N', fl: ' N', m1: ' kg', m2: ' kg', mu: '', th: '°', v0: ' m/s' };
   document.querySelectorAll('input[type="range"]').forEach((el) => {
     const out = document.getElementById('out-' + el.id);
     if (!out) return;
@@ -378,14 +384,19 @@
 
   const state0 = document.getElementById('b0-state');
   const lab0 = new NewtonSim({
-    canvas: 'b0-canvas', mode: 'b', m: 'b0-m', FL: 'b0-fl', F: 'b0-fr',
+    canvas: 'b0-canvas', mode: 'b', m: 'b0-m', FL: 'b0-fl', F: 'b0-fr', v0: 'b0-v0',
     aOut: 'b0-a', nOut: 'b0-fn', vOut: 'b0-v',
     playBtn: 'b0-play', resetBtn: 'b0-reset',
     onFinish: (r, c) => {
+      pred0.report(c.a);
       if (r === 'static') {
         state0.textContent = '⚖️ ¡equilibrio!';
         state0.style.color = '#34d399';
         Progress.toast('⚖️ Fuerzas parejas: F neta = 0, a = 0. ¡Pura primera ley!');
+      } else if (Math.abs(c.a) <= 0.01) {
+        state0.textContent = '➡️ siguió igual';
+        state0.style.color = '#34d399';
+        Progress.toast(`➡️ F neta = 0 y siguió a ${fmtTick(c.v0)} m/s todo el tiempo. ¡Eso es la inercia!`);
       } else {
         state0.textContent = c.a > 0 ? '→ ganó F₁' : '← ganó F₂';
         state0.style.color = '#4ade80';
@@ -395,7 +406,8 @@
   lab0.lock();
   document.getElementById('b0-reset').addEventListener('click', () => { state0.textContent = '⚖️ en calma'; state0.style.color = ''; });
 
-  setupPredict({
+  const pred0 = setupPredict({
+    unit: 'm/s²',
     textId: 'p0-text', optionsId: 'p0-options', feedbackId: 'p0-feedback', lockId: 'p0-lock',
     range: [-50, 50],
     distractors: [2, 5, -2, -5, 10],
@@ -418,6 +430,7 @@
     aOut: 'n1-a', nOut: 'n1-n', vOut: 'n1-v',
     playBtn: 'n1-play', resetBtn: 'n1-reset',
     onFinish: (r, c) => {
+      pred1.report(c.a);
       if (r === 'static') {
         state1.textContent = '🔒 quieto';
         state1.style.color = '#f87171';
@@ -431,7 +444,8 @@
   lab1.lock();
   document.getElementById('n1-reset').addEventListener('click', () => { state1.textContent = '—'; state1.style.color = ''; });
 
-  setupPredict({
+  const pred1 = setupPredict({
+    unit: 'm/s²',
     textId: 'p1-text', optionsId: 'p1-options', feedbackId: 'p1-feedback', lockId: 'p1-lock',
     range: [0, 40],
     text: () => `Bloque de ${fmt(parseFloat(document.getElementById('n1-m').value), 'kg')} al que empujas con ${fmt(parseFloat(document.getElementById('n1-f').value), 'N')}. La fricción vale μ·m·g con μ = ${fmt(parseFloat(document.getElementById('n1-mu').value), '')} (usa g = 10 m/s²). ¿Qué aceleración tendrá? (a = (F − f) ÷ m; si no gana, 0)`,
@@ -458,7 +472,8 @@
     canvas: 'n2-canvas', mode: 'i', m: 'n2-m', mu: 'n2-mu', theta: 'n2-th',
     aOut: 'n2-a', nOut: 'n2-n', vOut: 'n2-v',
     playBtn: 'n2-play', resetBtn: 'n2-reset',
-    onFinish: (r) => {
+    onFinish: (r, c) => {
+      pred2.report(c.a);
       if (r === 'static') {
         state2.textContent = '🔒 quieto';
         state2.style.color = '#f87171';
@@ -472,7 +487,10 @@
   lab2.lock();
   document.getElementById('n2-reset').addEventListener('click', () => { state2.textContent = '—'; state2.style.color = ''; });
 
-  setupPredict({
+  const pred2 = setupPredict({
+    unit: 'm/s²',
+    // La masa no cambia la respuesta (se cancela): solo cuentan ángulo y fricción.
+    state: () => ['n2-th', 'n2-mu'].map((id) => document.getElementById(id).value).join('|'),
     textId: 'p2-text', optionsId: 'p2-options', feedbackId: 'p2-feedback', lockId: 'p2-lock',
     range: [0, 12],
     distractors: [2, 5, 1, 3],
@@ -582,7 +600,8 @@
     canvas: 'rc-canvas', m1: 'rc-m1', m2: 'rc-m2', F: 'rc-f',
     playBtn: 'rc-play', resetBtn: 'rc-reset',
     onFinish: (c) => {
-      Progress.toast(`Misma fuerza, dos aceleraciones: a₁ = ${fmtTick(c.a1)} y a₂ = ${fmtTick(c.a2)} m/s²`);
+      pred3.report(c.a2);
+      Progress.toast(`Misma fuerza, dos aceleraciones (a₁ = ${fmtTick(c.a1)}, a₂ = ${fmtTick(c.a2)} m/s²) y por eso salen a v₁ = ${fmtTick(c.v1)} y v₂ = ${fmtTick(c.v2)} m/s`);
     },
   });
 
@@ -597,7 +616,8 @@
   ['rc-m1', 'rc-m2', 'rc-f'].forEach((id) => document.getElementById(id).addEventListener('input', rcOut));
   rcOut();
 
-  setupPredict({
+  const pred3 = setupPredict({
+    unit: 'm/s²',
     textId: 'p3-text', optionsId: 'p3-options', feedbackId: 'p3-feedback', lockId: 'p3-lock',
     range: [0, 55],
     distractors: [1, 2, 3, 5],

@@ -18,7 +18,9 @@ Every topic follows the same loop:
    built from the lab's default slider values.
 2. **🎛️ Play** — move sliders (position, velocity, mass, angle, friction, gravity…) and watch
    canvas simulations + live graphs react.
-3. **🏆 Compare** — get XP, build streaks, and read the explanation of why the answer is what it is.
+3. **🏆 Compare** — when the run ends, the prediction box shows "Predijiste X · el laboratorio midió Y"
+   (or notes that the controls were changed since the prediction). Get XP, build streaks, and read
+   the explanation of why the answer is what it is.
 
 Extras:
 - **🧮 Fórmulas listas** — a card per formula; tap any letter to see the formula *solved for that variable* (a "despeje").
@@ -140,8 +142,9 @@ To view on a phone (same Wi‑Fi): `http://<your-lan-ip>:8099`.
 
 ### Quality / correctness
 - [x] Physics review pass (normal force on incline, static friction, braking car stops, formula parentheses).
-- [ ] After each run, compare the result with the prediction ("Predijiste X, resultó Y").
-- [ ] Accessibility: ARIA labels, keyboard navigation, a colorblind‑safe palette, larger tap targets.
+- [x] After each run, compare the result with the prediction ("Predijiste X, resultó Y").
+- [x] Accessibility basics: focus outlines, canvas labels, `aria-live` feedback/toasts, reduced motion.
+- [ ] Accessibility: colorblind‑safe palette check, full keyboard/screen-reader pass on a real device.
 - [ ] Real‑device testing on a phone (layout, touch sliders).
 - [ ] Remove the now‑unused `NEWTON_QUESTIONS` bank (module 03 was split into `NEWTON_Q1/2/3`).
 - [ ] Optional: a small `tests/` page or unit checks for the math helpers.

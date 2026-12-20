@@ -10,6 +10,7 @@ class NewtonSim {
     this.fEl = opts.F ? document.getElementById(opts.F) : null;
     this.flEl = opts.FL ? document.getElementById(opts.FL) : null;
     this.thEl = opts.theta ? document.getElementById(opts.theta) : null;
+    this.v0El = opts.v0 ? document.getElementById(opts.v0) : null;
     this.aEl = document.getElementById(opts.aOut);
     this.nEl = document.getElementById(opts.nOut);
     this.vEl = document.getElementById(opts.vOut);
@@ -27,7 +28,7 @@ class NewtonSim {
 
     this.playBtn.addEventListener('click', () => this.toggle());
     this.resetBtn.addEventListener('click', () => this.reset());
-    [this.mEl, this.muEl, this.fEl, this.flEl, this.thEl].forEach((el) => { if (el) el.addEventListener('input', () => this.onInput()); });
+    [this.mEl, this.muEl, this.fEl, this.flEl, this.thEl, this.v0El].forEach((el) => { if (el) el.addEventListener('input', () => this.onInput()); });
     window.addEventListener('resize', () => this.fit());
 
     this.fit();
@@ -42,7 +43,9 @@ class NewtonSim {
       const fr = parseFloat(this.fEl.value);
       const N = m * this.g;
       const a = (fr - fl) / m;
-      return { m, mu: 0, fl, fr, N, f: 0, a, moving: Math.abs(a) > 0.01, balance: true };
+      // v0: velocidad inicial (1ª ley: con F neta = 0, lo que se mueve sigue moviéndose).
+      const v0 = this.v0El ? parseFloat(this.v0El.value) : 0;
+      return { m, mu: 0, fl, fr, N, f: 0, a, v0, moving: Math.abs(a) > 0.01 || Math.abs(v0) > 0.01, balance: true };
     }
     if (this.mode === 'h') {
       const F = parseFloat(this.fEl.value);
@@ -64,7 +67,7 @@ class NewtonSim {
   }
 
   setEnabled(on) {
-    [this.mEl, this.muEl, this.fEl, this.flEl, this.thEl].forEach((el) => { if (el) el.disabled = !on; });
+    [this.mEl, this.muEl, this.fEl, this.flEl, this.thEl, this.v0El].forEach((el) => { if (el) el.disabled = !on; });
     this.playBtn.disabled = !on;
   }
   lock() { this.setEnabled(false); this.playBtn.dataset.locked = '1'; }
@@ -74,7 +77,7 @@ class NewtonSim {
     if (this.running) return;
     this.t = 0;
     this.x = 0;
-    this.v = 0;
+    this.v = this.calc().v0 || 0;
     this.finished = false;
     this.static = false;
     this.updateOut();
@@ -115,12 +118,14 @@ class NewtonSim {
     const dt = Math.min((now - this.lastFrame) / 1000, 0.05);
     this.lastFrame = now;
     this.t += dt;
-    this.v = c.a * this.t;
-    this.x = 0.5 * c.a * this.t * this.t;
+    const v0 = c.v0 || 0;
+    this.v = v0 + c.a * this.t;
+    this.x = v0 * this.t + 0.5 * c.a * this.t * this.t;
     const limit = this.mode === 'h' ? 60 : this.mode === 'b' ? 30 : 20;
-    const atEnd = this.mode === 'b' ? Math.abs(this.x) >= limit : this.x >= limit;
+    // En el tira y afloja también se corta a los 20 s (por si va muy lento o se devuelve).
+    const atEnd = this.mode === 'b' ? (Math.abs(this.x) >= limit || this.t >= 20) : this.x >= limit;
     if (atEnd) {
-      this.x = this.mode === 'b' ? Math.sign(this.x) * limit : limit;
+      if (this.mode !== 'b' || Math.abs(this.x) >= limit) this.x = this.mode === 'b' ? Math.sign(this.x) * limit : limit;
       this.running = false;
       this.finished = true;
       this.playBtn.textContent = '🔁 Reiniciar';
@@ -385,11 +390,21 @@ class RecoilSim {
     this.onInput();
   }
 
+  // El resorte empuja solo durante PUSH segundos; después los bloques deslizan sin fricción
+  // con velocidad constante (v = a·PUSH). Nota: m₁·v₁ = m₂·v₂ = F·PUSH (adelanto del módulo 05).
   calc() {
     const m1 = parseFloat(this.m1El.value);
     const m2 = parseFloat(this.m2El.value);
     const F = parseFloat(this.fEl.value);
-    return { m1, m2, F, a1: F / m1, a2: F / m2 };
+    const a1 = F / m1;
+    const a2 = F / m2;
+    return { m1, m2, F, a1, a2, v1: a1 * RecoilSim.PUSH, v2: a2 * RecoilSim.PUSH };
+  }
+
+  // Distancia recorrida a los t segundos por un bloque con aceleración a durante el empujón.
+  dist(a, t) {
+    const tp = RecoilSim.PUSH;
+    return t <= tp ? 0.5 * a * t * t : 0.5 * a * tp * tp + a * tp * (t - tp);
   }
 
   setEnabled(on) { [this.m1El, this.m2El, this.fEl].forEach((el) => { el.disabled = !on; }); this.playBtn.disabled = !on; }
@@ -428,8 +443,8 @@ class RecoilSim {
     this.lastFrame = now;
     this.t += dt;
     const c = this.calc();
-    const x1 = 0.5 * c.a1 * this.t * this.t;
-    if (x1 >= 30) {
+    const far = Math.max(this.dist(c.a1, this.t), this.dist(c.a2, this.t));
+    if (far >= 30 || this.t >= 8) {
       this.running = false;
       this.finished = true;
       this.playBtn.textContent = '🔁 Reiniciar';
@@ -470,15 +485,15 @@ class RecoilSim {
 
     const scale = (this.w - 140) / 60;
     const cx = this.w / 2;
-    const x1 = Math.min(30, 0.5 * c.a1 * this.t * this.t) * scale;
-    const x2 = Math.min(30, 0.5 * c.a2 * this.t * this.t) * scale;
+    const x1 = Math.min(30, this.dist(c.a1, this.t)) * scale;
+    const x2 = Math.min(30, this.dist(c.a2, this.t)) * scale;
     const w1 = Math.min(52, 24 + c.m1 * 1.4);
     const w2 = Math.min(52, 24 + c.m2 * 1.4);
     const bh = 34;
     const l1 = cx - x1 - w1;
     const r2 = cx + x2;
 
-    if (x1 < 6) {
+    if (this.t < RecoilSim.PUSH || (!this.running && !this.finished)) {
       ctx.font = '20px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('💥', cx, ground - 46);
@@ -505,15 +520,28 @@ class RecoilSim {
     ctx.fillStyle = '#431407';
     ctx.fillText(fmtTick(c.m2) + ' kg', r2 + w2 / 2, ground - bh / 2 + 4);
 
-    if (this.running || this.finished) {
+    const pushing = (this.running || this.finished) && this.t < RecoilSim.PUSH;
+    const gliding = (this.running || this.finished) && this.t >= RecoilSim.PUSH;
+    if (pushing) {
       this.arrowR(ctx, l1 - 4, ground - bh / 2, -(20 + c.a1 * 3), 0, '#34d399', 'a₁ = ' + fmtTick(c.a1) + ' m/s²');
       this.arrowR(ctx, r2 + w2 + 4, ground - bh / 2, 20 + c.a2 * 3, 0, '#fb923c', 'a₂ = ' + fmtTick(c.a2) + ' m/s²');
+    } else if (gliding) {
+      ctx.font = '700 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('v₁ = ' + fmtTick(c.v1) + ' m/s ←', l1 + w1 / 2, ground - bh - 10);
+      ctx.fillStyle = '#fb923c';
+      ctx.fillText('→ v₂ = ' + fmtTick(c.v2) + ' m/s', r2 + w2 / 2, ground - bh - 10);
     }
 
     ctx.fillStyle = '#aab4d4';
     ctx.font = '600 12px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Los dos se empujan con la MISMA fuerza (' + fmtTick(c.F) + ' N): el más liviano sale disparado con más aceleración', this.w / 2, 26);
+    const narrow = this.w < 520;
+    const msg = gliding
+      ? (narrow ? 'Ya sin resorte: velocidad constante' : 'El resorte ya soltó: sin fuerza, cada bloque sigue a velocidad constante (1ª ley)')
+      : (narrow ? 'MISMA fuerza para los dos: ' + fmtTick(c.F) + ' N' : 'El resorte empuja a los dos con la MISMA fuerza (' + fmtTick(c.F) + ' N) durante ' + fmtTick(RecoilSim.PUSH) + ' s');
+    ctx.fillText(msg, this.w / 2, 26);
   }
 
   arrowR(ctx, x, y, dx, dy, color, label) {
@@ -538,3 +566,5 @@ class RecoilSim {
     }
   }
 }
+
+RecoilSim.PUSH = 0.5; // segundos que dura el empujón del resorte

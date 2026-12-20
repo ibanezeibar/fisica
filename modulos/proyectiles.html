@@ -102,9 +102,9 @@
           </div>
         </div>
         <div>
-          <canvas id="pcanvas"></canvas>
+          <canvas id="pcanvas" role="img" aria-label="Animación: cañón que dispara un proyectil, con distancia y altura en metros. Los valores aparecen abajo."></canvas>
           <div class="readouts">
-            <div class="readout"><b>TIEMPO</b><span id="p-t">0.0 s</span></div>
+            <div class="readout"><b>TIEMPO</b><span id="p-t">0,0 s</span></div>
             <div class="readout"><b>DISTANCIA</b><span id="p-x">0 m</span></div>
             <div class="readout"><b>ALTURA</b><span id="p-h">0 m</span></div>
             <div class="readout"><b>RESULTADO</b><span id="p-result">—</span></div>
@@ -140,7 +140,7 @@
           </label>
         </div>
         <div>
-          <canvas id="rcanvas"></canvas>
+          <canvas id="rcanvas" role="img" aria-label="Animación: cañón y blanco en el suelo. La distancia al blanco y tu tiro aparecen abajo."></canvas>
           <div class="readouts">
             <div class="readout"><b>BLANCO</b><span id="r-target">—</span></div>
             <div class="readout"><b>TU TIRO</b><span id="r-land">—</span></div>
@@ -187,11 +187,19 @@
     canvas: 'pcanvas', v: 'pv', a: 'pa', y0: 'py', g: 'pg',
     tOut: 'p-t', xOut: 'p-x', hOut: 'p-h',
     playBtn: 'p-play', resetBtn: 'p-reset',
+    // Compara con la predicción: alcance.
+    onFinish: (x) => {
+      if (x > sim.worldW) predP.report(`La bala salió de la pantalla; habría caído a ${fmt(sim.range(), 'm')}.`);
+      else predP.report(x);
+    },
   });
   // Bloqueado hasta responder la predicción (también oculta la trayectoria de ayuda).
   sim.lock();
 
-  setupPredict({
+  const predP = setupPredict({
+    unit: 'm',
+    // La predicción supone y₀ = 0 y g = 10: cualquier control cuenta como "cambiado".
+    state: () => ['pv', 'pa', 'py', 'pg'].map((id) => document.getElementById(id).value).join('|'),
     textId: 'pt-text', optionsId: 'pt-options', feedbackId: 'pt-feedback', lockId: 'pt-lock',
     range: [0, 175],
     text: () => `Sin altura inicial (y₀ = 0) y g = 10, disparas con v₀ = ${fmt(parseFloat(document.getElementById('pv').value), 'm/s')} a ${document.getElementById('pa').value}°. ¿A qué distancia caerá? (alcance = v²·sen(2θ) ÷ g)`,

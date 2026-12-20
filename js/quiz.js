@@ -172,8 +172,8 @@ class Quiz {
       <div class="quiz-options">
         ${optOrder.map((i) => `<button class="option-btn" data-i="${i}">${q.options[i]}</button>`).join('')}
       </div>
-      <div class="quiz-explain" id="quiz-explain">${q.why}</div>
-      <div class="quiz-nav" id="quiz-nav">
+      <div class="quiz-explain" aria-live="polite"><strong class="verdict"></strong>${q.why}</div>
+      <div class="quiz-nav">
         <button class="btn btn-primary btn-block" data-action="next">
           ${this.idx === this.order.length - 1 ? 'Ver resultado →' : 'Siguiente →'}
         </button>
@@ -208,6 +208,7 @@ class Quiz {
       btn.classList.add('wrong');
       this.streak = 0;
     }
+    this.el.querySelector('.verdict').textContent = i === ci ? '✅ ¡Correcto! ' : '❌ No era esa. ';
     this.el.querySelector('.quiz-explain').classList.add('show');
     this.el.querySelector('.quiz-nav').classList.add('show');
   }
