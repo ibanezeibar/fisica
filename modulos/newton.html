@@ -530,7 +530,7 @@
       return [{ v: a }, { v: F / m }, { v: a / 2 }, { v: a + 5 }];
     },
     explain: () => 'Primero se resta la fricción (F − f), y lo que queda se divide entre la masa. Si la fricción gana, a = 0.',
-    hint: () => 'Ojo: NO es F ÷ m a secas. Primero hay que restarle la fricción μ·m·g a tu fuerza.',
+    hint: () => 'Ojo: NO es [[F ÷ m]] a secas. Primero hay que restarle la fricción μ·m·g a tu fuerza.',
     unlock: () => lab1.unlock(),
   });
 
@@ -753,7 +753,7 @@
   fquiz.onDone = () => stepper.complete('gimnasio');
 
   // Fórmulas y variables con fuente matemática en los textos fijos (a, v, x, y no se confunden con palabras).
-  mathifyStatic('.module-intro p, .law-banner p, .section-sub, .know-card, .hint-mini, .sign-note, .hint-box');
+  mathifyStatic('.module-intro p, .law-banner p, .section-sub, .know-card, .hint-mini, .sign-note, .hint-box, .chip, .section > h2');
 
   // Recorrido paso a paso (al final, para que los canvas se ajusten al mostrar cada paso).
   const stepper = Stepper.mount({ module: 'newton', root: document.getElementById('steps') });

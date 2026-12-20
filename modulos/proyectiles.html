@@ -47,7 +47,7 @@
         <h3>El ángulo mágico</h3>
         <p>El <strong>máximo alcance</strong> se logra a <strong>45°</strong>. Además, 30° y 60° llegan exactamente igual de lejos (si cae a la misma altura de la que salió).
            Prueba a comprobarlo.</p>
-        <span class="formula">Alcance = v² · sen(2θ) ÷ g</span>
+        <span class="formula">Alcance = v²·sen(2θ) ÷ g</span>
       </div>
       <div class="know-card">
         <h3>Altura máxima</h3>
@@ -266,7 +266,7 @@
     state: () => ['pv', 'pa', 'py', 'pg'].map((id) => document.getElementById(id).value).join('|'),
     textId: 'pt-text', optionsId: 'pt-options', feedbackId: 'pt-feedback', lockId: 'pt-lock',
     range: [0, 175],
-    text: () => `Sin altura inicial (y₀ = 0) y g = 10 m/s², disparas con v₀ = ${Units.speed(parseFloat(document.getElementById('pv').value))} a ${document.getElementById('pa').value}°. ¿A qué distancia caerá? (alcance = v²·sen(2θ) ÷ g)`,
+    text: () => `Sin altura inicial (y₀ = 0) y g = 10 m/s², disparas con v₀ = ${Units.speed(parseFloat(document.getElementById('pv').value))} a ${document.getElementById('pa').value}°. ¿A qué distancia caerá? (alcance: R = v²·sen(2θ) ÷ g)`,
     correct: () => {
       const v = parseFloat(document.getElementById('pv').value);
       const th = parseFloat(document.getElementById('pa').value) * Math.PI / 180;
@@ -278,7 +278,7 @@
       const R = (v * v * Math.sin(2 * th)) / 10;
       return [{ v: R }, { v: R / 2 }, { v: R * 2 }, { v: (v * v * Math.sin(th)) / 10 }];
     },
-    explain: () => 'Alcance = v²·sen(2θ) ÷ g. Con v₀ = 20 y 45°: 20²·sen(90°) ÷ 10 = 400 ÷ 10 = 40 m.',
+    explain: () => 'R = v²·sen(2θ) ÷ g. Con v₀ = 20 m/s y 45°: R = 20²·sen(90°) ÷ 10 = 400 ÷ 10 = 40 m.',
     hint: () => 'Ojo con el 2θ: a 45° el sen(2θ) es sen(90°) = 1 (¡el máximo!). Y la velocidad va al cuadrado.',
     unlock: () => sim.unlock(),
   });
@@ -402,7 +402,7 @@
   fquiz.onDone = () => stepper.complete('gimnasio');
 
   // Fórmulas y variables con fuente matemática en los textos fijos (a, v, x, y no se confunden con palabras).
-  mathifyStatic('.module-intro p, .law-banner p, .section-sub, .know-card, .hint-mini, .sign-note, .hint-box');
+  mathifyStatic('.module-intro p, .law-banner p, .section-sub, .know-card, .hint-mini, .sign-note, .hint-box, .chip, .section > h2');
 
   // Recorrido paso a paso (al final, para que los canvas se ajusten al mostrar cada paso).
   const stepper = Stepper.mount({ module: 'proy', root: document.getElementById('steps') });

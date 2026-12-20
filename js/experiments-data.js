@@ -224,7 +224,7 @@ const NEWTON_EXPERIMENTS = [
     emoji: '📐',
     title: 'Mide la fricción con un libro inclinado',
     meta: '⏱ 15 min · 📏 regla',
-    intro: 'El ángulo justo en que un objeto empieza a deslizar te da el coeficiente de fricción: μ = altura ÷ base.',
+    intro: 'El ángulo justo en que un objeto empieza a deslizar te da el coeficiente de fricción: μ = h ÷ b (altura entre base).',
     materials: ['Un libro grande de tapa dura', 'Objetos pequeños: borrador, caja de fósforos, moneda, tapa plástica', 'Una regla (o la app de nivel del teléfono)'],
     steps: [
       'Pon el objeto sobre el libro acostado.',

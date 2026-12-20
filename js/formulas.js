@@ -11,7 +11,28 @@ function mountFormulas(containerId, defs) {
     const sol = document.createElement('div');
     sol.className = 'fsolve';
 
-    d.parts.forEach((tok) => {
+    // Si la fórmula tiene una división, todo lo que hay entre "=" y "÷" va arriba (numerador)
+    // y lo que sigue al "÷" va abajo (denominador): fracción apilada, como en el cuaderno.
+    const eq = d.parts.indexOf('=');
+    const div = d.parts.indexOf('÷');
+    let frac = null;
+    let fn = null;
+    let fd = null;
+    if (div > eq && eq >= 0) {
+      frac = document.createElement('span');
+      frac.className = 'frac card-frac';
+      fn = document.createElement('span');
+      fn.className = 'fn';
+      fd = document.createElement('span');
+      fd.className = 'fd';
+      frac.appendChild(fn);
+      frac.appendChild(fd);
+    }
+    const target = (idx) => (frac && idx > eq && idx < div ? fn : frac && idx > div ? fd : main);
+
+    d.parts.forEach((tok, idx) => {
+      if (frac && idx === div) { main.appendChild(frac); return; }
+      const host = target(idx);
       if (d.chips.includes(tok)) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -20,15 +41,15 @@ function mountFormulas(containerId, defs) {
         b.addEventListener('click', () => {
           main.querySelectorAll('.fvar').forEach((x) => x.classList.remove('active'));
           b.classList.add('active');
-          sol.innerHTML = '<b>' + tok + '</b>&nbsp;=&nbsp;' + d.solves[tok];
+          sol.innerHTML = '<b>' + tok + '</b>&nbsp;=&nbsp;' + fracifyText(d.solves[tok]);
           sol.classList.add('show');
         });
-        main.appendChild(b);
+        host.appendChild(b);
       } else {
         const s = document.createElement('span');
         s.className = 'fop';
         s.innerHTML = tok;
-        main.appendChild(s);
+        host.appendChild(s);
       }
     });
 

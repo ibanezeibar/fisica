@@ -45,19 +45,93 @@ function isMathToken(tok) {
   return words.every((w) => w.length === 1 || MATH_WORDS.has(w.toLowerCase()) || UNIT_RE.test(w));
 }
 
+// ---------- Fracciones ----------
+// En Venezuela la división se escribe como fracción (numerador arriba, denominador abajo),
+// no con ÷. fracify() convierte "a ÷ b" en una fracción apilada, buscando los operandos
+// por paréntesis: "(v − v₀) ÷ a", "√(2h ÷ g)", "100 m ÷ 5 s", "x ÷ (cos(θ)·t)".
+const U_OPEN = '\u0001';
+const U_CLOSE = '\u0002';
+
+function parenDepth(str) {
+  let d = 0;
+  for (const c of str) { if (c === '(') d++; else if (c === ')') d--; }
+  return d;
+}
+
+// Quita los paréntesis de afuera si envuelven TODO el operando: "(v − v₀)" → "v − v₀".
+function stripOuter(str) {
+  if (!str.startsWith('(') || !str.endsWith(')')) return str;
+  let d = 0;
+  for (let i = 0; i < str.length; i++) {
+    if (str[i] === '(') d++;
+    else if (str[i] === ')') { d--; if (d === 0 && i < str.length - 1) return str; }
+  }
+  return str.slice(1, -1);
+}
+
+const isUnitTok = (t) => t.startsWith(U_OPEN);
+const isNumTok = (t) => /^−?[0-9][0-9,]*$/.test(t);
+
+function fracify(tokens) {
+  const toks = tokens.slice();
+  let k;
+  while ((k = toks.indexOf('÷')) > 0 && k < toks.length - 1) {
+    // Operando izquierdo.
+    let a = k - 1;
+    if (isUnitTok(toks[a]) && a > 0 && isNumTok(toks[a - 1])) a--;
+    let left = toks.slice(a, k).join(' ');
+    while (parenDepth(left) < 0 && a > 0) { a--; left = toks.slice(a, k).join(' '); }
+    let prefix = '';
+    if (parenDepth(left) > 0) {
+      // Sobra un "(" (p. ej. "√(2h"): lo que va antes queda afuera de la fracción.
+      let d = 0;
+      for (let i = left.length - 1; i >= 0; i--) {
+        if (left[i] === ')') d++;
+        else if (left[i] === '(') { if (d === 0) { prefix = left.slice(0, i + 1); left = left.slice(i + 1); break; } d--; }
+      }
+    }
+    // Operando derecho.
+    let b = k + 1;
+    if (isNumTok(toks[b]) && b + 1 < toks.length && isUnitTok(toks[b + 1])) b++;
+    let right = toks.slice(k + 1, b + 1).join(' ');
+    while (parenDepth(right) > 0 && b + 1 < toks.length) { b++; right = toks.slice(k + 1, b + 1).join(' '); }
+    let suffix = '';
+    if (parenDepth(right) < 0) {
+      // Sobra un ")" (p. ej. "g)"): cierra algo de afuera.
+      let d = 0;
+      for (let i = 0; i < right.length; i++) {
+        if (right[i] === '(') d++;
+        else if (right[i] === ')') { if (d === 0) { suffix = right.slice(i); right = right.slice(0, i); break; } d--; }
+      }
+    }
+    const frac = `<span class="frac"><span class="fn">${stripOuter(left)}</span><span class="fd">${stripOuter(right)}</span></span>`;
+    toks.splice(a, b - a + 1, prefix + frac + suffix);
+  }
+  return toks;
+}
+
+const unitsToHtml = (s) => s.split(U_OPEN).join('<span class="u">').split(U_CLOSE).join('</span>');
+
+// Fórmula escrita como texto plano ("(x − x₀) ÷ t") → HTML con fracciones.
+function fracifyText(str) {
+  return unitsToHtml(fracify(String(str).split(' ')).join(' '));
+}
+
 function wrapFormula(tokens) {
-  const inner = tokens.map((t, i) => {
+  const marked = tokens.map((t, i) => {
     const prevNum = i > 0 && /[0-9]$/.test(tokens[i - 1]);
     const core = t.replace(/[()]/g, '');
-    return prevNum && UNIT_RE.test(core) ? t.replace(core, `<span class="u">${core}</span>`) : t;
-  }).join(' ');
-  return `<span class="m">${inner}</span>`;
+    return prevNum && UNIT_RE.test(core) ? t.replace(core, U_OPEN + core + U_CLOSE) : t;
+  });
+  return `<span class="m">${unitsToHtml(fracify(marked).join(' '))}</span>`;
 }
 
 // Recibe texto plano (o HTML ya escapado) y devuelve HTML con las fórmulas marcadas.
 function mathify(text) {
-  let s = String(text).replace(/\[\[(.+?)\]\]/g, '<span class="m">$1</span>');
+  let s = String(text).replace(/\[\[(.+?)\]\]/g, (_, x) => `<span class="m">${fracifyText(x)}</span>`);
   s = s.replace(/Despeja (\S+?):/g, 'Despeja <span class="m">$1</span>:');
+  // Nombres de gráficas: "x–t", "v–t", "a–t" (también con guion simple).
+  s = s.replace(/(^|[\s(])([xvayd])[–-]([tx])(?=[\s,.;:)?]|$)/g, '$1<span class="m">$2</span>–<span class="m">$3</span>');
   // Se trabaja por "palabras", sin tocar lo que ya está dentro de etiquetas.
   const parts = s.split(/(<[^>]+>[^<]*<\/span>|<[^>]+>)/);
   return parts.map((part) => {
@@ -83,7 +157,8 @@ function mathify(text) {
           if (m && core !== next) { toks[b] = core; trail = m[2]; break; }
         }
         // Una letra suelta al final suele ser una palabra ("a", "y"), no parte de la fórmula.
-        while (b > i + 1 && /^[yoea]$/.test(toks[b])) { b--; trail = ''; }
+        // …salvo que venga justo después de un operador ("÷ a" sí es la variable a).
+        while (b > i + 1 && /^[yoea]$/.test(toks[b]) && !/^[=÷·×+−\-→]$/.test(toks[b - 1])) { b--; trail = ''; }
         out.push(wrapFormula(toks.slice(a, b + 1)) + trail);
         lastEnd = b;
         i = b + 1;
@@ -100,8 +175,14 @@ function mathify(text) {
   }).join('');
 }
 
-// Aplica mathify a los textos estáticos de la página (descripciones, tarjetas, pistas).
+// Aplica mathify a los textos estáticos de la página (descripciones, tarjetas, pistas)
+// y convierte en fracciones las divisiones de los recuadros de fórmulas (.formula).
 function mathifyStatic(selector) {
+  document.querySelectorAll('.formula').forEach((el) => {
+    if (el.dataset.frac) return;
+    el.dataset.frac = '1';
+    el.innerHTML = fracifyText(escapeHtml(el.textContent));
+  });
   document.querySelectorAll(selector).forEach((el) => {
     if (el.dataset.math) return;
     el.dataset.math = '1';

@@ -143,7 +143,7 @@ const PROJECTILE_QUESTIONS = [
     q: '¿Qué ángulo da el MÁXIMO alcance (sin aire)?',
     options: ['30°', '45°', '60°', '90°'],
     correct: 1,
-    why: 'El alcance = v²·sen(2θ) ÷ g es máximo cuando sen(2θ) = 1, es decir 2θ = 90°, o sea θ = 45°.',
+    why: 'El alcance R = v²·sen(2θ) ÷ g es máximo cuando sen(2θ) = 1, es decir 2θ = 90°, o sea θ = 45°.',
   },
   {
     units: 'speed',
@@ -358,7 +358,7 @@ const MRU_FORMULA_QUESTIONS = [
     q: 'Despeja d:  v² = v₀² + 2a·d',
     options: ['d = (v² − v₀²) ÷ (2a)', 'd = v² − v₀² − 2a', 'd = (v − v₀)² ÷ (2a)', 'd = 2a ÷ (v² − v₀²)'],
     correct: 0,
-    why: 'Resta v₀²: v² − v₀² = 2a·d. Divide entre 2a: d = (v² − v₀²) ÷ (2a). Ojo: v² − v₀² NO es (v − v₀)².',
+    why: 'Resta v₀²: v² − v₀² = 2a·d. Divide entre 2a: d = (v² − v₀²) ÷ (2a). Ojo: [[v² − v₀²]] NO es [[(v − v₀)²]].',
   },
   {
     units: 'speed',
@@ -380,7 +380,7 @@ const MRU_FORMULA_QUESTIONS = [
     q: 'Despeja a:  x = x₀ + v₀·t + ½·a·t²',
     options: ['a = 2·(x − x₀ − v₀·t) ÷ t²', 'a = 2(x − x₀) ÷ t² − v₀', 'a = (x − x₀ − v₀·t) ÷ t', 'a = 2·(x − v₀) ÷ t²'],
     correct: 0,
-    why: 'Resta x₀ y v₀·t (queda el término con a), luego divide entre ½t², que es lo mismo que multiplicar por 2 ÷ t²: a = 2(x − x₀ − v₀·t) ÷ t².',
+    why: 'Resta x₀ y v₀·t (queda el término con a), luego divide entre ½t², que es lo mismo que multiplicar por [[2 ÷ t²]]: a = 2(x − x₀ − v₀·t) ÷ t².',
   },
   {
     units: 'speed',

@@ -60,7 +60,9 @@ questions stay fixed. XP is still paid once per question.
 
 **Math notation:** `mathify()` (in `js/predict.js`) detects formulas ("v = d ÷ t", "μ·m·g") in quiz,
 prediction and static texts and sets them in an italic math serif with upright units, so variables
-like *a*, *y*, *v* are not confused with Spanish words. `[[…]]` marks a lone variable by hand.
+like *a*, *y*, *v* are not confused with Spanish words; graph names like *x*–*t* too. Divisions are
+drawn as stacked fractions, as is customary in Venezuela (`fracify()`: "a ÷ b" in the source becomes
+numerator over denominator; operands are found by parentheses). `[[…]]` marks math by hand.
 
 **Sign convention:** braking is always a negative acceleration (e.g. a = −5 m/s², "desacelera a
 5 m/s²"); the elevator uses up = positive.

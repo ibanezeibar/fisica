@@ -655,7 +655,7 @@
     correct: () => 20 * 1 + (20 * 20) / (2 * 5),
     options: () => [{ v: 60 }, { v: 40 }, { v: 20 }, { v: 100 }],
     explain: () => 'Reaccionando: 20 m/s × 1 s = 20 m (todavía sin frenar, a = 0). Frenando: de v² = v₀² + 2a·d con v = 0 y a = −5 sale d = 20² ÷ (2·5) = 40 m. Total: 60 m. Con el teléfono en la mano (3 s de reacción) serían 100 m.',
-    hint: () => 'Son DOS tramos: mientras reacciona sigue a la misma velocidad (v·t_r) y después frena (v² ÷ (2·|a|)). Súmalos.',
+    hint: () => 'Son DOS tramos: mientras reacciona sigue a la misma velocidad (v·t_r) y después frena ([[v² ÷ (2·|a|)]]). Súmalos.',
     unlock: () => fr.unlock(),
   });
 
@@ -779,7 +779,7 @@
   quiz.onDone = () => stepper.complete('quiz');
 
   // Fórmulas y variables con fuente matemática en los textos fijos (a, v, x, y no se confunden con palabras).
-  mathifyStatic('.module-intro p, .law-banner p, .section-sub, .know-card, .hint-mini, .sign-note, .hint-box');
+  mathifyStatic('.module-intro p, .law-banner p, .section-sub, .know-card, .hint-mini, .sign-note, .hint-box, .chip, .section > h2');
 
   // Recorrido paso a paso (al final, para que los canvas se ajusten al mostrar cada paso).
   const stepper = Stepper.mount({ module: 'mru', root: document.getElementById('steps') });
