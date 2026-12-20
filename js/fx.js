@@ -107,6 +107,8 @@ const Fx = {
     };
     b.addEventListener('click', () => { this.setMuted(!this.muted()); upd(); if (!this.muted()) this.pop(); });
     upd();
+    // Sin selector de unidades (p. ej. en el inicio), el botón se alinea a la derecha.
+    if (!bar.querySelector('.units-toggle')) b.style.marginLeft = 'auto';
     const xp = bar.querySelector('.xp-pill');
     bar.insertBefore(b, xp);
   },

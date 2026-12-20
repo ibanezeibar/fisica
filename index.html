@@ -9,10 +9,10 @@
 <body>
 <header class="topbar">
   <div class="brand">⚛️ Física<span>Play</span></div>
-  <div class="xp-pill" title="Tu experiencia">
+  <a class="xp-pill" href="progreso.html" title="Mi progreso">
     <span id="rank-emoji">🌱</span>
     <span><strong id="xp-total">0</strong> XP · <span id="rank-name">Exploradora</span></span>
-  </div>
+  </a>
 </header>
 
 <main class="container">
@@ -22,6 +22,12 @@
        Sin fórmulas aburridas: primero la intuición, después la matemática.</p>
     <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
     <div class="xp-bar-label" id="xp-next">Siguiente rango: Curiosa (50 XP)</div>
+  </section>
+
+  <h2 class="section-title">🗓️ Reto del día</h2>
+  <section class="daily">
+    <p class="daily-sub" id="daily-sub"></p>
+    <div class="pb-card" id="daily"></div>
   </section>
 
   <h2 class="section-title">Ruta de aprendizaje · 9no grado</h2>
@@ -70,6 +76,22 @@
     </div>
   </section>
 
+  <h2 class="section-title">Más para jugar</h2>
+  <section class="grid extras">
+    <a class="module-card available" href="modulos/libre.html">
+      <div class="module-emoji">🧪</div>
+      <h3>Laboratorio libre</h3>
+      <p>Cañón en Júpiter, frenadas imposibles, ascensores locos… sin retos ni candados. ¡Y comparte tus experimentos!</p>
+      <div class="module-status ok">Jugar →</div>
+    </a>
+    <a class="module-card available" href="progreso.html">
+      <div class="module-emoji">📊</div>
+      <h3>Mi progreso</h3>
+      <p>Tus pasos, puntajes, stickers y los temas para repasar. Se puede imprimir para tu profe o tu familia.</p>
+      <div class="module-status ok" id="extras-stickers">Ver →</div>
+    </a>
+  </section>
+
   <h2 class="section-title">¿Cómo funciona?</h2>
   <section class="grid steps">
     <div class="step"><span>🧠</span><h4>Piensa</h4><p>Antes de jugar, haz una predicción. Tu intuición es el laboratorio.</p></div>
@@ -81,7 +103,40 @@
 <footer class="footer">Hecho para una estudiante de 9no grado en Venezuela 🇻🇪 · Funciona sin internet</footer>
 
 <script src="js/progress.js"></script>
+<script src="js/predict.js"></script>
+<script src="js/units.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/stickers.js"></script>
+<script src="js/problems.js"></script>
+<script src="js/problems-data.js"></script>
 <script>
+  Fx.mountToggle();
+  document.getElementById('extras-stickers').textContent = `🏷️ ${Stickers.count()}/${STICKERS.length} stickers · Ver →`;
+
+  // Reto del día: la fecha es la semilla, así todos tienen el mismo problema y los mismos números hoy.
+  (function daily() {
+    const today = Progress.today();
+    const rng = makeRng('fisica-play:' + today);
+    const pr = ALL_PROBLEMS[rng.int(0, ALL_PROBLEMS.length - 1)];
+    const done = (Progress.get().daily || {})[today];
+    const streak = Progress.dailyStreak();
+    const dateTxt = new Date().toLocaleDateString('es-VE', { weekday: 'long', day: 'numeric', month: 'long' });
+    document.getElementById('daily-sub').innerHTML =
+      `Hoy, ${dateTxt}: el mismo problema y los mismos números para todos. ¡Compara con tus amigos! ` +
+      (streak ? `🔥 Racha: <b>${streak} día${streak > 1 ? 's' : ''}</b>` : '🔥 Empieza tu racha hoy') +
+      (done ? ' · ✅ Ya lo resolviste hoy' : '');
+    new ProblemCard(document.getElementById('daily'), pr, {
+      rng,
+      module: 'reto',
+      label: `Reto del ${today.split('-').reverse().join('/')}`,
+      onSolve: () => {
+        Progress.markDaily(today);
+        if (Progress.setFlag('reto:' + today)) Progress.addXp(20, '🗓️ ¡Reto del día resuelto! +20 XP');
+        if (Progress.dailyStreak() >= 3) Stickers.award('racha');
+      },
+    });
+  })();
+
   const xp = Progress.getXp();
   document.getElementById('xp-total').textContent = xp;
   const rank = Progress.rank(xp);

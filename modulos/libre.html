@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio libre — Física Play</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="back-link" href="../index.html">← Módulos</a>
+  <a class="xp-pill" href="../progreso.html" title="Mi progreso">
+    <span id="rank-emoji">🌱</span>
+    <span><strong id="xp-total">0</strong> XP · <span id="rank-name">Exploradora</span></span>
+  </a>
+</header>
+
+<main class="container">
+  <section class="module-intro">
+    <h1>🧪 Laboratorio libre</h1>
+    <p>Sin predicciones, sin retos, sin candados: juega con los parámetros todo lo que quieras.
+       ¿Encontraste algo loco (un tiro en Júpiter, una frenada imposible)? Pulsa <strong>🔗 Compartir</strong>
+       y manda el enlace: se abre con tus mismos valores.</p>
+  </section>
+
+  <div class="lab-tabs" role="tablist" aria-label="Laboratorios">
+    <button role="tab" data-tab="canon">🎯 Cañón</button>
+    <button role="tab" data-tab="frenado">🚦 Frenado</button>
+    <button role="tab" data-tab="cruce">🔀 Cruce</button>
+    <button role="tab" data-tab="ascensor">🛗 Ascensor</button>
+    <button role="tab" data-tab="plano">⛰️ Plano inclinado</button>
+  </div>
+
+  <!-- Cañón -->
+  <section class="section lab-panel" data-panel="canon">
+    <div class="sim-card"><div class="sim-layout">
+      <div class="controls">
+        <h4>Cañón</h4>
+        <div class="slider-row"><label>Velocidad v₀ <output id="out-pv"></output></label><input type="range" id="pv" min="5" max="40" step="0.5" value="25"></div>
+        <div class="slider-row"><label>Ángulo θ <output id="out-pa"></output></label><input type="range" id="pa" min="5" max="85" step="1" value="45"></div>
+        <div class="slider-row"><label>Altura inicial <output id="out-py"></output></label><input type="range" id="py" min="0" max="60" step="1" value="0"></div>
+        <div class="slider-row"><label>Gravedad g <output id="out-pg"></output></label><input type="range" id="pg" min="1.6" max="25" step="0.1" value="9.8"></div>
+        <div class="planet-row">
+          <button class="btn btn-ghost" data-g="9.8">🌍 Tierra</button>
+          <button class="btn btn-ghost" data-g="1.6">🌙 Luna</button>
+          <button class="btn btn-ghost" data-g="3.7">🔴 Marte</button>
+          <button class="btn btn-ghost" data-g="24.8">🪐 Júpiter</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="p-play">🎯 ¡Fuego!</button>
+          <button class="btn btn-ghost" id="p-reset">Reiniciar</button>
+        </div>
+      </div>
+      <div>
+        <canvas id="pcanvas" role="img" aria-label="Cañón con trayectoria"></canvas>
+        <div class="readouts">
+          <div class="readout"><b>TIEMPO</b><span id="p-t">0,0 s</span></div>
+          <div class="readout"><b>DISTANCIA</b><span id="p-x">0 m</span></div>
+          <div class="readout"><b>ALTURA</b><span id="p-h">0 m</span></div>
+          <div class="readout"><b>CAYÓ A</b><span id="p-land">—</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- Frenado -->
+  <section class="section lab-panel" data-panel="frenado">
+    <div class="sim-card"><div class="sim-layout">
+      <div class="controls">
+        <h4>Frena a tiempo</h4>
+        <div class="radio-row" role="radiogroup" aria-label="Obstáculo">
+          <label><input type="radio" name="fr-obs" value="semaforo" checked> 🚦 Semáforo</label>
+          <label><input type="radio" name="fr-obs" value="muro"> 🧱 Muro</label>
+        </div>
+        <div class="slider-row"><label>Velocidad v <output id="out-fr-v"></output></label><input type="range" id="fr-v" min="5" max="40" step="1" value="20"></div>
+        <div class="slider-row"><label>Tiempo de reacción <output id="out-fr-tr"></output></label><input type="range" id="fr-tr" min="0.3" max="3" step="0.1" value="1"></div>
+        <div class="slider-row"><label>Aceleración al frenar a <output id="out-fr-a"></output></label><input type="range" id="fr-a" min="-10" max="-1" step="0.5" value="-5"></div>
+        <div class="slider-row"><label>Distancia al obstáculo <output id="out-fr-d"></output></label><input type="range" id="fr-d" min="20" max="150" step="5" value="70"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="fr-play">▶ Iniciar</button>
+          <button class="btn btn-ghost" id="fr-reset">Reiniciar</button>
+        </div>
+      </div>
+      <div>
+        <canvas id="fr-canvas" role="img" aria-label="Carro que reacciona y frena"></canvas>
+        <div class="readouts">
+          <div class="readout"><b>TIEMPO</b><span id="fr-t">0,0 s</span></div>
+          <div class="readout"><b>VELOCIDAD</b><span id="fr-vout">—</span></div>
+          <div class="readout"><b>RECORRIDO</b><span id="fr-dist">0,0 m</span></div>
+          <div class="readout"><b>RESULTADO</b><span id="fr-result">—</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- Cruce -->
+  <section class="section lab-panel" data-panel="cruce">
+    <div class="sim-card"><div class="sim-layout">
+      <div class="controls">
+        <h4>El cruce</h4>
+        <div class="slider-row"><label>Distancia de A <output id="out-cr-da"></output></label><input type="range" id="cr-da" min="20" max="60" step="1" value="40"></div>
+        <div class="slider-row"><label>Velocidad de A <output id="out-cr-va"></output></label><input type="range" id="cr-va" min="3" max="20" step="0.5" value="10"></div>
+        <div class="slider-row"><label>Distancia de B <output id="out-cr-db"></output></label><input type="range" id="cr-db" min="20" max="50" step="1" value="30"></div>
+        <div class="slider-row"><label>Velocidad de B <output id="out-cr-vb"></output></label><input type="range" id="cr-vb" min="3" max="20" step="0.5" value="8"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="cr-play">▶ Iniciar</button>
+          <button class="btn btn-ghost" id="cr-reset">Reiniciar</button>
+        </div>
+      </div>
+      <div>
+        <canvas id="cr-canvas" role="img" aria-label="Cruce visto desde arriba"></canvas>
+        <p class="cr-msg" id="cr-msg" aria-live="polite"></p>
+        <div class="readouts">
+          <div class="readout"><b>TIEMPO</b><span id="cr-t">0,0 s</span></div>
+          <div class="readout"><b>A EN EL CRUCE</b><span id="cr-a">—</span></div>
+          <div class="readout"><b>B EN EL CRUCE</b><span id="cr-b">—</span></div>
+          <div class="readout"><b>RESULTADO</b><span id="cr-result">—</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- Ascensor -->
+  <section class="section lab-panel" data-panel="ascensor">
+    <div class="sim-card"><div class="sim-layout">
+      <div class="controls">
+        <h4>El ascensor</h4>
+        <div class="radio-row" role="radiogroup" aria-label="Sentido del viaje">
+          <label><input type="radio" name="el-dir" value="up" checked> ⬆️ Subir</label>
+          <label><input type="radio" name="el-dir" value="down"> ⬇️ Bajar</label>
+        </div>
+        <div class="slider-row"><label>Masa m <output id="out-el-m"></output></label><input type="range" id="el-m" min="20" max="150" step="1" value="50"></div>
+        <div class="slider-row"><label>Aceleración del ascensor <output id="out-el-a"></output></label><input type="range" id="el-a" min="0.5" max="9" step="0.5" value="2"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="el-play">▶ Iniciar viaje</button>
+          <button class="btn btn-ghost" id="el-reset">Reiniciar</button>
+        </div>
+      </div>
+      <div>
+        <canvas id="el-canvas" role="img" aria-label="Persona sobre una báscula en un ascensor"></canvas>
+        <div class="readouts">
+          <div class="readout"><b>FASE</b><span id="el-phase">quieto</span></div>
+          <div class="readout"><b>ACELERACIÓN</b><span id="el-aout">0 m/s²</span></div>
+          <div class="readout"><b>NORMAL N</b><span id="el-n">—</span></div>
+          <div class="readout"><b>LA BÁSCULA MARCA</b><span id="el-kg">—</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- Plano inclinado -->
+  <section class="section lab-panel" data-panel="plano">
+    <div class="sim-card"><div class="sim-layout">
+      <div class="controls">
+        <h4>Plano inclinado</h4>
+        <div class="slider-row"><label>Masa m <output id="out-n2-m"></output></label><input type="range" id="n2-m" min="1" max="20" step="0.5" value="8"></div>
+        <div class="slider-row"><label>Ángulo θ <output id="out-n2-th"></output></label><input type="range" id="n2-th" min="0" max="60" step="1" value="30"></div>
+        <div class="slider-row"><label>Fricción μ <output id="out-n2-mu"></output></label><input type="range" id="n2-mu" min="0" max="0.8" step="0.05" value="0.2"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="n2-play">▶ Iniciar</button>
+          <button class="btn btn-ghost" id="n2-reset">Reiniciar</button>
+        </div>
+      </div>
+      <div>
+        <canvas id="n2-canvas" role="img" aria-label="Bloque en un plano inclinado"></canvas>
+        <div class="readouts">
+          <div class="readout"><b>ACELERACIÓN</b><span id="n2-a">0 m/s²</span></div>
+          <div class="readout"><b>NORMAL N</b><span id="n2-n">0 N</span></div>
+          <div class="readout"><b>VELOCIDAD</b><span id="n2-v">0 m/s</span></div>
+          <div class="readout"><b>ESTADO</b><span id="n2-state">—</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <div class="share-row">
+    <button class="btn btn-primary" id="share">🔗 Compartir este experimento</button>
+    <span class="share-msg" id="share-msg" aria-live="polite"></span>
+  </div>
+</main>
+
+<footer class="footer">Física Play · Laboratorio libre 🇻🇪</footer>
+
+<script src="../js/progress.js"></script>
+<script src="../js/predict.js"></script>
+<script src="../js/units.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/stickers.js"></script>
+<script src="../js/projectile.js"></script>
+<script src="../js/stopping.js"></script>
+<script src="../js/intersection.js"></script>
+<script src="../js/elevator.js"></script>
+<script src="../js/newton.js"></script>
+<script>
+  Units.mountToggle();
+  Fx.mountToggle();
+
+  // Etiquetas de los sliders (velocidades y masas en la unidad elegida).
+  const KIND = { pv: 'speed', 'fr-v': 'speed', 'cr-va': 'speed', 'cr-vb': 'speed', 'el-m': 'mass', 'n2-m': 'mass' };
+  const UNIT = { pa: '°', py: ' m', pg: ' m/s²', 'fr-tr': ' s', 'fr-a': ' m/s²', 'fr-d': ' m', 'cr-da': ' m', 'cr-db': ' m', 'el-a': ' m/s²', 'n2-th': '°', 'n2-mu': '' };
+  document.querySelectorAll('input[type="range"]').forEach((el) => {
+    const out = document.getElementById('out-' + el.id);
+    if (!out) return;
+    const upd = () => {
+      const v = parseFloat(el.value);
+      out.textContent = KIND[el.id] === 'speed' ? Units.speed(v) : KIND[el.id] === 'mass' ? Units.mass(v) : fmtNum(v) + (UNIT[el.id] || '');
+    };
+    el.addEventListener('input', upd);
+    Units.watch(upd);
+  });
+
+  // Simulaciones (sin candados).
+  const landOut = document.getElementById('p-land');
+  const canon = new ProjectileSim({
+    canvas: 'pcanvas', v: 'pv', a: 'pa', y0: 'py', g: 'pg',
+    tOut: 'p-t', xOut: 'p-x', hOut: 'p-h', playBtn: 'p-play', resetBtn: 'p-reset',
+    onFinish: (x) => {
+      landOut.textContent = fmt(x, 'm');
+      const g = parseFloat(document.getElementById('pg').value);
+      if (g <= 2) Stickers.award('luna');
+      if (g >= 20) Stickers.award('jupiter');
+    },
+  });
+  document.querySelectorAll('.planet-row button').forEach((b) => b.addEventListener('click', () => {
+    const pg = document.getElementById('pg');
+    pg.value = b.dataset.g;
+    pg.dispatchEvent(new Event('input'));
+  }));
+
+  const fr = new StopSim({
+    canvas: 'fr-canvas', v: 'fr-v', tr: 'fr-tr', a: 'fr-a', playBtn: 'fr-play', resetBtn: 'fr-reset',
+    tOut: 'fr-t', vOut: 'fr-vout', dOut: 'fr-dist', resultOut: 'fr-result', D: 70,
+  });
+  const syncFr = () => {
+    fr.D = parseFloat(document.getElementById('fr-d').value);
+    fr.obstacle = document.querySelector('input[name="fr-obs"]:checked').value;
+    fr.reset();
+  };
+  document.getElementById('fr-d').addEventListener('input', syncFr);
+  document.querySelectorAll('input[name="fr-obs"]').forEach((el) => el.addEventListener('change', syncFr));
+
+  const cr = new IntersectionSim({
+    canvas: 'cr-canvas', vB: 'cr-vb', playBtn: 'cr-play', resetBtn: 'cr-reset',
+    tOut: 'cr-t', aOut: 'cr-a', bOut: 'cr-b', resultOut: 'cr-result', msgOut: 'cr-msg',
+  });
+  const syncCr = () => cr.setScenario({
+    dA: parseFloat(document.getElementById('cr-da').value),
+    vA: parseFloat(document.getElementById('cr-va').value),
+    dB: parseFloat(document.getElementById('cr-db').value),
+  });
+  ['cr-da', 'cr-va', 'cr-db'].forEach((id) => document.getElementById(id).addEventListener('input', syncCr));
+
+  new ElevatorSim({
+    canvas: 'el-canvas', m: 'el-m', a: 'el-a', dirName: 'el-dir', playBtn: 'el-play', resetBtn: 'el-reset',
+    phaseOut: 'el-phase', aOut: 'el-aout', nOut: 'el-n', kgOut: 'el-kg',
+  });
+
+  const st2 = document.getElementById('n2-state');
+  new NewtonSim({
+    canvas: 'n2-canvas', mode: 'i', m: 'n2-m', mu: 'n2-mu', theta: 'n2-th',
+    aOut: 'n2-a', nOut: 'n2-n', vOut: 'n2-v', playBtn: 'n2-play', resetBtn: 'n2-reset',
+    onFinish: (r) => { st2.textContent = r === 'static' ? '🔒 quieto' : '🏁 llegó abajo'; },
+  });
+
+  // Pestañas.
+  const tabs = [...document.querySelectorAll('.lab-tabs button')];
+  let current = 'canon';
+  function showTab(name) {
+    current = name;
+    tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+    document.querySelectorAll('.lab-panel').forEach((p) => { p.hidden = p.dataset.panel !== name; });
+    window.dispatchEvent(new Event('resize')); // los canvas se ajustan al mostrarse
+  }
+  tabs.forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+  // Compartir: el enlace guarda la pestaña y todos los valores de ese laboratorio.
+  function shareUrl() {
+    const panel = document.querySelector(`.lab-panel[data-panel="${current}"]`);
+    const q = new URLSearchParams({ lab: current });
+    panel.querySelectorAll('input').forEach((el) => {
+      if (el.type === 'radio') { if (el.checked) q.set(el.name, el.value); } else q.set(el.id, el.value);
+    });
+    return `${location.origin}${location.pathname}?${q}`;
+  }
+  document.getElementById('share').addEventListener('click', async () => {
+    const url = shareUrl();
+    const msg = document.getElementById('share-msg');
+    try {
+      await navigator.clipboard.writeText(url);
+      msg.textContent = '✅ Enlace copiado: pégalo en un mensaje.';
+    } catch {
+      msg.innerHTML = `Copia este enlace: <input class="share-url" value="${escapeHtml(url)}" readonly>`;
+      msg.querySelector('input').select();
+    }
+    Stickers.award('compartir');
+  });
+
+  // Al abrir un enlace compartido: aplicar los valores.
+  (function applyShared() {
+    const q = new URLSearchParams(location.search);
+    const lab = q.get('lab');
+    showTab(tabs.some((b) => b.dataset.tab === lab) ? lab : 'canon');
+    if (!lab) return;
+    q.forEach((v, k) => {
+      if (k === 'lab') return;
+      const el = document.getElementById(k);
+      if (el && el.type === 'range') { el.value = v; el.dispatchEvent(new Event('input')); return; }
+      const radio = document.querySelector(`input[name="${CSS.escape(k)}"][value="${CSS.escape(v)}"]`);
+      if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change')); radio.dispatchEvent(new Event('input')); }
+    });
+    Progress.toast('🔗 Experimento compartido: ¡dale a Iniciar!');
+  })();
+</script>
+</body>
+</html>

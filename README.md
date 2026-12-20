@@ -49,6 +49,24 @@ Every module also has **🏠 Experimentos en casa**: experiments with a ruler, b
 phone (stopwatch, slow-motion camera, the free *phyphox* sensor app), each with a small calculator for
 the student's own measurements (`js/experiments.js` + `js/experiments-data.js`).
 
+**Learning extras** (all saved in `localStorage`):
+- **🧩 Problemas de la vida real** (`js/problems.js`, `js/problems-data.js`): 12 guided word problems
+  with Venezuelan settings (Metro de Caracas, Mukumbarí, Salto Ángel, béisbol, mangos, Parque Central…)
+  in 5 steps: what is being asked → which data (incl. hidden ones like "se detiene" → v = 0, and unit
+  conversion) → which formula → calculate (typical mistakes detected) → an animation built from the
+  student's numbers with "¿y si…?" sliders. New random values on every try.
+- **👾 Jefe final** per module: a 3-stage mission with 3 lives (ambulance on the Cota Mil, rescue on
+  the Ávila, moving day).
+- **🗓️ Reto del día** on the home page: the date seeds the random generator, so everyone gets the same
+  problem and numbers that day; day streak 🔥.
+- **🔄 Conversor veloz** (`js/convert-game.js`): 60 s unit-conversion mini game.
+- Quizzes explain each **specific mistake** and sometimes ask for a **typed answer** (2 tries).
+- **🏷️ Stickers** (`js/stickers.js`, 18 collectibles), **sound + confetti** with a mute button (`js/fx.js`).
+- **🧪 Laboratorio libre** (`modulos/libre.html`): sandbox with 5 labs and a share link that restores
+  the exact settings.
+- **📊 Mi progreso** (`progreso.html`): printable report with steps, quiz scores, problems, bosses,
+  stickers and the most frequent mistakes by topic; reset button.
+
 A **📏 units selector** in the top bar (`js/units.js`) shows speeds in m/s, km/h or mi/h and masses in
 kg or g everywhere: labs, predictions, quizzes and experiment calculators. Physics always runs in SI;
 when a non-SI unit is chosen, quizzes show a reminder to convert first and explanations show the
@@ -90,7 +108,8 @@ quizzes: finished, any score).
 
 ```
 fisica/
-├── index.html              ← home: route of modules + XP/rank
+├── index.html              ← home: daily challenge, route of modules, XP/rank
+├── progreso.html           ← printable progress report (localStorage)
 ├── css/style.css          ← shared "Brilliant-ish" theme + responsive (laptop + phone)
 ├── js/
 │   ├── progress.js         ← XP, ranks, streaks, one-time badges (localStorage)

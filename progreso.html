@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi progreso — Física Play</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="back-link" href="index.html">← Inicio</a>
+  <a class="xp-pill" href="progreso.html" title="Mi progreso">
+    <span id="rank-emoji">🌱</span>
+    <span><strong id="xp-total">0</strong> XP · <span id="rank-name">Exploradora</span></span>
+  </a>
+</header>
+
+<main class="container report">
+  <section class="module-intro">
+    <h1>📊 Mi progreso</h1>
+    <p>Todo lo que has logrado en Física Play. Se guarda en este navegador (no necesitas cuenta).
+       Puedes imprimirlo o guardarlo como PDF para mostrárselo a tu profe o a tu familia.</p>
+    <p class="report-date" id="report-date"></p>
+  </section>
+
+  <section class="section">
+    <h2>⭐ Resumen</h2>
+    <div class="report-stats" id="stats"></div>
+  </section>
+
+  <section class="section">
+    <h2>📚 Módulos</h2>
+    <div class="report-modules" id="modules"></div>
+  </section>
+
+  <section class="section">
+    <h2>🏷️ Álbum de stickers</h2>
+    <p class="section-sub" id="album-sub"></p>
+    <div class="album" id="album"></div>
+  </section>
+
+  <section class="section">
+    <h2>🎯 Para repasar</h2>
+    <p class="section-sub">Los temas donde más te has equivocado (los errores son parte de aprender: ¡aquí está tu mapa!).</p>
+    <div id="mistakes"></div>
+  </section>
+
+  <div class="btn-row report-actions">
+    <button class="btn btn-primary" id="print">🖨️ Imprimir / guardar PDF</button>
+    <button class="btn btn-ghost" id="reset">🗑️ Borrar mi progreso</button>
+  </div>
+</main>
+
+<footer class="footer">Física Play · 9no grado 🇻🇪</footer>
+
+<script src="js/progress.js"></script>
+<script src="js/predict.js"></script>
+<script src="js/stickers.js"></script>
+<script>
+  const st = Progress.get();
+  const xp = st.xp || 0;
+  const rank = Progress.rank(xp);
+  document.getElementById('report-date').textContent = 'Reporte del ' + new Date().toLocaleDateString('es-VE', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  // Resumen.
+  const stat = (emoji, value, label) => `<div class="report-stat"><span>${emoji}</span><b>${value}</b><small>${label}</small></div>`;
+  document.getElementById('stats').innerHTML = [
+    stat(rank.emoji, xp, `XP · rango ${rank.name}`),
+    stat('🔥', Progress.dailyStreak(), 'días seguidos (reto del día)'),
+    stat('🏷️', `${Stickers.count()}/${STICKERS.length}`, 'stickers'),
+    stat('🔄', st.convBest || 0, 'récord del conversor'),
+  ].join('');
+
+  // Módulos: pasos, quizzes, problemas y jefe.
+  const MODS = [
+    { key: 'mru', name: '🛒 MRU y MRUA', url: 'modulos/mru-mrua.html', quizzes: [['mru', 'Banco de preguntas'], ['mru-formulas', 'Gimnasio de fórmulas']],
+      problems: ['metro', 'teleferico', 'moto', 'salto-angel'] },
+    { key: 'proy', name: '🎯 Proyectiles', url: 'modulos/proyectiles.html', quizzes: [['proy', 'Banco de preguntas'], ['proy-formulas', 'Gimnasio de fórmulas']],
+      problems: ['jonron', 'pitcher', 'platabanda', 'mango'] },
+    { key: 'newton', name: '📦 Leyes de Newton', url: 'modulos/newton.html', quizzes: [['newton1', 'Mini quiz 1ª ley'], ['newton2', 'Mini quiz 2ª ley'], ['newton3', 'Mini quiz 3ª ley'], ['newton-formulas', 'Gimnasio de fórmulas']],
+      problems: ['carretilla', 'parque-central', 'luna', 'escaparate'] },
+  ];
+  const flags = st.flags || {};
+  document.getElementById('modules').innerHTML = MODS.map((m) => {
+    const s = (st.steps || {})[m.key];
+    const done = s ? (s.doneCount ?? s.done.length) : 0;
+    const total = s ? s.total : null;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    const qs = m.quizzes.map(([k, label]) => {
+      const b = Progress.getQuizBest(k);
+      return `<li>${label}: ${b ? `<b>${b.score}/${b.total}</b>` : '<span class="muted">sin jugar</span>'}</li>`;
+    }).join('');
+    const solved = m.problems.filter((id) => flags[`problema:${id}`]).length;
+    const boss = flags[`jefe:${m.key}`];
+    return `
+      <div class="know-card report-module">
+        <h3><a href="${m.url}">${m.name}</a></h3>
+        <div class="xp-bar"><div class="xp-fill" style="width:${pct}%"></div></div>
+        <p class="muted">${total ? `${done} de ${total} pasos del recorrido${done >= total ? ' · ✅ completado' : ''}` : 'Aún no empiezas este módulo'}</p>
+        <ul>${qs}
+          <li>Problemas de la vida real: <b>${solved}/${m.problems.length}</b></li>
+          <li>Jefe final: ${boss ? '🏆 <b>vencido</b>' : '<span class="muted">pendiente</span>'}</li>
+        </ul>
+      </div>`;
+  }).join('');
+
+  // Álbum.
+  const have = st.stickers || {};
+  document.getElementById('album-sub').textContent = `Llevas ${Stickers.count()} de ${STICKERS.length}. Los que faltan dicen cómo conseguirlos.`;
+  document.getElementById('album').innerHTML = STICKERS.map((s) => `
+    <div class="sticker ${have[s.id] ? 'got' : 'locked'}" title="${escapeHtml(s.how)}">
+      <span class="sticker-emoji">${have[s.id] ? s.emoji : '❔'}</span>
+      <b>${escapeHtml(s.name)}</b>
+      <small>${have[s.id] ? 'Conseguido el ' + have[s.id].split('-').reverse().join('/') : escapeHtml(s.how)}</small>
+    </div>`).join('');
+
+  // Errores por tema.
+  const NAMES = { mru: 'MRU y MRUA', proy: 'Proyectiles', newton: 'Newton', problemas: 'Problemas', jefe: 'Jefes' };
+  const mistakes = Object.entries(st.mistakes || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  document.getElementById('mistakes').innerHTML = mistakes.length
+    ? `<ol class="mistake-list">${mistakes.map(([k, n]) => {
+        const [mod, topic] = k.split('|');
+        return `<li><b>${escapeHtml(topic)}</b> <span class="muted">· ${NAMES[mod] || mod}</span> <span class="mistake-count">${n} ${n === 1 ? 'error' : 'errores'}</span></li>`;
+      }).join('')}</ol>`
+    : '<p class="muted">Todavía no hay errores registrados. ¡Juega los quizzes y los problemas!</p>';
+
+  document.getElementById('print').addEventListener('click', () => window.print());
+  document.getElementById('reset').addEventListener('click', () => {
+    if (confirm('¿Seguro que quieres borrar TODO tu progreso (XP, stickers, pasos, puntajes)? No se puede deshacer.')) {
+      localStorage.removeItem(Progress.KEY);
+      location.reload();
+    }
+  });
+</script>
+</body>
+</html>
