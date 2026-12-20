@@ -236,6 +236,7 @@ class Quiz {
     else if (pct >= 70) { emoji = '🚀'; msg = '¡Muy bien! Casi perfecto. Repasa las que fallaste.'; }
     else if (pct >= 50) { emoji = '📐'; msg = 'Vas por buen camino. Vuelve a los simuladores y reintenta.'; }
     const record = Progress.setQuizBest(this.key, this.score, total);
+    if (this.onDone) this.onDone(this.score, total);
     this.el.innerHTML = `
       <div class="quiz-summary">
         <div class="big">${emoji}</div>

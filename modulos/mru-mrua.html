@@ -15,7 +15,7 @@
   </div>
 </header>
 
-<main class="container">
+<main class="container with-steps">
   <section class="module-intro">
     <h1>🛒 MRU y MRUA</h1>
     <p>Dos laboratorios, dos predicciones y un estacionamiento imposible. La regla de oro:
@@ -28,13 +28,8 @@
     </div>
   </section>
 
-  <section class="section">
-    <h2>🧮 Fórmulas listas</h2>
-    <p class="section-sub">Estas son las fórmulas del módulo. <strong>Toca cualquier letra</strong> para verla despejada de esa variable.</p>
-    <div class="know-grid" id="formulas"></div>
-  </section>
-
-  <section class="section">
+  <div id="steps">
+  <section class="section" data-step="esencial" data-title="Lo que necesitas saber" data-icon="📖" data-kind="read">
     <h2>📖 Lo que necesitas saber</h2>
     <p class="section-sub">Léelo rápido y ve a jugar. Esto es lo esencial del módulo.</p>
     <div class="know-grid">
@@ -65,7 +60,16 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="formulas" data-title="Fórmulas listas" data-icon="🧮" data-kind="read" data-always>
+    <h2>🧮 Fórmulas listas</h2>
+    <p class="section-sub">Estas son las fórmulas del módulo (este paso siempre está abierto para consultarlo). <strong>Toca cualquier letra</strong> para verla despejada de esa variable.</p>
+    <div class="know-grid" id="formulas"></div>
+  </section>
+
+
+
+
+  <section class="section" data-step="lab1" data-title="Laboratorio 1 · MRU" data-icon="🧪" data-kind="task" data-need="Responde la predicción y deja correr el carrito hasta los 6 s.">
     <h2>🧪 Laboratorio 1 · Carrito en MRU</h2>
     <p class="section-sub">Mueve los controles, pero antes de iniciar: predice dónde estará.</p>
 
@@ -107,7 +111,7 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="lab2" data-title="Laboratorio 2 · MRUA" data-icon="🧪" data-kind="task" data-need="Responde la predicción y deja correr el carrito hasta los 4 s.">
     <h2>🧪 Laboratorio 2 · Carrito con aceleración (MRUA)</h2>
     <p class="section-sub">Ahora el carrito puede apurar o frenar. ¿Qué marcará su velocímetro a los 4 s?</p>
 
@@ -153,7 +157,7 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="reto" data-title="Reto · Estaciona" data-icon="🅿️" data-kind="task" data-need="Estaciona en la bandera (o haz 3 intentos).">
     <h2>🅿️ Reto · Estaciona el carrito</h2>
     <p class="section-sub">El carrito parte de x = 0 con velocidad constante. La bandera es tu meta.</p>
     <div class="challenge-card">
@@ -184,7 +188,7 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="choque" data-title="Laboratorio 3 · Evita el choque" data-icon="🚗" data-kind="task" data-need="Responde la predicción y haz una corrida completa.">
     <h2>🚗 Laboratorio 3 · Evita el choque</h2>
     <p class="section-sub">El carro <strong style="color:#0891b2">A</strong> va tranquilo adelante. Tú controlas el carro
        <strong style="color:#7c3aed">B</strong>: dale velocidad… y frena a tiempo. ¿Podrás detenerte justo antes de tocarlo?</p>
@@ -229,17 +233,18 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="gimnasio" data-title="Gimnasio de fórmulas" data-icon="🏋️" data-kind="task" data-need="Termina el gimnasio (cualquier puntaje vale).">
     <h2>🧮 Gimnasio de fórmulas</h2>
     <p class="section-sub">Entrena el músculo de despejar: ordena la fórmula, deduce el dato que falta. +10 XP por acierto al primer intento.</p>
     <div class="quiz-card" id="fquiz"></div>
   </section>
 
-  <section class="section">
+  <section class="section" data-step="quiz" data-title="Banco de preguntas" data-icon="🧠" data-kind="task" data-need="Termina las 12 preguntas (cualquier puntaje vale).">
     <h2>🧠 Banco de preguntas</h2>
     <p class="section-sub">12 preguntas que ponen a prueba tu lógica. +10 XP por acierto al primer intento, +5 extra si llevas racha de 3 o más.</p>
     <div class="quiz-card" id="quiz"></div>
   </section>
+  </div>
 </main>
 
 <footer class="footer">Física Play · 9no grado 🇻🇪 · Funciona sin internet</footer>
@@ -251,6 +256,7 @@
 <script src="../js/sim.js"></script>
 <script src="../js/collide.js"></script>
 <script src="../js/quiz.js"></script>
+<script src="../js/stepper.js"></script>
 <script>
   document.querySelectorAll('input[type="range"]').forEach((el) => {
     const out = document.getElementById('out-' + el.id);
@@ -271,8 +277,11 @@
     tOut: 'm1-t', xOut: 'm1-x', vOut: 'm1-v-out',
     playBtn: 'm1-play', resetBtn: 'm1-reset', tMax: 20,
     // Compara con la predicción 1: posición a los 6 s.
-    watchT: 6, onWatch: (x) => pred1.report(x),
-    onFinish: (x, t) => { if (t < 6) pred1.report('El carrito salió de la pista antes de los 6 s, así que no llegó a medirse.'); },
+    watchT: 6, onWatch: (x) => { pred1.report(x); stepper.complete('lab1'); },
+    onFinish: (x, t) => {
+      if (t < 6) pred1.report('El carrito salió de la pista antes de los 6 s, así que no llegó a medirse.');
+      stepper.complete('lab1');
+    },
   });
 
   const sim2 = new Playground({
@@ -280,8 +289,11 @@
     tOut: 'm2-t', xOut: 'm2-x', vOut: 'm2-v-out', aOut: 'm2-a-out',
     playBtn: 'm2-play', resetBtn: 'm2-reset', tMax: 12,
     // Compara con la predicción 2: velocidad a los 4 s.
-    watchT: 4, onWatch: (x, v) => pred2.report(v),
-    onFinish: (x, t) => { if (t < 4) pred2.report('El carrito salió de la pista antes de los 4 s, así que no llegó a medirse.'); },
+    watchT: 4, onWatch: (x, v) => { pred2.report(v); stepper.complete('lab2'); },
+    onFinish: (x, t) => {
+      if (t < 4) pred2.report('El carrito salió de la pista antes de los 4 s, así que no llegó a medirse.');
+      stepper.complete('lab2');
+    },
   });
 
   // Los laboratorios quedan bloqueados (sliders incluidos) hasta responder su predicción.
@@ -315,6 +327,7 @@
     goal: reto.goal, ghost: null,
     onFinish: (x) => {
       if (Math.abs(x - reto.goal) <= 1.5) {
+        stepper.complete('reto');
         if (!reto.paid) {
           reto.paid = true;
           Progress.setFlag('reto1');
@@ -325,6 +338,8 @@
         return;
       }
       reto.misses++;
+      // Con 3 intentos ya se puede seguir: nadie se queda atascado en un reto.
+      if (reto.misses >= 3) stepper.complete('reto');
       // Tras el primer fallo, aparece el carrito fantasma como pista.
       sim3.opts.ghost = { t: reto.T };
       sim3.draw();
@@ -347,8 +362,9 @@
     playBtn: 'm4-play', resetBtn: 'm4-reset', tMax: 12,
     xA0: reto4.xA0, vA: reto4.vA,
     // Compara con la predicción 3: distancia de frenado de B.
-    onStop: (d) => pred4.report(d),
+    onStop: (d) => { pred4.report(d); stepper.complete('choque'); },
     onFinish: (result, hist) => {
+      stepper.complete('choque');
       if (!sim4._stopped) {
         pred4.report(result === 'crash'
           ? '💥 B chocó antes de detenerse, así que no alcanzó a recorrer su distancia de frenado.'
@@ -475,7 +491,12 @@
   quiz.render();
 
   const fquiz = new Quiz(document.getElementById('fquiz'), MRU_FORMULA_QUESTIONS, 'mru-formulas');
+  fquiz.onDone = () => stepper.complete('gimnasio');
   fquiz.render();
+  quiz.onDone = () => stepper.complete('quiz');
+
+  // Recorrido paso a paso (al final, para que los canvas se ajusten al mostrar cada paso).
+  const stepper = Stepper.mount({ module: 'mru', root: document.getElementById('steps') });
 </script>
 </body>
 </html>

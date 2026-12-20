@@ -92,16 +92,28 @@
   document.getElementById('xp-next').textContent = next
     ? `Siguiente rango: ${next.name} (${next.min} XP)`
     : '¡Rango máximo alcanzado!';
+  // Avance del recorrido paso a paso (por ahora solo MRU lo tiene).
+  const steps = Progress.get().steps || {};
+  const stepText = (mod) => {
+    const st = steps[mod];
+    if (!st || !st.total) return '';
+    const done = st.doneCount ?? st.done.length;
+    return done >= st.total ? '✓ Completado' : `${done} de ${st.total} pasos`;
+  };
   // Mejor puntaje del banco de preguntas de cada módulo (Newton suma sus tres mini quizzes).
   const MODULE_QUIZZES = { mru: ['mru'], proy: ['proy'], newton: ['newton1', 'newton2', 'newton3'] };
   Object.entries(MODULE_QUIZZES).forEach(([mod, keys]) => {
     const bests = keys.map((k) => Progress.getQuizBest(k)).filter(Boolean);
-    if (!bests.length) return;
+    const el = document.querySelector(`[data-module="${mod}"]`);
+    const progress = stepText(mod);
+    if (!bests.length) {
+      if (progress) { el.textContent = progress + ' →'; el.classList.toggle('done', progress.startsWith('✓')); }
+      return;
+    }
     const score = bests.reduce((n, b) => n + b.score, 0);
     const total = bests.reduce((n, b) => n + b.total, 0);
-    const el = document.querySelector(`[data-module="${mod}"]`);
     const partial = bests.length < keys.length ? ` · ${bests.length}/${keys.length} quizzes` : '';
-    el.textContent = `Mejor puntaje: ${score}/${total}${partial}`;
+    el.textContent = (progress ? progress + ' · ' : '') + `Mejor puntaje: ${score}/${total}${partial}`;
     el.classList.add('done');
   });
 </script>
