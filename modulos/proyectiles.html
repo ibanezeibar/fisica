@@ -19,7 +19,7 @@
   <section class="module-intro">
     <h1>🎯 Lanzamiento de proyectiles</h1>
     <p>Un cañón, un ángulo y la gravedad. El truco: el tiro se descompone en dos movimientos simples.
-       Mueve el cañón y descubre el ángulo perfecto.</p>
+       Suelta pelotas, mueve el cañón, descubre el ángulo perfecto y prueba con experimentos en casa.</p>
     <div class="chips">
       <span class="chip">Tiro oblicuo</span>
       <span class="chip">Composición de movimientos</span>
@@ -61,6 +61,50 @@
     <h2>🧮 Fórmulas listas</h2>
     <p class="section-sub">El tiro se analiza en dos partes. <strong>Toca cualquier letra</strong> para ver la fórmula despejada de esa variable (este paso siempre está abierto para consultarlo).</p>
     <div class="know-grid" id="formulas"></div>
+  </section>
+
+  <section class="section" data-step="juntas" data-title="Lab · Caen juntas" data-icon="🎱" data-kind="task" data-need="Responde la predicción y suelta las pelotas una vez.">
+    <h2>🎱 Laboratorio · Caen juntas</h2>
+    <p class="section-sub">Desde el borde de una mesa, la pelota <strong style="color:#0891b2">A</strong> se suelta y la
+       <strong style="color:#b45309">B</strong> sale disparada en horizontal. ¿Cuál llega primero al suelo?</p>
+
+    <div class="predict">
+      <h4>🔮 Predicción</h4>
+      <p id="pj-text"></p>
+      <div class="options" id="pj-options"></div>
+      <div class="feedback" id="pj-feedback"></div>
+    </div>
+    <div class="lock-banner show" id="pj-lock">🔒 Responde la predicción para desbloquear el laboratorio.</div>
+
+    <div class="sim-card">
+      <div class="sim-layout">
+        <div class="controls">
+          <h4>Controles</h4>
+          <div class="slider-row">
+            <label>Altura h <output id="out-jh">1,25 m</output></label>
+            <input type="range" id="jh" min="0.5" max="5" step="0.25" value="1.25">
+          </div>
+          <div class="slider-row">
+            <label>Velocidad de B <output id="out-jv">2 m/s</output></label>
+            <input type="range" id="jv" min="0.5" max="6" step="0.25" value="2">
+          </div>
+          <p class="hint-mini">Prueba con B muy rápida o muy lenta: ¿cambia el tiempo de caída?</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="j-play" disabled>▶ Soltar</button>
+            <button class="btn btn-ghost" id="j-reset">Reiniciar</button>
+          </div>
+        </div>
+        <div>
+          <canvas id="jcanvas" role="img" aria-label="Animación en cámara lenta: una pelota cae recta y otra sale en horizontal desde una mesa; puntos cada 0,1 segundos."></canvas>
+          <div class="readouts">
+            <div class="readout"><b>TIEMPO</b><span id="j-t">0,0 s</span></div>
+            <div class="readout"><b>ALTURA A</b><span id="j-ya">—</span></div>
+            <div class="readout"><b>ALTURA B</b><span id="j-yb">—</span></div>
+            <div class="readout"><b>AVANCE DE B</b><span id="j-x">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="section" data-step="canon" data-title="Laboratorio · El cañón" data-icon="🧪" data-kind="task" data-need="Responde la predicción y dispara una vez.">
@@ -153,6 +197,13 @@
     </div>
   </section>
 
+  <section class="section" data-step="casa" data-title="Experimentos en casa" data-icon="🏠" data-kind="read">
+    <h2>🏠 Experimentos en casa</h2>
+    <p class="section-sub">Tiros, caídas y ángulos con una canica, monedas, una liga y tu teléfono.
+       Escribe tus mediciones y la calculadora hace las cuentas.</p>
+    <div class="know-grid" id="experiments"></div>
+  </section>
+
   <section class="section" data-step="gimnasio" data-title="Gimnasio de fórmulas" data-icon="🏋️" data-kind="task" data-need="Termina el gimnasio (cualquier puntaje vale).">
     <h2>🧮 Gimnasio de fórmulas</h2>
     <p class="section-sub">Despeja y deduce el dato que falta, incluso en planetas raros. +10 XP por acierto al primer intento.</p>
@@ -176,16 +227,19 @@
 <script src="../js/formulas.js"></script>
 <script src="../js/formulas-data.js"></script>
 <script src="../js/projectile.js"></script>
+<script src="../js/twoballs.js"></script>
+<script src="../js/experiments.js"></script>
+<script src="../js/experiments-data.js"></script>
 <script src="../js/quiz.js"></script>
 <script src="../js/stepper.js"></script>
 <script>
   document.querySelectorAll('input[type="range"]').forEach((el) => {
     const out = document.getElementById('out-' + el.id);
     if (!out) return;
-    const unit = (el.id === 'pa' || el.id === 'ra') ? '°' : (el.id === 'pv' || el.id === 'rv') ? 'speed' : el.id === 'py' ? 'm' : 'm/s²';
+    const unit = (el.id === 'pa' || el.id === 'ra') ? '°' : (el.id === 'pv' || el.id === 'rv' || el.id === 'jv') ? 'speed' : (el.id === 'py' || el.id === 'jh') ? 'm' : 'm/s²';
     const upd = () => {
       const v = parseFloat(el.value);
-      out.textContent = unit === 'speed' ? Units.speed(v) : fmtTick(v) + (unit === '°' ? '°' : ' ' + unit);
+      out.textContent = unit === 'speed' ? Units.speed(v) : fmtNum(v) + (unit === '°' ? '°' : ' ' + unit);
     };
     el.addEventListener('input', upd);
     Units.watch(upd);
@@ -308,6 +362,34 @@
   rIdealToggle.addEventListener('change', () => showIdeal(rIdealToggle.checked));
   window.addEventListener('unitschange', () => showIdeal(rIdealToggle.checked));
   nuevoBlanco();
+
+  // ---------- Caen juntas ----------
+  const jsim = new TwoBallsSim({
+    canvas: 'jcanvas', h: 'jh', v: 'jv', playBtn: 'j-play', resetBtn: 'j-reset',
+    tOut: 'j-t', yAOut: 'j-ya', yBOut: 'j-yb', xOut: 'j-x',
+    onFinish: (t, x) => {
+      stepper.complete('juntas');
+      predJ.report(t);
+      if (Progress.setFlag('juntas1')) Progress.addXp(10, '🎱 ¡Juntas! La caída no depende de lo horizontal. +10 XP');
+      else Progress.toast(`🎱 Juntas otra vez: ${fmtTick(t)} s, aunque B avanzó ${fmtTick(x)} m`);
+    },
+  });
+  jsim.lock();
+  const predJ = setupPredict({
+    unit: 's',
+    textId: 'pj-text', optionsId: 'pj-options', feedbackId: 'pj-feedback', lockId: 'pj-lock',
+    range: [0, 3],
+    distractors: [0.2, -0.2, 0.3],
+    state: () => document.getElementById('jh').value, // solo la altura cambia el tiempo
+    text: () => 'Desde una mesa de 1,25 m, B sale en horizontal a 2 m/s. ¿Cuánto tarda B en llegar al suelo? (usa g = 10 m/s²)',
+    correct: () => Math.sqrt((2 * 1.25) / 10),
+    options: () => [{ v: 0.5 }, { v: 0.25 }, { v: 1 }, { v: 0.8 }],
+    explain: () => 't = √(2h ÷ g) = √(2·1,25 ÷ 10) = √0,25 = 0,5 s. ¡Lo mismo que A, que solo se suelta! La velocidad horizontal no cambia el tiempo de caída.',
+    hint: () => 'Lo vertical de B es una caída libre que empieza en reposo (su velocidad es solo horizontal). ¿Importa entonces que avance?',
+    unlock: () => jsim.unlock(),
+  });
+
+  mountExperiments('experiments', PROY_EXPERIMENTS);
 
   mountFormulas('formulas', PROY_FORMULAS);
 

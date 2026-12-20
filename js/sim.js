@@ -108,7 +108,7 @@ class Playground {
 
   frame(now) {
     if (!this.running) return;
-    const dt = Math.min((now - this.lastFrame) / 1000, 0.05);
+    const dt = Math.max(0, Math.min((now - this.lastFrame) / 1000, 0.05));
     this.lastFrame = now;
     this.t += dt;
     this.x = this.posAt(this.t);

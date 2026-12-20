@@ -116,7 +116,7 @@ class NewtonSim {
   frame(now) {
     if (!this.running) return;
     const c = this.calc();
-    const dt = Math.min((now - this.lastFrame) / 1000, 0.05);
+    const dt = Math.max(0, Math.min((now - this.lastFrame) / 1000, 0.05));
     this.lastFrame = now;
     this.t += dt;
     const v0 = c.v0 || 0;
@@ -441,7 +441,7 @@ class RecoilSim {
 
   frame(now) {
     if (!this.running) return;
-    const dt = Math.min((now - this.lastFrame) / 1000, 0.05);
+    const dt = Math.max(0, Math.min((now - this.lastFrame) / 1000, 0.05));
     this.lastFrame = now;
     this.t += dt;
     const c = this.calc();

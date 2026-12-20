@@ -87,7 +87,7 @@ class ProjectileSim {
 
   frame(now) {
     if (!this.running) return;
-    const dt = Math.min((now - this.lastFrame) / 1000, 0.05) * this.speed();
+    const dt = Math.max(0, Math.min((now - this.lastFrame) / 1000, 0.05)) * this.speed();
     this.lastFrame = now;
     this.t += dt;
     let x = this.reachX(this.t);

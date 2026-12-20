@@ -15,6 +15,12 @@ function fmtTick(v) {
   return (r % 1 === 0 ? String(r) : r.toFixed(1)).replace('.', ',').replace('-', '−');
 }
 
+// Valores exactos (sliders, datos de un reto): hasta 2 decimales, sin ceros de más. 1.25 → "1,25"
+function fmtNum(v) {
+  const r = Math.round(v * 100) / 100 || 0;
+  return String(r).replace('.', ',').replace('-', '−');
+}
+
 function fmt(v, unit) {
   const r = Math.round(v * 10) / 10 || 0;
   return r.toFixed(1).replace('.', ',').replace('-', '−') + ' ' + unit;

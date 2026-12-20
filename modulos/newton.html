@@ -235,6 +235,54 @@
     </div>
   </section>
 
+  <section class="section" data-step="ascensor" data-title="2ª ley · El ascensor" data-icon="🛗" data-kind="task" data-need="Responde la predicción y haz un viaje completo.">
+    <h2>🛗 Laboratorio · La báscula en el ascensor</h2>
+    <p class="section-sub">Una báscula no mide tu masa: mide con cuánta fuerza te empuja hacia arriba (la normal N).
+       Si el ascensor acelera, la 2ª ley dice N − m·g = m·a. ¿Te sientes más pesada o más liviana?</p>
+
+    <div class="predict">
+      <h4>🔮 Predicción</h4>
+      <p id="pe-text"></p>
+      <div class="options" id="pe-options"></div>
+      <div class="feedback" id="pe-feedback"></div>
+    </div>
+    <div class="lock-banner show" id="pe-lock">🔒 Responde la predicción para desbloquear el laboratorio.</div>
+
+    <div class="sim-card">
+      <div class="sim-layout">
+        <div class="controls">
+          <h4>Controles</h4>
+          <div class="radio-row" role="radiogroup" aria-label="Sentido del viaje">
+            <label><input type="radio" name="el-dir" value="up" checked> ⬆️ Subir</label>
+            <label><input type="radio" name="el-dir" value="down"> ⬇️ Bajar</label>
+          </div>
+          <div class="slider-row">
+            <label>Masa m <output id="out-el-m">50 kg</output></label>
+            <input type="range" id="el-m" min="30" max="100" step="1" value="50">
+          </div>
+          <div class="slider-row">
+            <label>Aceleración del ascensor <output id="out-el-a">2 m/s²</output></label>
+            <input type="range" id="el-a" min="0.5" max="4" step="0.5" value="2">
+          </div>
+          <p class="hint-mini">Un ascensor real acelera ≈ 0,5–1,5 m/s². ¡Mídelo con tu teléfono en "Experimentos en casa"!</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="el-play" disabled>▶ Iniciar viaje</button>
+            <button class="btn btn-ghost" id="el-reset">Reiniciar</button>
+          </div>
+        </div>
+        <div>
+          <canvas id="el-canvas" role="img" aria-label="Animación: persona sobre una báscula dentro de un ascensor y gráfica de lo que marca la báscula contra el tiempo."></canvas>
+          <div class="readouts">
+            <div class="readout"><b>FASE</b><span id="el-phase">quieto</span></div>
+            <div class="readout"><b>ACELERACIÓN</b><span id="el-aout">0 m/s²</span></div>
+            <div class="readout"><b>NORMAL N</b><span id="el-n">—</span></div>
+            <div class="readout"><b>LA BÁSCULA MARCA</b><span id="el-kg">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section" data-step="precision" data-title="2ª ley · Empuje de precisión" data-icon="🎯" data-kind="task" data-need="Logra la aceleración meta (o haz 3 intentos).">
     <h2>🎯 Reto · Empuje de precisión</h2>
     <p class="section-sub">Te daremos un bloque, una fricción y una aceleración meta. Encuentra la fuerza exacta.</p>
@@ -350,6 +398,13 @@
     <div class="quiz-card" id="quiz3"></div>
   </section>
 
+  <section class="section" data-step="casa" data-title="Experimentos en casa" data-icon="🏠" data-kind="read">
+    <h2>🏠 Experimentos en casa</h2>
+    <p class="section-sub">Las tres leyes con un vaso, un libro, un globo y tu teléfono (la app gratis phyphox convierte su
+       sensor en un acelerómetro). Escribe tus mediciones y la calculadora hace las cuentas.</p>
+    <div class="know-grid" id="experiments"></div>
+  </section>
+
   <section class="section" data-step="gimnasio" data-title="Gimnasio de fórmulas" data-icon="🏋️" data-kind="task" data-need="Termina el gimnasio (cualquier puntaje vale).">
     <h2>🧮 Gimnasio de fórmulas</h2>
     <p class="section-sub">Despeja F, m, a, μ y descubre por qué la fuerza justa es tan traicionera. +10 XP por acierto.</p>
@@ -367,11 +422,14 @@
 <script src="../js/formulas.js"></script>
 <script src="../js/formulas-data.js"></script>
 <script src="../js/newton.js"></script>
+<script src="../js/elevator.js"></script>
+<script src="../js/experiments.js"></script>
+<script src="../js/experiments-data.js"></script>
 <script src="../js/quiz.js"></script>
 <script src="../js/stepper.js"></script>
 <script>
   // Masas y velocidades se muestran en la unidad elegida arriba (📏); el resto, en SI.
-  const UNITS = { m: 'mass', m1: 'mass', m2: 'mass', v0: 'speed', f: ' N', f1: ' N', fr: ' N', fl: ' N', mu: '', th: '°' };
+  const UNITS = { m: 'mass', m1: 'mass', m2: 'mass', v0: 'speed', f: ' N', f1: ' N', fr: ' N', fl: ' N', mu: '', th: '°', a: ' m/s²' };
   document.querySelectorAll('input[type="range"]').forEach((el) => {
     const out = document.getElementById('out-' + el.id);
     if (!out) return;
@@ -379,7 +437,7 @@
     const unit = UNITS[key] || '';
     const upd = () => {
       const v = parseFloat(el.value);
-      out.textContent = unit === 'mass' ? Units.mass(v) : unit === 'speed' ? Units.speed(v) : fmtTick(v) + unit;
+      out.textContent = unit === 'mass' ? Units.mass(v) : unit === 'speed' ? Units.speed(v) : fmtNum(v) + unit;
     };
     el.addEventListener('input', upd);
     Units.watch(upd);
@@ -528,6 +586,8 @@
   n3mu.type = 'range';
   n3mu.id = 'n3-mu3';
   n3mu.value = '0.3';
+  // Sin step="any", un input range redondea a enteros (μ = 0,25 se volvía 0 y el reto ignoraba la fricción).
+  [n3m, n3mu].forEach((el) => { el.min = '0'; el.max = '100'; el.step = 'any'; });
   const hiddenWrap = document.createElement('div');
   hiddenWrap.style.display = 'none';
   hiddenWrap.appendChild(n3m);
@@ -587,10 +647,10 @@
     n3m.value = ret3.m;
     n3mu.value = ret3.mu;
     document.getElementById('n3-m-out').textContent = Units.mass(ret3.m);
-    document.getElementById('n3-mu-out').textContent = fmtTick(ret3.mu);
-    document.getElementById('n3-target-out').textContent = 'a = ' + fmtTick(ret3.target) + ' m/s²';
+    document.getElementById('n3-mu-out').textContent = fmtNum(ret3.mu);
+    document.getElementById('n3-target-out').textContent = 'a = ' + fmtNum(ret3.target) + ' m/s²';
     document.getElementById('reto-goal').textContent =
-      `🎯 Logra una aceleración de EXACTAMENTE ${fmtTick(ret3.target)} m/s² con este bloque de ${fmtTick(ret3.m)} kg (μ = ${fmtTick(ret3.mu)}).`;
+      `🎯 Logra una aceleración de EXACTAMENTE ${fmtNum(ret3.target)} m/s² con este bloque de ${Units.mass(ret3.m)} (μ = ${fmtNum(ret3.mu)}).`;
     result3.textContent = '—';
     result3.style.color = '';
     ret3.paid = false;
@@ -647,6 +707,35 @@
     hint: () => 'La fuerza del resorte es igual para ambos (¡3ª ley!). Solo divide esa fuerza entre la masa del bloque 2.',
     unlock: () => labRc.unlock(),
   });
+
+  // ---------- El ascensor ----------
+  const elev = new ElevatorSim({
+    canvas: 'el-canvas', m: 'el-m', a: 'el-a', dirName: 'el-dir',
+    playBtn: 'el-play', resetBtn: 'el-reset',
+    phaseOut: 'el-phase', aOut: 'el-aout', nOut: 'el-n', kgOut: 'el-kg',
+    onAccelPhase: (N) => predE.report(N),
+    onFinish: (r) => {
+      stepper.complete('ascensor');
+      Progress.toast(`🛗 Quieto: ${fmtTick(r.N0)} N · arrancando: ${fmtTick(r.Nstart)} N · frenando: ${fmtTick(r.Nstop)} N. ¡Tu masa nunca cambió!`);
+      if (Progress.setFlag('ascensor1')) setTimeout(() => Progress.addXp(10, '🛗 ¡Viaje completo! +10 XP'), 2500);
+    },
+  });
+  elev.lock();
+  const predE = setupPredict({
+    unit: 'N',
+    textId: 'pe-text', optionsId: 'pe-options', feedbackId: 'pe-feedback', lockId: 'pe-lock',
+    range: [0, 2000],
+    distractors: [50, -50, 200],
+    state: () => ['el-m', 'el-a'].map((id) => document.getElementById(id).value).join('|') + '|' + document.querySelector('input[name="el-dir"]:checked').value,
+    text: () => 'Una persona de 50 kg está sobre una báscula en un ascensor que ARRANCA hacia arriba con a = 2 m/s². ¿Cuántos newtons marca la báscula mientras acelera? (N = m·(g + a), usa g = 10 m/s²)',
+    correct: () => 50 * (10 + 2),
+    options: () => [{ v: 600 }, { v: 500 }, { v: 400 }, { v: 100 }],
+    explain: () => 'N = 50·(10 + 2) = 600 N: la báscula marca como si tuviera 60 kg. El piso tiene que empujarla MÁS que su peso para acelerarla hacia arriba. Al frenar pasa lo contrario: 400 N.',
+    hint: () => 'Si el ascensor acelera hacia arriba, el piso debe empujar más que el peso (m·g = 500 N). ¿Cuánto más? m·a.',
+    unlock: () => elev.unlock(),
+  });
+
+  mountExperiments('experiments', NEWTON_EXPERIMENTS);
 
   const quiz1 = new Quiz(document.getElementById('quiz1'), NEWTON_Q1, 'newton1');
   quiz1.render();

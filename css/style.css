@@ -506,6 +506,31 @@ input[type="range"]:disabled { cursor: not-allowed; opacity: 0.5; }
 }
 .xp-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* ---------- Experimentos en casa (js/experiments.js) ---------- */
+.exp-card h3 { font-size: 18px; }
+.exp-meta { font-size: 13px !important; font-weight: 600; color: var(--accent-ink) !important; margin: 0 0 6px !important; }
+.exp-card details { margin: 6px 0 10px; }
+.exp-card summary { cursor: pointer; font-weight: 700; color: var(--accent-ink); padding: 6px 0; }
+.exp-card ul, .exp-card ol { margin: 4px 0 8px; padding-left: 20px; color: var(--muted); font-size: 14.5px; }
+.exp-card li { margin-bottom: 4px; }
+.exp-label { font-weight: 700; color: var(--ink) !important; margin: 8px 0 2px !important; font-size: 14px !important; }
+.exp-safety { background: var(--amber-soft); color: #92500a !important; border-radius: 10px; padding: 8px 10px; font-size: 13.5px !important; }
+.exp-calc { background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+.exp-inputs { display: grid; gap: 8px; }
+.exp-inputs label { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.exp-field { display: flex; align-items: center; gap: 6px; }
+.exp-inputs input { width: 92px; font: inherit; font-size: 14px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.exp-unit { width: 54px; font-size: 13px; color: var(--muted); }
+.exp-result { margin: 10px 0 0 !important; font-size: 14px !important; color: var(--muted) !important; }
+.exp-result.ok { color: var(--ink) !important; }
+.exp-expect { font-size: 14px !important; margin: 8px 0 0 !important; }
+
+/* Grupo de opciones (radio) dentro de los controles de un laboratorio. */
+.radio-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; font-size: 14px; font-weight: 600; }
+.radio-row label { display: flex; align-items: center; gap: 6px; background: #eef0f5; border-radius: 10px; padding: 6px 10px; cursor: pointer; }
+.hint-mini { color: var(--muted); font-size: 12px; margin: -8px 0 12px; }
+.big-catch { font-size: 18px; padding: 14px 22px; }
+
 /* ---------- Recorrido paso a paso (js/stepper.js) ---------- */
 .container.with-steps { max-width: 1280px; }
 .step-layout {

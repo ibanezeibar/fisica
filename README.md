@@ -41,9 +41,16 @@ dotted arc, live acceleration) only appear after a first miss.
 
 | # | Module | File | Labs / features |
 |---|--------|------|-----------------|
-| 01 | 🛒 **MRU y MRUA** | `modulos/mru-mrua.html` | Lab 1 MRU (graph x–t/v–t) · Lab 2 MRUA · 🚗 **collision-prevention** (two cars, brake in time) · 🅿️ parking challenge · formula gym · 12 Q |
-| 02 | 🎯 **Lanzamiento de proyectiles** | `modulos/proyectiles.html` | 2D cannon (v₀, angle, height, **gravity** — Earth/Moon/Jupiter) with ghost trajectory · 🏆 hit-the-target challenge · formula gym · 8 Q |
-| 03 | 📦 **Leyes de Newton** | `modulos/newton.html` | **3 sections, one per law**: 1ª inercia (tira-y-afloja + quiz), 2ª F=ma (bloque + plano inclinado + precision challenge + quiz), 3ª acción-reacción (resorte/recoil + quiz) · formula gym |
+| 01 | 🛒 **MRU y MRUA** | `modulos/mru-mrua.html` | Lab 1 MRU (graph x–t/v–t) · Lab 2 MRUA · 🅿️ parking challenge · ⏱ **catch-the-ruler reaction time** · 🚦 **stop in time** (red light or wall: reaction + braking distance, v–t areas) · 🚗 avoid the crash (two cars) · 🔀 **intersection** (time windows) · 🏠 4 home experiments · formula gym · 12 Q |
+| 02 | 🎯 **Lanzamiento de proyectiles** | `modulos/proyectiles.html` | 🎱 **fall together** (dropped vs. launched ball, strobe) · 2D cannon (v₀, angle, height, **gravity** — Earth/Moon/Jupiter) · 🏆 hit-the-target challenge · 🏠 4 home experiments · formula gym · 8 Q |
+| 03 | 📦 **Leyes de Newton** | `modulos/newton.html` | **Grouped by law**: 1ª inercia (tira-y-afloja with v₀ + quiz), 2ª F=ma (bloque + plano inclinado + 🛗 **elevator scale** + precision challenge + quiz), 3ª acción-reacción (resorte + quiz) · 🏠 4 home experiments · formula gym |
+
+Every module also has **🏠 Experimentos en casa**: experiments with a ruler, books, a tape measure and the
+phone (stopwatch, slow-motion camera, the free *phyphox* sensor app), each with a small calculator for
+the student's own measurements (`js/experiments.js` + `js/experiments-data.js`).
+
+A **📏 units selector** in the top bar (`js/units.js`) shows lab speeds in m/s, km/h or mi/h and masses
+in kg or g. Physics always runs in SI; predictions, formulas and quizzes stay in SI.
 
 > These map to the Venezuelan "Ciencias Físicas / Mecánica" curriculum (movimiento rectilíneo,
 > proyectiles, leyes de Newton). Cross-check wording against the official MPPE / Colección
@@ -77,7 +84,15 @@ fisica/
 │   ├── sim.js              ← Playground: 1D cart + live x–t and v–t graphs
 │   ├── collide.js          ← CollisionSim: two cars, avoid the crash
 │   ├── projectile.js       ← ProjectileSim: 2D cannon, ghost arc, target
-│   └── newton.js           ← NewtonSim (horizontal / balance / incline) + RecoilSim
+│   ├── newton.js           ← NewtonSim (horizontal / balance / incline) + RecoilSim
+│   ├── reaction.js         ← ReactionSim: catch the falling ruler (reaction time)
+│   ├── stopping.js         ← StopSim: reaction + braking distance before a red light / wall
+│   ├── intersection.js     ← IntersectionSim: two cars at a crossing, occupancy time windows
+│   ├── twoballs.js         ← TwoBallsSim: dropped vs. horizontally launched ball
+│   ├── elevator.js         ← ElevatorSim: bathroom scale in an accelerating elevator
+│   ├── experiments.js      ← home-experiment cards with measurement calculators
+│   ├── experiments-data.js ← MRU_EXPERIMENTS, PROY_EXPERIMENTS, NEWTON_EXPERIMENTS
+│   └── units.js            ← display units (m/s · km/h · mi/h, kg · g)
 ├── modulos/
 │   ├── mru-mrua.html
 │   ├── proyectiles.html
