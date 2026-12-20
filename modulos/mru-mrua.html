@@ -251,6 +251,7 @@
 
 <script src="../js/progress.js"></script>
 <script src="../js/predict.js"></script>
+<script src="../js/units.js"></script>
 <script src="../js/formulas.js"></script>
 <script src="../js/formulas-data.js"></script>
 <script src="../js/sim.js"></script>
@@ -263,14 +264,14 @@
     if (!out) return;
     const upd = () => {
       const v = parseFloat(el.value);
-      const neg = v < 0;
-      const a = Math.abs(v);
-      const unit = el.id.includes('x0') ? 'm' : (el.id.endsWith('a') || el.id.endsWith('ab')) ? 'm/s²' : 'm/s';
-      out.textContent = (neg ? '−' : '') + a.toString().replace('.', ',') + ' ' + unit;
+      const kind = el.id.includes('x0') ? 'm' : (el.id.endsWith('a') || el.id.endsWith('ab')) ? 'm/s²' : 'speed';
+      // Las velocidades se muestran en la unidad elegida arriba (📏); el resto, en SI.
+      out.textContent = kind === 'speed' ? Units.speed(v) : fmtTick(v) + ' ' + kind;
     };
     el.addEventListener('input', upd);
-    upd();
+    Units.watch(upd);
   });
+  Units.mountToggle();
 
   const sim1 = new Playground({
     canvas: 'sim1', x0: 'm1-x0', v0: 'm1-v',
@@ -412,12 +413,12 @@
     sim4.opts.xA0 = reto4.xA0;
     sim4.opts.vA = reto4.vA;
     reto4.paid = false;
-    carroAOut.textContent = `va a ${reto4.vA} m/s, ${reto4.xA0} m adelante`;
+    carroAOut.textContent = `va a ${Units.speed(reto4.vA)}, ${reto4.xA0} m adelante`;
     result4.textContent = '—';
     result4.style.color = '';
     sim4.reset();
   }
-  carroAOut.textContent = `va a ${reto4.vA} m/s, ${reto4.xA0} m adelante`;
+  Units.watch(() => { carroAOut.textContent = `va a ${Units.speed(reto4.vA)}, ${reto4.xA0} m adelante`; });
   sim4.lock();
   document.getElementById('m4-new').addEventListener('click', nuevoReto4);
 

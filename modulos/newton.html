@@ -363,22 +363,28 @@
 
 <script src="../js/progress.js"></script>
 <script src="../js/predict.js"></script>
+<script src="../js/units.js"></script>
 <script src="../js/formulas.js"></script>
 <script src="../js/formulas-data.js"></script>
 <script src="../js/newton.js"></script>
 <script src="../js/quiz.js"></script>
 <script src="../js/stepper.js"></script>
 <script>
-  const UNITS = { m: ' kg', f: ' N', f1: ' N', fr: ' N', fl: ' N', m1: ' kg', m2: ' kg', mu: '', th: '°', v0: ' m/s' };
+  // Masas y velocidades se muestran en la unidad elegida arriba (📏); el resto, en SI.
+  const UNITS = { m: 'mass', m1: 'mass', m2: 'mass', v0: 'speed', f: ' N', f1: ' N', fr: ' N', fl: ' N', mu: '', th: '°' };
   document.querySelectorAll('input[type="range"]').forEach((el) => {
     const out = document.getElementById('out-' + el.id);
     if (!out) return;
     const key = el.id.split('-').pop();
     const unit = UNITS[key] || '';
-    const upd = () => { out.textContent = parseFloat(el.value).toString().replace('.', ',') + unit; };
+    const upd = () => {
+      const v = parseFloat(el.value);
+      out.textContent = unit === 'mass' ? Units.mass(v) : unit === 'speed' ? Units.speed(v) : fmtTick(v) + unit;
+    };
     el.addEventListener('input', upd);
-    upd();
+    Units.watch(upd);
   });
+  Units.mountToggle();
 
   mountFormulas('formulas', NEWTON_FORMULAS);
 
@@ -397,7 +403,7 @@
       } else if (Math.abs(c.a) <= 0.01) {
         state0.textContent = '➡️ siguió igual';
         state0.style.color = '#34d399';
-        Progress.toast(`➡️ F neta = 0 y siguió a ${fmtTick(c.v0)} m/s todo el tiempo. ¡Eso es la inercia!`);
+        Progress.toast(`➡️ F neta = 0 y siguió a ${Units.speed(c.v0)} todo el tiempo. ¡Eso es la inercia!`);
       } else {
         state0.textContent = c.a > 0 ? '→ ganó F₁' : '← ganó F₂';
         state0.style.color = '#4ade80';
@@ -580,7 +586,7 @@
     ret3.target = 1 + 0.5 * Math.floor(Math.random() * 7);
     n3m.value = ret3.m;
     n3mu.value = ret3.mu;
-    document.getElementById('n3-m-out').textContent = fmtTick(ret3.m) + ' kg';
+    document.getElementById('n3-m-out').textContent = Units.mass(ret3.m);
     document.getElementById('n3-mu-out').textContent = fmtTick(ret3.mu);
     document.getElementById('n3-target-out').textContent = 'a = ' + fmtTick(ret3.target) + ' m/s²';
     document.getElementById('reto-goal').textContent =
@@ -595,6 +601,7 @@
 
   document.getElementById('n3-f').addEventListener('input', showLiveA);
   document.getElementById('n3-new').addEventListener('click', nuevoReto3);
+  window.addEventListener('unitschange', () => { document.getElementById('n3-m-out').textContent = Units.mass(ret3.m); });
   nuevoReto3();
 
   const rcA1 = document.getElementById('rc-a1');
@@ -608,7 +615,7 @@
     onFinish: (c) => {
       stepper.complete('resorte');
       pred3.report(c.a2);
-      Progress.toast(`Misma fuerza, dos aceleraciones (a₁ = ${fmtTick(c.a1)}, a₂ = ${fmtTick(c.a2)} m/s²) y por eso salen a v₁ = ${fmtTick(c.v1)} y v₂ = ${fmtTick(c.v2)} m/s`);
+      Progress.toast(`Misma fuerza, dos aceleraciones (a₁ = ${fmtTick(c.a1)}, a₂ = ${fmtTick(c.a2)} m/s²) y por eso salen a v₁ = ${Units.speed(c.v1)} y v₂ = ${Units.speed(c.v2)}`);
     },
   });
 

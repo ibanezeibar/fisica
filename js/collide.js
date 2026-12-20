@@ -24,6 +24,7 @@ class CollisionSim {
     this.resetBtn.addEventListener('click', () => this.reset());
     [this.vBEl, this.aBEl].forEach((el) => el.addEventListener('input', () => this.onInput()));
     window.addEventListener('resize', () => this.fit());
+    window.addEventListener('unitschange', () => { this.updateOut(); this.draw(); });
 
     this.fit();
     this.onInput();
@@ -168,7 +169,7 @@ class CollisionSim {
     if (this.tEl) this.tEl.textContent = fmt(this.t, 's');
     if (this.gapEl) this.gapEl.textContent = fmtTick(Math.max(0, gap)) + ' m';
     if (this.vBOut) {
-      this.vBOut.textContent = fmtTick(this.vBAt(this.t, s)) + ' m/s';
+      this.vBOut.textContent = Units.speed(this.vBAt(this.t, s));
     }
   }
 

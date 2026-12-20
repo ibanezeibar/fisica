@@ -59,6 +59,25 @@ body {
 
 .xp-pill a { color: inherit; text-decoration: none; }
 
+/* Selector de unidades (js/units.js). */
+.topbar { gap: 10px; }
+.units-toggle { display: flex; align-items: center; gap: 4px; margin-left: auto; font-size: 14px; }
+.units-toggle select {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+@media (max-width: 560px) {
+  .topbar { padding: 12px 12px; }
+  #rank-name { display: none; }
+}
+
 .container { max-width: 1060px; margin: 0 auto; padding: 28px 24px 60px; }
 
 .hero { text-align: center; padding: 34px 10px 10px; }

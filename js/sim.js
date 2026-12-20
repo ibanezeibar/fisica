@@ -30,6 +30,7 @@ class Playground {
       if (el) el.addEventListener('input', () => this.onInput());
     });
     window.addEventListener('resize', () => this.fit());
+    window.addEventListener('unitschange', () => { this.updateOut(); this.draw(); });
 
     this.fit();
     this.onInput();
@@ -140,7 +141,7 @@ class Playground {
   updateOut() {
     if (this.tEl) this.tEl.textContent = fmt(this.t, 's');
     if (this.xEl) this.xEl.textContent = fmt(this.x, 'm');
-    if (this.vEl) this.vEl.textContent = fmt(this.v, 'm/s');
+    if (this.vEl) this.vEl.textContent = Units.speed(this.v);
     if (this.aOutEl) this.aOutEl.textContent = fmt(this.params().a, 'm/s²');
   }
 
@@ -176,12 +177,12 @@ class Playground {
     if (this.mobile) {
       const gh = (h - top - gap * 2) / 2;
       this.drawGraph(ctx, 8, top, w - 16, gh, 'x', '#4ade80', 'x (m)');
-      this.drawGraph(ctx, 8, top + gh + gap, w - 16, gh, 'v', '#f472b6', 'v (m/s)');
+      this.drawGraph(ctx, 8, top + gh + gap, w - 16, gh, 'v', '#f472b6', `v (${Units.speedUnit()})`);
     } else {
       const gw = (w - 24) / 2;
       const gh = h - top - 12;
       this.drawGraph(ctx, 8, top, gw, gh, 'x', '#4ade80', 'x (m)');
-      this.drawGraph(ctx, 16 + gw, top, gw, gh, 'v', '#f472b6', 'v (m/s)');
+      this.drawGraph(ctx, 16 + gw, top, gw, gh, 'v', '#f472b6', `v (${Units.speedUnit()})`);
     }
   }
 
@@ -277,10 +278,11 @@ class Playground {
       yMax = this.trackMax;
       yTick = 20;
     } else {
-      const vA = this.velAt(0);
-      const vB = this.velAt(this.tMax);
-      yMin = Math.min(0, vA, vB) - 2;
-      yMax = Math.max(0, vA, vB) + 2;
+      const vA = Units.speedVal(this.velAt(0));
+      const vB = Units.speedVal(this.velAt(this.tMax));
+      const pad = Units.speedVal(2);
+      yMin = Math.min(0, vA, vB) - pad;
+      yMax = Math.max(0, vA, vB) + pad;
       const range = yMax - yMin;
       yTick = Math.max(5, Math.round(range / 4 / 5) * 5);
       if (yTick < 5) yTick = 5;
@@ -336,8 +338,9 @@ class Playground {
     ctx.lineJoin = 'round';
     ctx.beginPath();
     let started = false;
+    const conv = (val) => (kind === 'x' ? val : Units.speedVal(val));
     for (const p of this.hist) {
-      const val = kind === 'x' ? p[1] : p[2];
+      const val = conv(kind === 'x' ? p[1] : p[2]);
       const px = tToPx(p[0]);
       const py = yToPx(Math.max(yMin, Math.min(yMax, val)));
       if (!started) { ctx.moveTo(px, py); started = true; }
@@ -347,7 +350,7 @@ class Playground {
 
     if (started) {
       const last = this.hist[this.hist.length - 1];
-      const val = kind === 'x' ? last[1] : last[2];
+      const val = conv(kind === 'x' ? last[1] : last[2]);
       ctx.fillStyle = '#fff';
       ctx.beginPath();
       ctx.arc(tToPx(last[0]), yToPx(Math.max(yMin, Math.min(yMax, val))), 4, 0, Math.PI * 2);

@@ -30,6 +30,7 @@ class NewtonSim {
     this.resetBtn.addEventListener('click', () => this.reset());
     [this.mEl, this.muEl, this.fEl, this.flEl, this.thEl, this.v0El].forEach((el) => { if (el) el.addEventListener('input', () => this.onInput()); });
     window.addEventListener('resize', () => this.fit());
+    window.addEventListener('unitschange', () => { if (this.updateOut) this.updateOut(); this.draw(); });
 
     this.fit();
     this.onInput();
@@ -146,7 +147,7 @@ class NewtonSim {
       const val = this.mode === 'h' ? c.f : this.mode === 'b' ? c.fr - c.fl : c.N;
       this.nEl.textContent = (val < 0 ? '−' : '') + fmtTick(Math.abs(val)) + ' N';
     }
-    if (this.vEl) this.vEl.textContent = fmtTick(c.moving ? this.v : 0) + ' m/s';
+    if (this.vEl) this.vEl.textContent = Units.speed(c.moving ? this.v : 0);
   }
 
   fit() {
@@ -226,7 +227,7 @@ NewtonSim.prototype.drawH = function (ctx) {
   ctx.fillStyle = '#0b2440';
   ctx.font = '700 12px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(fmtTick(c.m) + ' kg', px, cy + 4);
+  ctx.fillText(Units.mass(c.m), px, cy + 4);
 
   ctx.fillStyle = '#aab4d4';
   ctx.font = '600 12px sans-serif';
@@ -291,7 +292,7 @@ NewtonSim.prototype.drawIncline = function (ctx) {
   ctx.fillStyle = '#0b2440';
   ctx.font = '700 11px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(fmtTick(c.m) + ' kg', 0, -bh / 2 + 4);
+  ctx.fillText(Units.mass(c.m), 0, -bh / 2 + 4);
   ctx.restore();
 
   // Centro del bloque: (0, −bh/2) en el marco rotado → lienzo.
@@ -349,7 +350,7 @@ NewtonSim.prototype.drawBalance = function (ctx) {
   ctx.fillStyle = '#0b2440';
   ctx.font = '700 12px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(fmtTick(c.m) + ' kg', px, cy + 4);
+  ctx.fillText(Units.mass(c.m), px, cy + 4);
 
   ctx.fillStyle = '#aab4d4';
   ctx.font = '600 12px sans-serif';
@@ -386,6 +387,7 @@ class RecoilSim {
     this.resetBtn.addEventListener('click', () => this.reset());
     [this.m1El, this.m2El, this.fEl].forEach((el) => el.addEventListener('input', () => this.onInput()));
     window.addEventListener('resize', () => this.fit());
+    window.addEventListener('unitschange', () => { if (this.updateOut) this.updateOut(); this.draw(); });
     this.fit();
     this.onInput();
   }
@@ -509,7 +511,7 @@ class RecoilSim {
     ctx.fillStyle = '#06281e';
     ctx.font = '700 12px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(fmtTick(c.m1) + ' kg', l1 + w1 / 2, ground - bh / 2 + 4);
+    ctx.fillText(Units.mass(c.m1), l1 + w1 / 2, ground - bh / 2 + 4);
 
     ctx.fillStyle = '#fb923c';
     ctx.strokeStyle = '#ffedd5';
@@ -518,7 +520,7 @@ class RecoilSim {
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#431407';
-    ctx.fillText(fmtTick(c.m2) + ' kg', r2 + w2 / 2, ground - bh / 2 + 4);
+    ctx.fillText(Units.mass(c.m2), r2 + w2 / 2, ground - bh / 2 + 4);
 
     const pushing = (this.running || this.finished) && this.t < RecoilSim.PUSH;
     const gliding = (this.running || this.finished) && this.t >= RecoilSim.PUSH;
@@ -529,9 +531,9 @@ class RecoilSim {
       ctx.font = '700 12px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#34d399';
-      ctx.fillText('v₁ = ' + fmtTick(c.v1) + ' m/s ←', l1 + w1 / 2, ground - bh - 10);
+      ctx.fillText('v₁ = ' + Units.speed(c.v1) + ' ←', l1 + w1 / 2, ground - bh - 10);
       ctx.fillStyle = '#fb923c';
-      ctx.fillText('→ v₂ = ' + fmtTick(c.v2) + ' m/s', r2 + w2 / 2, ground - bh - 10);
+      ctx.fillText('→ v₂ = ' + Units.speed(c.v2), r2 + w2 / 2, ground - bh - 10);
     }
 
     ctx.fillStyle = '#aab4d4';

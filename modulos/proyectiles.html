@@ -172,6 +172,7 @@
 
 <script src="../js/progress.js"></script>
 <script src="../js/predict.js"></script>
+<script src="../js/units.js"></script>
 <script src="../js/formulas.js"></script>
 <script src="../js/formulas-data.js"></script>
 <script src="../js/projectile.js"></script>
@@ -181,11 +182,15 @@
   document.querySelectorAll('input[type="range"]').forEach((el) => {
     const out = document.getElementById('out-' + el.id);
     if (!out) return;
-    const unit = (el.id === 'pa' || el.id === 'ra') ? '°' : (el.id === 'pv' || el.id === 'rv') ? 'm/s' : el.id === 'py' ? 'm' : 'm/s²';
-    const upd = () => { out.textContent = parseFloat(el.value).toString().replace('.', ',') + ' ' + unit; };
+    const unit = (el.id === 'pa' || el.id === 'ra') ? '°' : (el.id === 'pv' || el.id === 'rv') ? 'speed' : el.id === 'py' ? 'm' : 'm/s²';
+    const upd = () => {
+      const v = parseFloat(el.value);
+      out.textContent = unit === 'speed' ? Units.speed(v) : fmtTick(v) + (unit === '°' ? '°' : ' ' + unit);
+    };
     el.addEventListener('input', upd);
-    upd();
+    Units.watch(upd);
   });
+  Units.mountToggle();
 
   const sim = new ProjectileSim({
     canvas: 'pcanvas', v: 'pv', a: 'pa', y0: 'py', g: 'pg',
@@ -295,12 +300,13 @@
       return;
     }
     const v = Math.sqrt(ret.target * 10);
-    rideal.textContent = `v₀ = ${fmtTick(v)} m/s · 45°`;
+    rideal.textContent = `v₀ = ${Units.speed(v)} · 45°`;
     rideal.style.color = '#facc15';
   }
 
   document.getElementById('r-new').addEventListener('click', nuevoBlanco);
   rIdealToggle.addEventListener('change', () => showIdeal(rIdealToggle.checked));
+  window.addEventListener('unitschange', () => showIdeal(rIdealToggle.checked));
   nuevoBlanco();
 
   mountFormulas('formulas', PROY_FORMULAS);
