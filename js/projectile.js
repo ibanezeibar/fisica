@@ -225,7 +225,16 @@ class ProjectileSim {
 
   drawCannon(ctx) {
     const cx = this.sx(0);
-    const cy = this.sy(0);
+    const ground = this.sy(0);
+    const cy = this.sy(this.y0());
+    if (cy < ground) {
+      // Torre: el cañón dispara desde la altura inicial y₀.
+      ctx.fillStyle = '#2b3358';
+      ctx.strokeStyle = '#4a5375';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(cx - 12, cy, 24, ground - cy);
+      ctx.strokeRect(cx - 12, cy, 24, ground - cy);
+    }
     const ang = this.ang();
     const len = 26;
     ctx.save();

@@ -36,7 +36,7 @@
 
   <section class="section">
     <h2>📖 Lo que necesitas saber</h2>
-    <p class="section-sub">Léelo rápido y ve a jugar. Aquí están las únicas tres fórmulas del módulo.</p>
+    <p class="section-sub">Léelo rápido y ve a jugar. Esto es lo esencial del módulo.</p>
     <div class="know-grid">
       <div class="know-card">
         <h3>MRU: velocidad constante <span class="tag">sin aceleración</span></h3>
@@ -46,15 +46,16 @@
       </div>
       <div class="know-card">
         <h3>MRUA: aceleración constante <span class="tag">apura o frena</span></h3>
-        <p>La velocidad cambia la misma cantidad cada segundo. Si a es negativa, frena;
-           si es positiva, apura (cuando va hacia adelante).</p>
+        <p>La velocidad cambia la misma cantidad cada segundo. Si a va en el mismo sentido que la
+           velocidad, apura; si va en sentido contrario, frena. Ojo: con a negativa el carrito frena,
+           se detiene… y si la aceleración sigue, empieza a retroceder.</p>
         <span class="formula">v = v₀ + a · t</span><br>
         <span class="formula">x = x₀ + v₀·t + ½·a·t²</span>
       </div>
       <div class="know-card">
         <h3>Leer gráficas</h3>
         <p>x–t: la <strong>pendiente</strong> es la velocidad. En MRU es una recta; en MRUA, una parábola.
-           v–t: la <strong>área</strong> bajo la línea es la distancia recorrida.</p>
+           v–t: el <strong>área</strong> bajo la línea es el desplazamiento (la distancia recorrida, si no se devuelve).</p>
       </div>
       <div class="know-card">
         <h3>Unidades</h3>
@@ -419,7 +420,7 @@
       const d = a < 0 ? (v * v) / (2 * Math.abs(a)) : 200;
       return [{ v: d }, { v: v * v / Math.abs(a || 1) }, { v: v * v / (4 * Math.abs(a || 1)) }, { v: v * 2 }];
     },
-    explain: () => 'Con v² = v₀² + 2·a·d y v = 0: d = v₀² ÷ (2·|a|). Frenar al doble de fuerte no basta: el frenado es a la velocidad AL CUADRADO.',
+    explain: () => 'Con v² = v₀² + 2·a·d y v = 0: d = v₀² ÷ (2·|a|). La distancia depende de la velocidad AL CUADRADO: el doble de velocidad necesita cuatro veces más distancia para frenar.',
     hint: () => 'La velocidad va ELEVADA AL CUADRADO en la fórmula: duplicar v₀ cuadruplica la distancia.',
     unlock: () => sim4.unlock(),
   });

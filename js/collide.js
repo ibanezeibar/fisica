@@ -50,20 +50,33 @@ class CollisionSim {
     this.draw();
   }
 
+  // Posiciones en metros: xB = parachoques DELANTERO de B, xA = parachoques TRASERO de A.
+  // Así la separación xA − xB es la distancia real entre los dos carros.
   xToPx(x) {
-    const pad = 14;
+    const pad = 14 + 40;
     return pad + (x / 100) * (this.w - pad * 2);
   }
 
-  gapAt(t, s) {
-    return s.xA + s.vA * t - (s.vB * t + 0.5 * s.aB * t * t);
+  // Tiempo en que B se detiene (los frenos no lo hacen retroceder).
+  stopTime(s) {
+    return s.aB < 0 ? s.vB / -s.aB : Infinity;
   }
 
-  minGap() {
-    const s = this.scenario();
-    if (s.aB > -0.01) return s.vB > s.vA ? -1 : s.xA;
-    const ts = (s.vB - s.vA) / -s.aB;
-    return this.gapAt(Math.max(0, Math.min(ts, this.tMax)), s);
+  xAAt(t, s) {
+    return s.xA + s.vA * t;
+  }
+
+  xBAt(t, s) {
+    const tt = Math.min(t, this.stopTime(s));
+    return s.vB * tt + 0.5 * s.aB * tt * tt;
+  }
+
+  vBAt(t, s) {
+    return t >= this.stopTime(s) ? 0 : s.vB + s.aB * t;
+  }
+
+  gapAt(t, s) {
+    return this.xAAt(t, s) - this.xBAt(t, s);
   }
 
   setEnabled(on) {
@@ -112,11 +125,11 @@ class CollisionSim {
     this.lastFrame = now;
     this.t += dt;
     const s = this.scenario();
-    const xA = s.xA + s.vA * this.t;
-    const xB = s.vB * this.t + 0.5 * s.aB * this.t * this.t;
+    const xA = this.xAAt(this.t, s);
+    const xB = this.xBAt(this.t, s);
     this.hist.push([this.t, xA, xB]);
 
-    if (xB >= xA - 0.3) {
+    if (xB >= xA) {
       this.crashed = true;
       this.stop();
       this.draw();
@@ -147,8 +160,7 @@ class CollisionSim {
     if (this.tEl) this.tEl.textContent = this.t.toFixed(1) + ' s';
     if (this.gapEl) this.gapEl.textContent = fmtTick(Math.max(0, gap)) + ' m';
     if (this.vBOut) {
-      const v = s.vB + s.aB * this.t;
-      this.vBOut.textContent = (v < 0 ? '−' : '') + fmtTick(Math.abs(v)) + ' m/s';
+      this.vBOut.textContent = fmtTick(this.vBAt(this.t, s)) + ' m/s';
     }
   }
 
@@ -167,9 +179,10 @@ class CollisionSim {
   drawTrack(ctx, w) {
     const ground = 96;
     const s = this.scenario();
-    const xA = s.xA + s.vA * this.t;
-    const xB = s.vB * this.t + 0.5 * s.aB * this.t * this.t;
+    const xA = this.xAAt(this.t, s);
+    const xB = this.xBAt(this.t, s);
     const gap = xA - xB;
+    const bw = 40;
 
     ctx.strokeStyle = '#3b4266';
     ctx.lineWidth = 2;
@@ -200,8 +213,8 @@ class CollisionSim {
       ctx.strokeStyle = gap < 10 ? '#f87171' : '#facc15';
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.moveTo(ax + 20, ground - 30);
-      ctx.lineTo(bx - 20, ground - 30);
+      ctx.moveTo(ax, ground - 30);
+      ctx.lineTo(bx, ground - 30);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = gap < 10 ? '#f87171' : '#facc15';
@@ -209,8 +222,9 @@ class CollisionSim {
       ctx.fillText('⚠ ' + fmtTick(gap) + ' m', (ax + bx) / 2, ground - 38);
     }
 
-    this.drawCart(ctx, this.xToPx(Math.min(xA, 100)), ground, '#22d3ee', 'A', '#04303c');
-    this.drawCart(ctx, this.xToPx(Math.min(xB, 100)), ground, '#a78bfa', 'B', '#241d52');
+    // A se dibuja hacia adelante desde su parachoques trasero; B hacia atrás desde el delantero.
+    this.drawCart(ctx, this.xToPx(Math.min(xA, 100)) + bw / 2, ground, '#22d3ee', 'A', '#04303c');
+    this.drawCart(ctx, this.xToPx(Math.min(xB, 100)) - bw / 2, ground, '#a78bfa', 'B', '#241d52');
   }
 
   drawCart(ctx, cx, ground, body, tag, textColor) {

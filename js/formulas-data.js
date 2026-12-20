@@ -39,8 +39,8 @@ const MRU_FORMULAS = [
     solves: {
       'v²': 'v₀² + 2a·d → v = √(v₀² + 2a·d)',
       'v₀²': 'v² − 2a·d → v₀ = √(v² − 2a·d)',
-      a: '(v² − v₀²) ÷ 2d',
-      d: '(v² − v₀²) ÷ 2a',
+      a: '(v² − v₀²) ÷ (2d)',
+      d: '(v² − v₀²) ÷ (2a)',
     },
   },
   {
@@ -70,9 +70,9 @@ const PROY_FORMULAS = [
     parts: ['h', '=', 'v₀²', '·', 'sen²(θ)', '÷', '2g'],
     chips: ['h', 'v₀²', 'g'],
     solves: {
-      h: '(v₀·sen θ)² ÷ 2g',
+      h: '(v₀·sen θ)² ÷ (2g)',
       'v₀²': '2gh ÷ sen²(θ)',
-      g: 'v₀²·sen²(θ) ÷ 2h',
+      g: 'v₀²·sen²(θ) ÷ (2h)',
     },
   },
   {
@@ -81,7 +81,7 @@ const PROY_FORMULAS = [
     chips: ['t', 'v₀', 'g'],
     solves: {
       t: '2·v₀·sen(θ) ÷ g',
-      'v₀': 'g·t ÷ 2·sen(θ)',
+      'v₀': 'g·t ÷ (2·sen(θ))',
       g: '2·v₀·sen(θ) ÷ t',
     },
   },
@@ -139,11 +139,12 @@ const NEWTON_FORMULAS = [
     },
   },
   {
-    title: 'Frenado: fuerza neta',
-    parts: ['F', 'neta', '=', 'F', '−', 'f'],
-    chips: ['F'],
+    title: 'Fuerza neta con fricción',
+    parts: ['F<sub>neta</sub>', '=', 'F', '−', 'f'],
+    chips: ['F', 'f'],
     solves: {
-      F: 'F neta + f',
+      F: 'F<sub>neta</sub> + f',
+      f: 'F − F<sub>neta</sub>',
     },
   },
   {

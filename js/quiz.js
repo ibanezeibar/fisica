@@ -48,7 +48,7 @@ const MRU_QUESTIONS = [
     why: 'En el MRU la velocidad no cambia. Si no cambia, no hay aceleración: a = 0.',
   },
   {
-    q: 'Dos amigas caminan a la misma velocidad en la misma dirección, pero una tiene más masa. Después de 10 s…',
+    q: 'Dos amigas parten juntas del mismo punto y caminan a la misma velocidad en la misma dirección, pero una tiene más masa. Después de 10 s…',
     options: ['va adelante la de más masa', 'va adelante la de menos masa', 'están en el mismo lugar', 'no se puede saber'],
     correct: 2,
     why: 'La cinemática no depende de la masa: misma velocidad y mismo tiempo significa la misma posición.',
@@ -120,7 +120,7 @@ const PROJECTILE_QUESTIONS = [
     q: '¿De qué depende la ALTURA máxima del tiro?',
     options: ['De la parte vertical de la velocidad', 'De la parte horizontal', 'Solo del ángulo', 'De la masa'],
     correct: 0,
-    why: 'Solo sube lo que le da la componente vertical: h = v²·sen²(θ) ÷ 2g. La parte horizontal no sube nada.',
+    why: 'Solo sube lo que le da la componente vertical: h = v²·sen²(θ) ÷ (2g). La parte horizontal no sube nada.',
   },
 ];
 
@@ -137,12 +137,16 @@ class Quiz {
     });
   }
 
-  reset() {
-    this.order = this.questions.map((_, i) => i);
-    for (let i = this.order.length - 1; i > 0; i--) {
+  static shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [this.order[i], this.order[j]] = [this.order[j], this.order[i]];
+      [arr[i], arr[j]] = [arr[j], arr[i]];
     }
+    return arr;
+  }
+
+  reset() {
+    this.order = Quiz.shuffle(this.questions.map((_, i) => i));
     this.idx = 0;
     this.answered = false;
     this.score = 0;
@@ -154,6 +158,8 @@ class Quiz {
   render() {
     if (this.idx >= this.order.length) return this.renderSummary();
     const q = this.questions[this.order[this.idx]];
+    // Las opciones se barajan en cada pregunta; data-i guarda el índice original.
+    const optOrder = Quiz.shuffle(q.options.map((_, i) => i));
     this.el.innerHTML = `
       <div class="quiz-progress">
         <span>Pregunta ${this.idx + 1} de ${this.order.length}</span>
@@ -161,7 +167,7 @@ class Quiz {
       </div>
       <p class="quiz-question">${q.q}</p>
       <div class="quiz-options">
-        ${q.options.map((o, i) => `<button class="option-btn" data-i="${i}">${o}</button>`).join('')}
+        ${optOrder.map((i) => `<button class="option-btn" data-i="${i}">${q.options[i]}</button>`).join('')}
       </div>
       <div class="quiz-explain" id="quiz-explain">${q.why}</div>
       <div class="quiz-nav" id="quiz-nav">
@@ -183,7 +189,7 @@ class Quiz {
     const ci = q.correct;
     const buttons = this.el.querySelectorAll('.quiz-options .option-btn');
     buttons.forEach((b) => { b.disabled = true; });
-    buttons[ci].classList.add('correct');
+    this.el.querySelector(`.quiz-options .option-btn[data-i="${ci}"]`).classList.add('correct');
 
     if (i === ci) {
       this.score++;
@@ -218,7 +224,7 @@ class Quiz {
     const pct = Math.round((this.score / total) * 100);
     let emoji = '🌱';
     let msg = 'Buen comienzo: vuelve a intentarlo, la física premia la paciencia.';
-    if (pct >= 90) { emoji = '👑'; msg = '¡Impecable! Dominas el MRU y el MRUA.'; }
+    if (pct >= 90) { emoji = '👑'; msg = '¡Impecable! Dominas este tema.'; }
     else if (pct >= 70) { emoji = '🚀'; msg = '¡Muy bien! Casi perfecto. Repasa las que fallaste.'; }
     else if (pct >= 50) { emoji = '📐'; msg = 'Vas por buen camino. Vuelve a los simuladores y reintenta.'; }
     const record = Progress.setBest('mruQuizBest', this.score);
@@ -250,9 +256,9 @@ const MRU_FORMULA_QUESTIONS = [
   },
   {
     q: 'Despeja d:  v² = v₀² + 2a·d',
-    options: ['d = (v² − v₀²) ÷ 2a', 'd = v² − v₀² − 2a', 'd = (v − v₀)² ÷ 2a', 'd = 2a ÷ (v² − v₀²)'],
+    options: ['d = (v² − v₀²) ÷ (2a)', 'd = v² − v₀² − 2a', 'd = (v − v₀)² ÷ (2a)', 'd = 2a ÷ (v² − v₀²)'],
     correct: 0,
-    why: 'Resta v₀²: v² − v₀² = 2a·d. Divide entre 2a: d = (v² − v₀²) ÷ 2a. Ojo: v² − v₀² NO es (v − v₀)².',
+    why: 'Resta v₀²: v² − v₀² = 2a·d. Divide entre 2a: d = (v² − v₀²) ÷ (2a). Ojo: v² − v₀² NO es (v − v₀)².',
   },
   {
     q: 'Un carrito frena con a = −2 m/s² y se detiene tras recorrer 25 m. ¿Con qué velocidad venía? (v₀ = √(v² − 2a·d), con v = 0)',
@@ -270,7 +276,7 @@ const MRU_FORMULA_QUESTIONS = [
     q: 'Despeja a:  x = x₀ + v₀·t + ½·a·t²',
     options: ['a = 2·(x − x₀ − v₀·t) ÷ t²', 'a = 2(x − x₀) ÷ t² − v₀', 'a = (x − x₀ − v₀·t) ÷ t', 'a = 2·(x − v₀) ÷ t²'],
     correct: 0,
-    why: 'Resta x₀ y v₀·t (queda el término con a), luego divide entre ½t², que es lo mismo que multiplicar entre 2 ÷ t²: a = 2(x − x₀ − v₀·t) ÷ t².',
+    why: 'Resta x₀ y v₀·t (queda el término con a), luego divide entre ½t², que es lo mismo que multiplicar por 2 ÷ t²: a = 2(x − x₀ − v₀·t) ÷ t².',
   },
   {
     q: 'Un carrito con v₀ = 8 m/s recorre 40 m en MRU desde x₀ = 0. ¿En cuánto tiempo? (t = (x − x₀) ÷ v)',
@@ -306,10 +312,10 @@ const PROY_FORMULA_QUESTIONS = [
     why: 'Multiplica por g y divide entre sen(2θ): v₀² = R·g ÷ sen(2θ). Como está al cuadrado, al final se saca raíz cuadrada.',
   },
   {
-    q: 'Despeja g:  h = v₀²·sen²(θ) ÷ 2g',
-    options: ['g = v₀²·sen²(θ) ÷ 2h', 'g = 2h ÷ (v₀²·sen²(θ))', 'g = v₀² ÷ 2h', 'g = h ÷ 2'],
+    q: 'Despeja g:  h = v₀²·sen²(θ) ÷ (2g)',
+    options: ['g = v₀²·sen²(θ) ÷ (2h)', 'g = 2h ÷ (v₀²·sen²(θ))', 'g = v₀² ÷ (2h)', 'g = h ÷ 2'],
     correct: 0,
-    why: 'Multiplica por 2g y divide entre 2h: g = v₀²·sen²(θ) ÷ 2h. La g baja de dividida y sube multiplicando.',
+    why: 'Multiplica por 2g y divide entre 2h: g = v₀²·sen²(θ) ÷ (2h). La g baja de dividida y sube multiplicando.',
   },
   {
     q: 'En un planeta desconocido, un tiro a v₀ = 16 m/s y 45° llega a R = 64 m. ¿Cuánto vale g allí? (g = v₀²·sen(2θ) ÷ R, con sen(90°) = 1)',
@@ -324,7 +330,7 @@ const PROY_FORMULA_QUESTIONS = [
     why: 'De t = 2v_y ÷ g se despeja v_y = g·t ÷ 2 = 10·4 ÷ 2 = 20 m/s.',
   },
   {
-    q: 'Soltás una piedra desde 45 m de altura. ¿Cuánto tarda en caer? (t = √(2h ÷ g), g = 10)',
+    q: 'Sueltas una piedra desde 45 m de altura. ¿Cuánto tarda en caer? (t = √(2h ÷ g), g = 10)',
     options: ['3 s', '4,5 s', '9 s', '1,5 s'],
     correct: 0,
     why: 't = √(2·45 ÷ 10) = √9 = 3 s. La masa no aparece: caer es igual de lento para todos.',
@@ -342,7 +348,7 @@ const PROY_FORMULA_QUESTIONS = [
     why: 'Multiplica por g: R·g = v₀²·sen(2θ). Divide entre v₀²: sen(2θ) = R·g ÷ v₀². Si da mayor que 1, ¡el tiro es imposible!',
   },
   {
-    q: 'Un proyectil sale con v_y = 15 m/s hacia arriba (g = 10). ¿Qué altura máxima alcanza? (h = v_y² ÷ 2g)',
+    q: 'Un proyectil sale con v_y = 15 m/s hacia arriba (g = 10). ¿Qué altura máxima alcanza? (h = v_y² ÷ (2g))',
     options: ['11,25 m', '22,5 m', '45 m', '7,5 m'],
     correct: 0,
     why: 'h = 15² ÷ 20 = 225 ÷ 20 = 11,25 m.',
@@ -364,7 +370,7 @@ const NEWTON_QUESTIONS = [
   },
   {
     q: '¿Cuál es la unidad de la fuerza en el Sistema Internacional?',
-    options: ['el Newton (N)', 'el kilogramo (kg)', 'el metro (m)', 'el joule (J)'],
+    options: ['el newton (N)', 'el kilogramo (kg)', 'el metro (m)', 'el joule (J)'],
     correct: 0,
     why: '1 N = 1 kg·m/s²: la fuerza que da 1 m/s² de aceleración a 1 kg.',
   },
@@ -484,7 +490,7 @@ const NEWTON_Q1 = [
   },
   {
     q: 'Una pelota viaja por el espacio, lejos de planetas y sin rozamiento. ¿Qué hará?',
-    options: ['seguirá para siempre en línea recta a la misma velocidad', 'se detenerá poco a poco', 'irá más rápido con el tiempo', 'hará una espiral'],
+    options: ['seguirá para siempre en línea recta a la misma velocidad', 'se detendrá poco a poco', 'irá más rápido con el tiempo', 'hará una espiral'],
     correct: 0,
     why: 'Sin fuerzas que actúen, no hay forma de cambiar la velocidad: MRU eterno. En el espacio no necesitas "empujar" para seguir.',
   },
@@ -510,13 +516,13 @@ const NEWTON_Q2 = [
     why: 'a = F ÷ m: más masa = más inercia = menos aceleración.',
   },
   {
-    q: 'Empujas con 24 N, la fricción hace 8 N y el cuerpo pesa 4 kg. ¿Aceleración?',
+    q: 'Empujas con 24 N, la fricción hace 8 N y el cuerpo tiene una masa de 4 kg. ¿Aceleración?',
     options: ['4 m/s²', '6 m/s²', '2 m/s²', '3 m/s²'],
     correct: 0,
     why: 'Primero la neta: 24 − 8 = 16 N. Después a = 16 ÷ 4 = 4 m/s².',
   },
   {
-    q: '¿Qué es 1 Newton?',
+    q: '¿Qué es 1 newton (N)?',
     options: ['La fuerza que da 1 m/s² a 1 kg', 'La masa que cae a 9,8 m/s²', 'La energía de 1 joule', '1 metro por segundo'],
     correct: 0,
     why: '1 N = 1 kg·m/s². La unidad de fuerza sale de la propia F = m·a.',

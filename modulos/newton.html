@@ -253,7 +253,7 @@
           <canvas id="n3-canvas"></canvas>
           <div class="readouts">
             <div class="readout"><b>MASA</b><span id="n3-m-out">—</span></div>
-            <div class="readout"><b>MICRA (μ)</b><span id="n3-mu-out">—</span></div>
+            <div class="readout"><b>FRICCIÓN μ</b><span id="n3-mu-out">—</span></div>
             <div class="readout"><b>META</b><span id="n3-target-out">—</span></div>
             <div class="readout"><b>RESULTADO</b><span id="n3-result">—</span></div>
           </div>
@@ -420,7 +420,7 @@
       if (r === 'static') {
         state1.textContent = '🔒 quieto';
         state1.style.color = '#f87171';
-        Progress.toast('La fricción gana: f = μ·m·g = ' + fmtTick(c.f === 0 ? c.mu * c.m * 10 : c.f) + ' N. ¡Empuja más fuerte!');
+        Progress.toast('La fricción aguanta hasta μ·m·g = ' + fmtTick(c.fmax) + ' N y empujas con ' + fmtTick(c.F) + ' N. ¡Empuja más fuerte!');
       } else {
         state1.textContent = '🏁 llegó';
         state1.style.color = '#4ade80';
@@ -432,7 +432,7 @@
   setupPredict({
     textId: 'p1-text', optionsId: 'p1-options', feedbackId: 'p1-feedback', lockId: 'p1-lock',
     range: [0, 40],
-    text: () => `Bloque de ${fmt(parseFloat(document.getElementById('n1-m').value), 'kg')} al que empujas con ${fmt(parseFloat(document.getElementById('n1-f').value), 'N')}. La fricción vale μ·m·g con μ = ${fmt(parseFloat(document.getElementById('n1-mu').value), '')}. ¿Qué aceleración tendrá? (a = (F − f) ÷ m; si no gana, 0)`,
+    text: () => `Bloque de ${fmt(parseFloat(document.getElementById('n1-m').value), 'kg')} al que empujas con ${fmt(parseFloat(document.getElementById('n1-f').value), 'N')}. La fricción vale μ·m·g con μ = ${fmt(parseFloat(document.getElementById('n1-mu').value), '')} (usa g = 10 m/s²). ¿Qué aceleración tendrá? (a = (F − f) ÷ m; si no gana, 0)`,
     correct: () => {
       const m = parseFloat(document.getElementById('n1-m').value);
       const F = parseFloat(document.getElementById('n1-f').value);
@@ -473,7 +473,7 @@
     textId: 'p2-text', optionsId: 'p2-options', feedbackId: 'p2-feedback', lockId: 'p2-lock',
     range: [0, 12],
     distractors: [2, 5, 1, 3],
-    text: () => `Bloque de ${fmt(parseFloat(document.getElementById('n2-m').value), 'kg')} en un plano de ${document.getElementById('n2-th').value}° con μ = ${fmt(parseFloat(document.getElementById('n2-mu').value), '')}. ¿Con qué aceleración desliza? (a = g·(senθ − μ·cosθ); si no desliza, 0)`,
+    text: () => `Bloque de ${fmt(parseFloat(document.getElementById('n2-m').value), 'kg')} en un plano de ${document.getElementById('n2-th').value}° con μ = ${fmt(parseFloat(document.getElementById('n2-mu').value), '')}. ¿Con qué aceleración desliza? (a = g·(senθ − μ·cosθ), usa g = 10 m/s²; si no desliza, 0)`,
     correct: () => {
       const th = parseFloat(document.getElementById('n2-th').value) * Math.PI / 180;
       const mu = parseFloat(document.getElementById('n2-mu').value);

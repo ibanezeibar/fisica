@@ -50,13 +50,17 @@ class NewtonSim {
       const fmax = mu * N;
       const moving = F > fmax + 0.01;
       const Fnet = moving ? F - fmax : 0;
-      return { m, mu, F, N, f: moving ? fmax : 0, a: Fnet / m, moving };
+      // Si no se mueve, la fricción estática iguala al empuje (f = F ≤ μ·N).
+      return { m, mu, F, N, fmax, f: moving ? fmax : F, a: Fnet / m, moving };
     }
     const th = (parseFloat(this.thEl.value) * Math.PI) / 180;
     const N = m * this.g * Math.cos(th);
     const Fp = m * this.g * Math.sin(th);
     const a = Math.max(0, this.g * (Math.sin(th) - mu * Math.cos(th)));
-    return { m, mu, th, N, Fp, a, moving: a > 0.01 };
+    const moving = a > 0.01;
+    // Deslizando: fricción cinética μ·N. Quieto: la estática iguala a mg·senθ.
+    const f = moving ? mu * N : Fp;
+    return { m, mu, th, N, Fp, f, a, moving };
   }
 
   setEnabled(on) {
@@ -133,7 +137,10 @@ class NewtonSim {
   updateOut() {
     const c = this.calc();
     if (this.aEl) this.aEl.textContent = fmtTick(c.a) + ' m/s²';
-    if (this.nEl) this.nEl.textContent = fmtTick(this.mode === 'h' ? c.f : c.N) + ' N';
+    if (this.nEl) {
+      const val = this.mode === 'h' ? c.f : this.mode === 'b' ? c.fr - c.fl : c.N;
+      this.nEl.textContent = (val < 0 ? '−' : '') + fmtTick(Math.abs(val)) + ' N';
+    }
     if (this.vEl) this.vEl.textContent = fmtTick(c.moving ? this.v : 0) + ' m/s';
   }
 
@@ -200,7 +207,7 @@ NewtonSim.prototype.drawH = function (ctx) {
   const cy = by + bh / 2;
 
   this.arrow(ctx, bx + bw + 4, cy, 24 + c.F * 0.45, 0, '#f87171', 'F = ' + fmtTick(c.F) + ' N');
-  if (c.moving) this.arrow(ctx, bx - 4, cy + 10, -(18 + c.f * 0.5), 0, '#60a5fa', 'f = ' + fmtTick(c.f) + ' N');
+  if (c.f > 0) this.arrow(ctx, bx - 4, cy + 10, -(18 + c.f * 0.5), 0, '#60a5fa', 'f = ' + fmtTick(c.f) + ' N');
   this.arrow(ctx, px, cy, 0, -(16 + c.N * 0.12), '#4ade80', 'N');
   this.arrow(ctx, px, cy, 0, 16 + c.N * 0.12, '#c084fc', 'P = ' + fmtTick(c.N) + ' N');
 
@@ -282,10 +289,13 @@ NewtonSim.prototype.drawIncline = function (ctx) {
   ctx.fillText(fmtTick(c.m) + ' kg', 0, -bh / 2 + 4);
   ctx.restore();
 
-  const cx = px - (bh / 2) * Math.sin(c.th);
+  // Centro del bloque: (0, −bh/2) en el marco rotado → lienzo.
+  const cx = px + (bh / 2) * Math.sin(c.th);
   const cyy = py - (bh / 2) * Math.cos(c.th);
   this.arrow(ctx, cx, cyy, (24 + c.Fp * 0.5) * Math.cos(c.th), (24 + c.Fp * 0.5) * Math.sin(c.th), '#f87171', 'mg·senθ = ' + fmtTick(c.Fp) + ' N');
-  this.arrow(ctx, cx, cyy, -(16 + c.N * 0.12) * Math.sin(c.th), (16 + c.N * 0.12) * Math.cos(c.th), '#4ade80', 'N');
+  if (c.f > 0.01) this.arrow(ctx, cx, cyy, -(18 + c.f * 0.5) * Math.cos(c.th), -(18 + c.f * 0.5) * Math.sin(c.th), '#60a5fa', 'f = ' + fmtTick(c.f) + ' N');
+  // La normal sale perpendicular a la superficie, hacia afuera del plano.
+  this.arrow(ctx, cx, cyy, (16 + c.N * 0.12) * Math.sin(c.th), -(16 + c.N * 0.12) * Math.cos(c.th), '#4ade80', 'N');
   this.arrow(ctx, cx, cyy, 0, 16 + c.N * 0.12, '#c084fc', 'P = ' + fmtTick(c.m * this.g) + ' N');
 
   ctx.fillStyle = '#aab4d4';

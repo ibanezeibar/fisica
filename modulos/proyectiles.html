@@ -50,14 +50,14 @@
       </div>
       <div class="know-card">
         <h3>El ángulo mágico</h3>
-        <p>El <strong>máximo alcance</strong> se logra a <strong>45°</strong>. Además, 30° y 60° llegan casi igual de lejos.
+        <p>El <strong>máximo alcance</strong> se logra a <strong>45°</strong>. Además, 30° y 60° llegan exactamente igual de lejos (si cae a la misma altura de la que salió).
            Prueba a comprobarlo.</p>
         <span class="formula">Alcance = v² · sen(2θ) ÷ g</span>
       </div>
       <div class="know-card">
         <h3>Altura máxima</h3>
         <p>Depende solo de cuánto sube al salir (la parte vertical). A 90° es tiro vertical puro.</p>
-        <span class="formula">h = v²·sen²(θ) ÷ 2g</span>
+        <span class="formula">h = v²·sen²(θ) ÷ (2g)</span>
       </div>
     </div>
   </section>
@@ -116,7 +116,7 @@
 
   <section class="section">
     <h2>🏆 Reto · Dale al blanco</h2>
-    <p class="section-sub">Aparece un blanco 🎯 en el suelo. Ajusta velocidad y ángulo para acertarle. Con la gravedad de la Tierra.</p>
+    <p class="section-sub">Aparece un blanco 🎯 en el suelo. Ajusta velocidad y ángulo para acertarle. Usa g = 10 m/s² (la Tierra, redondeada) y altura inicial 0.</p>
     <div class="challenge-card">
       <p class="challenge-goal" id="reto-goal">Pulsa "Otro blanco" para empezar.</p>
       <div class="btn-row">
@@ -220,7 +220,7 @@
       } else if (Math.abs(diff) <= 12) {
         Progress.toast('¡Casi! Ajusta el ángulo o la velocidad');
       } else if (diff > 0) {
-        Progress.toast('Te pasaste: menos velocidad o más cerca de 45°');
+        Progress.toast('Te pasaste: baja la velocidad o aléjate de 45°');
       } else {
         Progress.toast('Te quedaste corto: más velocidad o busca el ángulo de 45°');
       }
