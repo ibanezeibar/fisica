@@ -45,6 +45,65 @@ function isMathToken(tok) {
   return words.every((w) => w.length === 1 || MATH_WORDS.has(w.toLowerCase()) || UNIT_RE.test(w));
 }
 
+// ---------- Glosario de variables (tooltips) ----------
+// Al pasar el mouse (o tocar, en el teléfono) una variable dentro de una fórmula, se ve qué es.
+const VAR_INFO = {
+  'v₀': 'velocidad inicial (m/s)',
+  'v_y': 'velocidad vertical (m/s)',
+  'x₀': 'posición inicial (m)',
+  'y₀': 'altura inicial (m)',
+  't_r': 'tiempo de reacción (s)',
+  'F₁': 'fuerza 1 (N)',
+  'F₂': 'fuerza 2 (N)',
+  v: 'velocidad (m/s)',
+  x: 'posición (m)',
+  y: 'altura, posición vertical (m)',
+  t: 'tiempo (s)',
+  a: 'aceleración (m/s²); negativa si frena',
+  g: 'aceleración de la gravedad (≈ 10 m/s² en la Tierra)',
+  d: 'distancia recorrida (m)',
+  h: 'altura (m)',
+  R: 'alcance: distancia horizontal del tiro (m)',
+  θ: 'ángulo (°)',
+  F: 'fuerza (N)',
+  f: 'fuerza de fricción (N)',
+  m: 'masa (kg)',
+  P: 'peso = m·g (N)',
+  N: 'fuerza normal: el empuje de la superficie (N)',
+  μ: 'coeficiente de fricción (sin unidades)',
+  T: 'periodo: lo que dura una oscilación (s)',
+  L: 'largo del hilo (m)',
+};
+// Variables con subíndice primero; letras sueltas que no formen parte de una palabra (sen, cos, kg…).
+const VAR_RE = /(v₀|v_y|x₀|y₀|t_r|F₁|F₂)|(?<![A-Za-zÀ-ÿ_])([vxytadhgRFfmPNTL])(?![A-Za-zÀ-ÿ_₀₁₂])|(θ|μ)/g;
+
+function varTip(sym) {
+  const info = VAR_INFO[sym];
+  return info ? `<span class="var" data-tip="${sym}: ${info}">${sym}</span>` : sym;
+}
+
+// Envuelve las variables del HTML de una fórmula (sin tocar etiquetas ni unidades).
+function varify(html) {
+  let unitDepth = 0;
+  let depth = 0;
+  return String(html).split(/(<[^>]+>)/).map((part) => {
+    if (part.startsWith('<')) {
+      if (part.startsWith('</')) { if (depth === unitDepth) unitDepth = 0; depth--; }
+      else if (!part.endsWith('/>')) { depth++; if (part.includes('class="u"')) unitDepth = depth; }
+      return part;
+    }
+    if (unitDepth) return part;
+    return part.replace(VAR_RE, (m) => varTip(m));
+  }).join('');
+}
+
+// Toque en el teléfono: muestra/oculta el tooltip (en computadora basta pasar el mouse).
+document.addEventListener('click', (e) => {
+  const v = e.target.closest && e.target.closest('.var');
+  document.querySelectorAll('.var.tip-on').forEach((el) => { if (el !== v) el.classList.remove('tip-on'); });
+  if (v) v.classList.toggle('tip-on');
+});
+
 // ---------- Fracciones ----------
 // En Venezuela la división se escribe como fracción (numerador arriba, denominador abajo),
 // no con ÷. fracify() convierte "a ÷ b" en una fracción apilada, buscando los operandos
@@ -134,7 +193,7 @@ function mathify(text) {
   s = s.replace(/(^|[\s(])([xvayd])[–-]([tx])(?=[\s,.;:)?]|$)/g, '$1<span class="m">$2</span>–<span class="m">$3</span>');
   // Se trabaja por "palabras", sin tocar lo que ya está dentro de etiquetas.
   const parts = s.split(/(<[^>]+>[^<]*<\/span>|<[^>]+>)/);
-  return parts.map((part) => {
+  s = parts.map((part) => {
     if (part.startsWith('<')) return part;
     const toks = part.split(' ');
     const out = [];
@@ -173,6 +232,31 @@ function mathify(text) {
     }
     return out.join(' ');
   }).join('');
+  return varifyMath(s);
+}
+
+// Aplica los tooltips solo dentro de los <span class="m"> (no al texto normal).
+function varifyMath(html) {
+  let out = '';
+  let i = 0;
+  const open = '<span class="m">';
+  while ((i = html.indexOf(open)) >= 0) {
+    out += html.slice(0, i);
+    // Busca el cierre que corresponde (puede haber spans anidados: fracciones, unidades).
+    let depth = 0;
+    let j = i;
+    const re = /<span\b[^>]*>|<\/span>/g;
+    re.lastIndex = i;
+    let m;
+    while ((m = re.exec(html))) {
+      depth += m[0].startsWith('</') ? -1 : 1;
+      if (depth === 0) { j = m.index + m[0].length; break; }
+    }
+    const inner = html.slice(i + open.length, j - '</span>'.length);
+    out += open + varify(inner) + '</span>';
+    html = html.slice(j);
+  }
+  return out + html;
 }
 
 // Aplica mathify a los textos estáticos de la página (descripciones, tarjetas, pistas)
@@ -181,7 +265,7 @@ function mathifyStatic(selector) {
   document.querySelectorAll('.formula').forEach((el) => {
     if (el.dataset.frac) return;
     el.dataset.frac = '1';
-    el.innerHTML = fracifyText(escapeHtml(el.textContent));
+    el.innerHTML = varify(fracifyText(escapeHtml(el.textContent)));
   });
   document.querySelectorAll(selector).forEach((el) => {
     if (el.dataset.math) return;

@@ -324,6 +324,33 @@ body {
 }
 .m .u { font-style: normal; font-size: 0.94em; }
 
+/* Tooltip de variables (VAR_INFO en js/predict.js): al pasar el mouse o tocar. */
+.var { position: relative; cursor: help; }
+.var:hover, .var.tip-on { color: var(--accent); }
+.var:hover::after, .var.tip-on::after, .fvar[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 230px;
+  background: var(--ink);
+  color: #fff;
+  font: 600 12.5px/1.35 "Segoe UI", system-ui, sans-serif;
+  font-style: normal;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: normal;
+  padding: 5px 9px;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  z-index: 40;
+  pointer-events: none;
+}
+.fvar { position: relative; }
+.fmean { display: block; margin-top: 6px; font: 600 13px "Segoe UI", system-ui, sans-serif; font-style: normal; color: var(--muted); }
+
 /* Fracción apilada (fracify en js/predict.js y tarjetas de fórmulas): numerador sobre la raya. */
 .frac {
   display: inline-flex;

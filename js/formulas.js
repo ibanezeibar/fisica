@@ -38,17 +38,21 @@ function mountFormulas(containerId, defs) {
         b.type = 'button';
         b.className = 'fvar';
         b.textContent = tok;
+        // Qué significa la letra (v₀² → se busca v₀): tooltip al pasar el mouse.
+        const info = VAR_INFO[tok.replace('²', '')];
+        if (info) b.dataset.tip = `${tok.replace('²', '')}: ${info}`;
         b.addEventListener('click', () => {
           main.querySelectorAll('.fvar').forEach((x) => x.classList.remove('active'));
           b.classList.add('active');
-          sol.innerHTML = '<b>' + tok + '</b>&nbsp;=&nbsp;' + fracifyText(d.solves[tok]);
+          sol.innerHTML = '<b>' + tok + '</b>&nbsp;=&nbsp;' + varify(fracifyText(d.solves[tok])) +
+            (info ? `<span class="fmean">${tok.replace('²', '')}: ${info}</span>` : '');
           sol.classList.add('show');
         });
         host.appendChild(b);
       } else {
         const s = document.createElement('span');
         s.className = 'fop';
-        s.innerHTML = tok;
+        s.innerHTML = varify(tok);
         host.appendChild(s);
       }
     });
@@ -57,7 +61,7 @@ function mountFormulas(containerId, defs) {
     h.textContent = d.title;
     const hint = document.createElement('p');
     hint.className = 'fhint';
-    hint.textContent = '👆 Toca una letra para despejarla';
+    hint.textContent = '👆 Toca una letra para despejarla · pasa el mouse sobre cualquier letra para ver qué es';
 
     card.appendChild(h);
     card.appendChild(main);

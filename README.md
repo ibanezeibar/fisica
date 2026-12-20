@@ -63,6 +63,9 @@ prediction and static texts and sets them in an italic math serif with upright u
 like *a*, *y*, *v* are not confused with Spanish words; graph names like *x*–*t* too. Divisions are
 drawn as stacked fractions, as is customary in Venezuela (`fracify()`: "a ÷ b" in the source becomes
 numerator over denominator; operands are found by parentheses). `[[…]]` marks math by hand.
+Every variable inside a formula has a **tooltip** (hover, or tap on a phone) saying what it is and
+its unit, from the `VAR_INFO` glossary in `js/predict.js`; formula cards also show the meaning of
+the tapped letter under its solved formula.
 
 **Sign convention:** braking is always a negative acceleration (e.g. a = −5 m/s², "desacelera a
 5 m/s²"); the elevator uses up = positive.
