@@ -85,27 +85,25 @@ To view on a phone (same Wi‑Fi): `http://<your-lan-ip>:8099`.
 
 ---
 
-## 🚀 Deploy (free static hosting, custom domain `sileslab.com`)
+## 🚀 Deploy status (Dec 2026): repo pushed, **not deployed yet**
 
-Two equivalent free paths. The repo already contains the files both need (`CNAME`, `.nojekyll`,
-`.github/workflows/deploy.yml`, `vercel.json`).
+- Repo: **private** at `github.com/ibanezeibar/fisica` (branch `main`).
+- ⚠️ **GitHub Pages on a private repo requires a paid plan** (free plan = Pages on public repos
+  only). The deploy workflow is therefore **temporarily disabled** (Actions tab →
+  "Deploy a GitHub Pages" → *Enable workflow*) until Pages is enabled.
+- When we are ready to publish, choose one:
+  - **Make the repo public** → re-enable the workflow → Pages serves `https://ibanezeibar.github.io/fisica/`;
+    then add `sileslab.com` in Settings → Pages and point DNS at GitHub
+    (`CNAME www → ibanezeibar.github.io`, `A @ → 185.199.108.153 185.199.109.153 185.199.110.153 185.199.111.153`), enforce HTTPS.
+  - **Keep it private + Vercel (Hobby is free)** → import the repo at vercel.com (framework preset:
+    Other, no build), add `sileslab.com` under Vercel → Domains and follow its DNS hints
+    (apex `A` + `www CNAME`). Code stays private; the site is still public.
 
-### Option A — GitHub Pages (workflow included)
-1. Create a GitHub repo, commit, push to `main`.
-2. Repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. On first push the workflow deploys to `https://<user>.github.io/<repo>/`.
-4. **Settings → Pages → Custom domain** → `sileslab.com` → Save (writes the `CNAME`).
-5. DNS (your domain registrar): add a `CNAME` for `www` → `<user>.github.io` and an `A`/`ALIAS`
-   for the apex `@` → GitHub Pages IPs (`185.199.108.153`, `185.199.109.153`,
-   `185.199.110.153`, `185.199.111.153`).
-6. Wait for DNS, then enable **Enforce HTTPS**.
-
-### Option B — Vercel
-1. Import the repo at vercel.com (framework preset: **Other**, no build).
-2. **Settings → Domains** → add `sileslab.com` and follow its DNS hints
-   (`A` record for the apex, `CNAME` for `www`).
-
-> Note: the repo is initialized but **has no commit yet** — see To‑do.
+### To deploy via GitHub Pages later (manual steps)
+1. Repo **Settings → Pages → Source: GitHub Actions** (or `gh api -X POST repos/ibanezeibar/fisica/pages -f build_type=workflow`).
+2. Actions tab → "Deploy a GitHub Pages" → **Enable workflow** → run it.
+3. Settings → Pages → Custom domain → `sileslab.com` (the `CNAME` file already matches).
+4. Enforce HTTPS once DNS resolves.
 
 ---
 
@@ -148,7 +146,8 @@ Two equivalent free paths. The repo already contains the files both need (`CNAME
 - [ ] Optional lightweight analytics (privacy‑friendly, no personal data).
 
 ### Ship it
-- [ ] Make the **initial commit** and push to GitHub.
+- [x] Initial commit + push to `github.com/ibanezeibar/fisica` (private, branch `main`).
+- [ ] Choose public+Pages **or** private+Vercel and publish (see *Deploy status* above).
 - [ ] Wire up the custom domain `sileslab.com` + enforce HTTPS.
 - [ ] Add a `LICENSE` (choose a license).
 
